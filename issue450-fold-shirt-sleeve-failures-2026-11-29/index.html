@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>叠衣服袖子 Home 失败案例（a2r #450）</title>
+<style>body{font-family:Georgia,"Songti SC",serif;background:#faf8f3;color:#222;max-width:1000px;margin:2em auto;padding:0 1em;line-height:1.6}video{width:100%;border:1px solid #ccc;margin:.5em 0 1.5em}h1{font-weight:normal}code{background:#eee;padding:0 .3em}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #ccc;padding:.4em .6em;text-align:left}</style>
+<h1>叠衣服袖子 <code>cloth/fold_shirt_sleeve</code>：Home 起点失败案例（a2r #450）</h1>
+<p>录制条件：2026-11-28，<code>main</code>（<code>4e621c36f</code> / <code>9483e2f4b</code>），<code>physics: d7</code>，Isaac Sim 5.1，现行专家，Home 起点普查（<code>seed=1, num_envs=64</code>，62 行可行中成功 44/62 = 71.0%，失败 11 行、超时 7 行）。</p>
+<p><b>几何根因实证</b>：减面后布料粒子中位间距约 1.3 cm，而 <code>rigid_rest_offset=4 mm</code> 使粒子间留有约 5 mm 无碰撞缝隙；6 mm 厚的指垫在抓取/闭合阶段穿过网格边（<code>edges_straddle</code> 均值 5.17 条），在 <code>d7</code> 刚度 <code>grip_stiffness=10000</code> 下松手瞬间两指高速弹开，把网格绷紧套在指垫两侧，抬手时将袖口硬拉离衣身 12–29 cm（11/11 失败回合全部观测到穿刺边挂钩）。</p>
+<table>
+  <tr><th>Env</th><th>失败类型</th><th>松手步 → 结束步</th><th>袖口被抬高</th><th><code>rel+0/30/60</code> 跨垫穿刺边数</th><th>终态 <code>(u, v)</code></th></tr>
+  <tr><td><code>env 3</code></td><td><code>fail_dragged</code></td><td>407 → 562</td><td><b>+25.9 cm</b></td><td>0 → 6 → 8（<code>rel+0</code> 3 粒子陷垫内）</td><td>u=0.61, v=0.79（衣身被拖 10.2 cm）</td></tr>
+  <tr><td><code>env 5</code></td><td><code>off_body_u_high</code></td><td>414 → 539</td><td><b>+15.0 cm</b></td><td>8 → 7 → 8</td><td>u=1.41, v=0.85（甩出右缘）</td></tr>
+  <tr><td><code>env 9</code></td><td><code>off_body_v_out</code></td><td>408 → 521</td><td><b>+12.4 cm</b></td><td>8 → 4 → 4</td><td>u=0.48, v=1.15（甩出肩缘）</td></tr>
+  <tr><td><code>env 17</code></td><td><code>fail_dragged</code></td><td>419 → 584</td><td><b>+29.1 cm</b></td><td>6 → 7 → 5（<code>rel+0</code> 2 粒子陷垫内）</td><td>u=0.13, v=0.74（衣身被拖 10.1 cm）</td></tr>
+</table>
+<h2>env 3 — <code>fail_dragged</code>（袖口被带高 25.9 cm，整衣拖移 10.2 cm）</h2>
+<video src="spec-cloth-fold_shirt_sleeve_env3_reach_failure.mp4" controls loop muted></video>
+<h2>env 5 — <code>off_body_u_high</code>（袖口被带高 15.0 cm，甩出衣身右缘 u=1.41）</h2>
+<video src="spec-cloth-fold_shirt_sleeve_env5_reach_failure.mp4" controls loop muted></video>
+<h2>env 9 — <code>off_body_v_out</code>（袖口被带高 12.4 cm，甩出肩部 v=1.15）</h2>
+<video src="spec-cloth-fold_shirt_sleeve_env9_reach_failure.mp4" controls loop muted></video>
+<h2>env 17 — <code>fail_dragged</code>（袖口被带高 29.1 cm，整衣拖移 10.1 cm）</h2>
+<video src="spec-cloth-fold_shirt_sleeve_env17_reach_failure.mp4" controls loop muted></video>
+</html>
