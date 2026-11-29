@@ -1,0 +1,364 @@
+{
+  "commit": null,
+  "dirty": null,
+  "identity": {
+    "task": "fold_shirt_sleeve",
+    "spec_path": "/root/autodl-tmp/sleeve_validate_final_20261129/repo/a2r/benchmark/contact_rl/configs/tasks/cloth/fold_shirt_sleeve.yaml",
+    "frozen_hash": "8ec7cda1f2f259fe6d6ff331ae22464919c7008a09adf28c9f31af561f0cc9e8",
+    "physics": "d7",
+    "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
+    "schema": "contact_task/v1",
+    "interfaces_version": 1,
+    "impl": "spec",
+    "view_digest": "d6f7cec3e1ac2cff08401fcc6419794c9d78e4974cb1be0c5a1e32d0d1ea0549",
+    "collision_digest": "0bf195041ac9bde2dce216b4473f86a93a30d749f2fd563ce9fcd2ae6028d512"
+  },
+  "start_kind": "reach",
+  "control_hz": 30.0,
+  "max_episode_steps": 720,
+  "policy": "expert",
+  "articulated": null,
+  "masses_kg": {},
+  "articulated_masses_kg": {},
+  "robot_usd": {
+    "path": "/root/contact_rl/piperx_pads_camera075_box_v1/piperx_pads.usd",
+    "physics_layer_sha256": "0817eabaf9c1be7dd5a971b47eeb402efba09ff259580e6cc1789199fad61342"
+  },
+  "seconds_sim_process": 97.4,
+  "render_layout": {
+    "version": 1,
+    "cycle_codes": [
+      0
+    ],
+    "min_num_envs": 1,
+    "source_env_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "source_num_envs": 8,
+    "instance_split": "train",
+    "custom_instances": {
+      "mesh": {
+        "file": {
+          "named": "named.json",
+          "yaw_deg": -90.0,
+          "drop_clearance_m": 0.012,
+          "settle_s": 2.5
+        }
+      }
+    },
+    "slots": []
+  },
+  "episodes": [
+    {
+      "env": 0,
+      "valid": true,
+      "start_type": "reach",
+      "success": false,
+      "failure": true,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 616,
+      "seconds_sim": 20.53,
+      "gate": {
+        "pos_range_m": 2.350562863284722e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 7.029620610410348e-05,
+        "held": 0.0,
+        "slot_drift_m": 0.00019998625793959945
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": false,
+        "sleeve_on_body": false,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": true,
+        "success_now": false
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.50 v 0.30, region on body 46%, rest moved 0.6 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 1,
+      "valid": true,
+      "start_type": "reach",
+      "success": true,
+      "failure": false,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 283,
+      "seconds_sim": 9.43,
+      "gate": {
+        "pos_range_m": 2.7874793886439875e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 7.880254997871816e-05,
+        "held": 0.0,
+        "slot_drift_m": 0.00019409932428970933
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": true,
+        "sleeve_on_body": true,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": false,
+        "success_now": true
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.74 v 0.25, region on body 75%, rest moved 0.3 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 2,
+      "valid": true,
+      "start_type": "reach",
+      "success": false,
+      "failure": true,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 391,
+      "seconds_sim": 13.03,
+      "gate": {
+        "pos_range_m": 2.7665493689710274e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.293722981354222e-05,
+        "held": 0.0,
+        "slot_drift_m": 9.124628559220582e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": false,
+        "sleeve_on_body": false,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": true,
+        "success_now": false
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u -1.15 v 0.14, region on body 0%, rest moved 0.8 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 3,
+      "valid": true,
+      "start_type": "reach",
+      "success": false,
+      "failure": true,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 546,
+      "seconds_sim": 18.2,
+      "gate": {
+        "pos_range_m": 2.7201473130844533e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.71299421810545e-05,
+        "held": 0.0,
+        "slot_drift_m": 7.782351895002648e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": false,
+        "sleeve_on_body": false,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": true,
+        "success_now": false
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.40 v 0.34, region on body 33%, rest moved 0.5 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 4,
+      "valid": true,
+      "start_type": "reach",
+      "success": false,
+      "failure": true,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 582,
+      "seconds_sim": 19.4,
+      "gate": {
+        "pos_range_m": 2.454873720125761e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.484375626314431e-05,
+        "held": 0.0,
+        "slot_drift_m": 7.768764771753922e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": false,
+        "sleeve_on_body": false,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": true,
+        "success_now": false
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.50 v 0.35, region on body 41%, rest moved 0.5 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 5,
+      "valid": true,
+      "start_type": "reach",
+      "success": false,
+      "failure": true,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 560,
+      "seconds_sim": 18.67,
+      "gate": {
+        "pos_range_m": 2.5070492483791895e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.388449401129037e-05,
+        "held": 0.0,
+        "slot_drift_m": 7.872058631619439e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": false,
+        "sleeve_on_body": false,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": true,
+        "success_now": false
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.50 v 0.33, region on body 45%, rest moved 0.5 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 6,
+      "valid": true,
+      "start_type": "reach",
+      "success": true,
+      "failure": false,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 303,
+      "seconds_sim": 10.1,
+      "gate": {
+        "pos_range_m": 2.8481706976890564e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.687465065624565e-05,
+        "held": 0.0,
+        "slot_drift_m": 9.583827340975404e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": true,
+        "sleeve_on_body": true,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": false,
+        "success_now": true
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.76 v 0.24, region on body 86%, rest moved 0.3 cm, released",
+      "waypoint_ik": {}
+    },
+    {
+      "env": 7,
+      "valid": true,
+      "start_type": "reach",
+      "success": true,
+      "failure": false,
+      "veto_on_success": false,
+      "timeout": false,
+      "steps": 266,
+      "seconds_sim": 8.87,
+      "gate": {
+        "pos_range_m": 2.658341509231832e-05,
+        "rot_range_deg": 0.0,
+        "in_hand_m": 6.589241093024611e-05,
+        "held": 0.0,
+        "slot_drift_m": 8.497545059071854e-05
+      },
+      "terms_at_end": {
+        "released": true,
+        "cuff_across": true,
+        "sleeve_on_body": true,
+        "rest_kept": true,
+        "hand_clear": true,
+        "cuff_still": true,
+        "invalid": false,
+        "dragged": false,
+        "off_body": false,
+        "success_now": true
+      },
+      "expert_failure": "none",
+      "joints_final": {},
+      "expert_at_end": {
+        "index": 0,
+        "primitive": "ClothFold"
+      },
+      "outcome_note": "final: point u 0.75 v 0.25, region on body 76%, rest moved 0.3 cm, released",
+      "waypoint_ik": {}
+    }
+  ]
+}
