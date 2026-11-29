@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移动与精细操作分档限速 PR 汇报（#487 / #488）</title>
+<style>
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1b2127; --muted:#5b6670; --line:#d9dee3;
+  --accent:#1f6f78; --accent-soft:#e6f3f4; --ok:#2f7d4a; --ok-soft:#e4f3ea;
+  --warn:#a8741a; --warn-soft:#fbf3e1; --err:#b42318; --err-soft:#fdecec;
+  --code-bg:#eef1f3;
+  --f-body:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:Consolas,"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13171a; --surface:#1b2024; --fg:#e4e8eb; --muted:#97a2ab; --line:#2e363c;
+  --accent:#5fb6bf; --accent-soft:#193135; --ok:#6cc58a; --ok-soft:#1b3324;
+  --warn:#e0b15a; --warn-soft:#352b17; --err:#f07167; --err-soft:#3a1d1c;
+  --code-bg:#232a2f; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.65}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:22px;line-height:1.3}
+.meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.body{padding:18px 24px 28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .val{font-size:20px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.banner{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:10px 14px;margin:0 0 18px;font-size:13.5px}
+.banner.warn{border-color:var(--warn);background:var(--warn-soft)}
+.banner.ok{border-color:var(--ok);background:var(--ok-soft)}
+.banner.err{border-color:var(--err);background:var(--err-soft)}
+h2{font-size:17px;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h2:first-of-type{margin-top:6px;padding-top:0;border-top:none}
+h3{font-size:14.5px;margin:14px 0 6px;color:var(--fg)}
+p{margin:6px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--bg)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+td a,p a,li a{color:var(--accent);text-decoration:none}
+td a:hover,p a:hover,li a:hover{text-decoration:underline}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-err{background:var(--err-soft);color:var(--err)}
+.b-info{background:var(--accent-soft);color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.box .btitle{font-size:13.5px;font-weight:700;margin:0 0 6px}
+.box .bdesc{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+figure{margin:8px 0}
+img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+svg.diag{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.share{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.share div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+details{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent)}
+.decide{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:6px;padding:12px 16px;margin-top:8px}
+ol,ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+pre{background:var(--code-bg);padding:10px 12px;border-radius:6px;overflow-x:auto;font:12.5px/1.5 var(--f-mono);margin:8px 0}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.modal.open{display:flex}
+.modal img{max-width:96vw;max-height:92vh;width:auto;cursor:zoom-out;border-radius:8px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media print{details>*{display:block!important}.modal{display:none!important}}
+
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <header>
+    <div>
+      <h1>移动与精细操作分档限速 PR 汇报（#487 / #488）</h1>
+      <div class="meta">
+        关联 Issue <code>#366</code> · 基线 <code>main @ dde0f1387</code> · 核验日期 2026-11-29 ·
+        <a href="https://github.com/Shiki42/a2r/pull/487" target="_blank" rel="noopener">PR #487（标准文档）</a> ·
+        <a href="https://github.com/Shiki42/a2r/pull/488" target="_blank" rel="noopener">PR #488（代码实现）</a> ·
+        <a href="https://github.com/Shiki42/a2r/pull/422" target="_blank" rel="noopener">先导 PR #422（已合入）</a>
+      </div>
+    </div>
+    <span class="pill warn">待审查：2 个 OPEN PR（#487 有冲突 / #488 无冲突）</span>
+  </header>
+
+  <div class="body">
+    <div class="banner warn">
+      <b>现状说明（非单一 PR）：</b>「移动和精细操作分档限速」当前拆为 <b>2 个 OPEN PR</b>——文档标准 <code>#487</code>（<code>mergeable=false</code>，落后 <code>main</code> 24 个提交有冲突）与共享代码实现 <code>#488</code>（Draft、<code>mergeable=true</code> 无冲突，落后 <code>main</code> 33 个提交）；另附先导规则 113 <code>#422</code> 已合入 <code>main</code>。咖啡机整题 <code>#449</code>（原 <code>#490</code>）直接依赖 <code>#488</code> 的 <code>scene.speed_tiers</code>。
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">咖啡整题 · Home 成功率</div>
+        <div class="val">0 → 251 / 267</div>
+        <div class="sub">单档 0.7 限幅 0/135 → 3× 移动档 r2 实测 94.0%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">咖啡整题 · p95 回合步数</div>
+        <div class="val">900+ → 548 步</div>
+        <div class="sub">18.27 s，显著回到 30 s（900 步）预算内</div>
+      </div>
+      <div class="kpi">
+        <div class="label">旧题兼容 · 逐位零回归</div>
+        <div class="val">181 / 181</div>
+        <div class="sub">不写 <code>speed_tiers</code> 逐 env 一致（按键 p95 153 步）</div>
+      </div>
+      <div class="kpi">
+        <div class="label">当前合并就绪度</div>
+        <div class="val">1 洁 / 1 冲突</div>
+        <div class="sub">#488 可直接合入（25 文件）；#487 需先解文档冲突</div>
+      </div>
+    </div>
+
+    <h2>一、PR 总览与合并状态</h2>
+    <table>
+      <thead>
+        <tr><th>PR</th><th>类型与分支</th><th>核心内容</th><th>变动规模</th><th>相对 <code>main</code> 状态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/488" target="_blank" rel="noopener">#488</a></td>
+          <td>代码实现（Draft）<br><code>e10/speed-tiers</code> @ <code>e116518cf</code></td>
+          <td>新增 <code>factory/speed_tiers.py</code> 与规格字段 <code>scene.speed_tiers</code>；接入 <code>env.py</code>、全部原语/插件及学习端统计；旧题不写该字段逐位不变。</td>
+          <td class="n">25 文件<br>+286 / -32</td>
+          <td><span class="badge b-ok">mergeable=true</span><br>落后 33 提交 · 暂无 CI 记录</td>
+        </tr>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/487" target="_blank" rel="noopener">#487</a></td>
+          <td>标准文档（Open）<br><code>docs/free-space-speed-tiers</code> @ <code>891ed1774</code></td>
+          <td>新增任务标准 <b>T13</b>（移动/精细两档动作上界）、手册<b>规则 118</b>（两层落实），同步更新 <code>AGENTS.md</code>、<code>new-task.md</code>、<code>new-task-sop.html</code>、<code>dexterous-expert.md</code>。</td>
+          <td class="n">5 文件<br>+24 / -13</td>
+          <td><span class="badge b-err">mergeable=false (dirty)</span><br>落后 24 提交 · 需解冲突并顺号</td>
+        </tr>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/422" target="_blank" rel="noopener">#422</a></td>
+          <td>先导文档（已合入）<br><code>docs/playbook-free-space-speed-cap</code></td>
+          <td>专家手册<b>规则 113</b>：自由空间路径限速不照抄接触段（证据：开水壶盖 <code>#244</code> 30 s 内 16 → 115 / 117，p95 1252 → 595 步）。</td>
+          <td class="n">1 文件<br>+3 / -2</td>
+          <td><span class="badge b-info">MERGED</span><br>已合入 <code>main</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>二、核心机制：两档速度映射与安全拉回</h2>
+    <p>原环境对所有任务共用单一动作上界（<code>2.5 mm / 0.05 rad</code> 每步，即 <code>7.5 cm/s</code>），咖啡机「放杯+按键」整题即使把移动段专家限幅放到 <code>1.0</code>，理论最短仍约 <code>905 步 &gt; 900 步</code>。<code>scene.speed_tiers</code> 在环境动作映射层（专家与 RL 共用）按 TCP / 持物件到最近精细区锚点的距离 <code>d</code> 自动切档：</p>
+
+    <svg class="diag" viewBox="0 0 960 235" role="img" aria-label="两档速度映射曲线：0 到 fine_zone_m 用 1x 精细档，blend_m 内线性过渡到 3x 移动档，近邻接触小于 contact_m 时强制拉回 1x">
+      <rect x="0" y="0" width="960" height="235" fill="transparent"/>
+      <!-- zones -->
+      <rect x="70" y="34" width="210" height="146" fill="#e4f3ea" opacity="0.65"/>
+      <rect x="280" y="34" width="120" height="146" fill="#fbf3e1" opacity="0.75"/>
+      <rect x="400" y="34" width="320" height="146" fill="#e6f3f4" opacity="0.65"/>
+      <!-- axes -->
+      <line x1="70" y1="180" x2="735" y2="180" stroke="#5b6670" stroke-width="1.5"/>
+      <line x1="70" y1="28" x2="70" y2="180" stroke="#5b6670" stroke-width="1.5"/>
+      <!-- dashed boundaries -->
+      <line x1="280" y1="34" x2="280" y2="180" stroke="#2f7d4a" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <line x1="400" y1="34" x2="400" y2="180" stroke="#a8741a" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <!-- curve -->
+      <polyline points="70,142 280,142 400,62 720,62" fill="none" stroke="#1f6f78" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="280" cy="142" r="5" fill="#2f7d4a"/>
+      <circle cx="400" cy="62" r="5" fill="#1f6f78"/>
+      <!-- y labels -->
+      <text x="62" y="146" text-anchor="end" font-size="12" fill="#2f7d4a" font-weight="700">1× 精细</text>
+      <text x="62" y="160" text-anchor="end" font-size="10.5" fill="#5b6670">2.5 mm/步</text>
+      <text x="62" y="66" text-anchor="end" font-size="12" fill="#1f6f78" font-weight="700">3× 移动</text>
+      <text x="62" y="80" text-anchor="end" font-size="10.5" fill="#5b6670">7.5 mm/步</text>
+      <!-- zone captions -->
+      <text x="175" y="54" text-anchor="middle" font-size="13" fill="#2f7d4a" font-weight="700">精细区（抓取 / 放杯 / 按键）</text>
+      <text x="175" y="72" text-anchor="middle" font-size="11.5" fill="#5b6670">d ≤ fine_zone_m（缺省 6 cm）</text>
+      <text x="340" y="54" text-anchor="middle" font-size="12.5" fill="#a8741a" font-weight="700">线性过渡</text>
+      <text x="340" y="72" text-anchor="middle" font-size="11" fill="#5b6670">blend_m（3 cm）</text>
+      <text x="560" y="54" text-anchor="middle" font-size="13" fill="#1f6f78" font-weight="700">自由空间移动区（接近 / 搬运 / 转场）</text>
+      <text x="560" y="92" text-anchor="middle" font-size="11.5" fill="#5b6670">始终受 max_joint_step_rad 关节硬限约束</text>
+      <!-- x ticks -->
+      <text x="70" y="198" text-anchor="middle" font-size="11.5" fill="#5b6670">0</text>
+      <text x="280" y="198" text-anchor="middle" font-size="11.5" fill="#2f7d4a" font-weight="700">fine_zone_m (6 cm)</text>
+      <text x="400" y="198" text-anchor="middle" font-size="11.5" fill="#a8741a" font-weight="700">+blend_m (9 cm)</text>
+      <text x="680" y="198" text-anchor="middle" font-size="11.5" fill="#5b6670">距最近精细锚点距离 d →</text>
+      <!-- safety override callout -->
+      <rect x="748" y="34" width="196" height="146" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.2"/>
+      <text x="760" y="58" font-size="13" fill="#b42318" font-weight="700">强制拉回精细档（s = 0）</text>
+      <text x="760" y="80" font-size="11.5" fill="#1b2127">1. 手指距非持物 &lt; contact_m</text>
+      <text x="760" y="98" font-size="11.5" fill="#1b2127">2. 持物件距其他物体 &lt; contact_m</text>
+      <text x="760" y="116" font-size="11" fill="#5b6670">（缺省 15 mm，观测点云近邻）</text>
+      <text x="760" y="138" font-size="11.5" fill="#1b2127">3. 持物时不算自身锚点</text>
+      <text x="760" y="156" font-size="11.5" fill="#1b2127">4. 不写字段：逐位沿用原浮点</text>
+      <text x="70" y="222" font-size="11.5" fill="#5b6670">注：开环步数探针（transport_grasp / grasp_screen / grip_bench）统一改用 env.fine_units()；布料规格显式拒绝 speed_tiers。</text>
+    </svg>
+
+    <h2>三、实测结果与回归验证</h2>
+    <div class="grid2">
+      <div class="box">
+        <div class="btitle">咖啡机「放杯+按键」整题演进（<code>#366</code>）</div>
+        <table>
+          <thead><tr><th>方案</th><th>可行 Home 成功</th><th>p95 步数</th></tr></thead>
+          <tbody>
+            <tr><td>单档 + <code>clamp 0.7</code></td><td class="n">0 / 135 (0%)</td><td class="n">&gt;900 步</td></tr>
+            <tr><td>单档 + <code>clamp 1.0</code></td><td class="n">15 / 135 (11.1%)</td><td class="n">&gt;900 步</td></tr>
+            <tr><td>3× 移动档（r1 初测）</td><td class="n">129 / 134 (96.3%)</td><td class="n">555 步</td></tr>
+            <tr><td>3× 移动档（r2 3 种子复验）</td><td class="n">251 / 267 (94.0%)</td><td class="n">548 步</td></tr>
+          </tbody>
+        </table>
+        <div class="bdesc">r2 复验 251 条成功轨迹（131,009 步）三档占比：</div>
+        <div class="share" aria-label="三档步数占比">
+          <div style="width:50.3%;background:#2f7d4a">精细 50.3%</div>
+          <div style="width:9.0%;background:#a8741a">9%</div>
+          <div style="width:40.7%;background:#1f6f78">移动 40.6%</div>
+        </div>
+        <div class="bdesc">余 15/267（5.6%）为底座近区 <code>workspace_exit</code>，略超 T12 5.0% 失败门禁；整题单任务 RL 尚未训练。</div>
+      </div>
+
+      <div class="box">
+        <div class="btitle">旧题零回归与 <code>SPEC_SOURCES</code> 影响</div>
+        <ul>
+          <li><b>逐位零回归（节点 a）</b>：<code>press_coffee_start_button</code>（不写 <code>speed_tiers</code>）<code>tasks validate --steps home --seed 1</code>（64×3）改前/改后逐 env 的 <code>success / end_step / failed / timeout</code> <b>完全相同</b>，均为 <b>181/181</b>，p95 <b>153 步</b>。</li>
+          <li><b>对在建库的影响</b>：<code>#488</code> 修改了 <code>SPEC_SOURCES</code> 中 6 个文件并新增 <code>factory/speed_tiers.py</code>（21 → 22 项）；<b>正在建设中的起点库不可 <code>--resume</code></b>，须换新目录重建；已建好的旧库不受影响。</li>
+          <li><b>两层解耦</b>：专家手册规则 113（<code>#422</code> 已合入）解决路径限速不照抄接触段；T13 / 规则 118（<code>#487</code> + <code>#488</code>）解决环境动作上界本身限制。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>四、变动边界与已知风险</h2>
+    <ul>
+      <li><b>策略观测不含档位（核心待评估风险）</b>：当前实现未改多任务观测向量，同一动作在移动档移动距离为精细档 3 倍；档位虽为状态的确定函数（可从点云距锚点距离推断），但过渡边界存在动作增益变化，若单任务 RL 抖动或慢收敛，需另行决定是否在本体观测增加 1 维档位系数。</li>
+      <li><b><code>#487</code> 合并冲突与编号顺延</b>：<code>docs/expert-playbook.md</code> 等文档已落后 <code>main</code> 24 个提交；合并时需同步 <code>main</code> 解决冲突，并与 <code>#446</code>（115/116）、<code>#449</code>（119–122）统一专家手册规则编号。</li>
+      <li><b>合入前置顺序</b>：建议先合入 <code>#488</code>（先同步 <code>main</code> 并摘 Draft 跑 CI），再合入解冲突后的 <code>#487</code>，最后才可合入引用 <code>scene.speed_tiers</code> 的咖啡机整题规格（<code>#449</code>）。</li>
+    </ul>
+
+    <details>
+      <summary>展开查看 PR #487（5 文件）与 PR #488（25 文件）完整改动清单</summary>
+      <h3>PR #487（文档标准，+24 / -13）</h3>
+      <table><thead><tr><th>文件路径</th><th>增删</th></tr></thead><tbody><tr><td><code>AGENTS.md</code></td><td class="n">+1 / -1</td></tr>
+<tr><td><code>docs/dexterous-expert.md</code></td><td class="n">+1 / -1</td></tr>
+<tr><td><code>docs/expert-playbook.md</code></td><td class="n">+14 / -6</td></tr>
+<tr><td><code>docs/new-task-sop.html</code></td><td class="n">+2 / -1</td></tr>
+<tr><td><code>docs/new-task.md</code></td><td class="n">+6 / -4</td></tr></tbody></table>
+      <h3>PR #488（共享代码实现，+286 / -32）</h3>
+      <table><thead><tr><th>文件路径</th><th>状态</th><th>增删</th></tr></thead><tbody><tr><td><code>a2r/benchmark/contact_rl/env.py</code></td><td>modified</td><td class="n">+46 / -3</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/articulation.py</code></td><td>modified</td><td class="n">+2 / -2</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/interim_cache.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/joint_path.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/adapters/__init__.py</code></td><td>modified</td><td class="n">+2 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/full_trajectory.py</code></td><td>modified</td><td class="n">+22 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/grasp_screen.py</code></td><td>modified</td><td class="n">+1 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/grip_bench.py</code></td><td>modified</td><td class="n">+1 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/home_approach.py</code></td><td>modified</td><td class="n">+3 / -2</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/omnireset/transport_grasp.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/fridge_bottle.py</code></td><td>modified</td><td class="n">+1 / -2</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/hammer_strike.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/held_profile.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/pulley_approach.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/pulley_lift.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/screw.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/surface_coverage.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/plugins/sweep.py</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/primitives.py</code></td><td>modified</td><td class="n">+6 / -6</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/schema.py</code></td><td>modified</td><td class="n">+13 / -2</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/spec_env.py</code></td><td>modified</td><td class="n">+4 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/speed_tiers.py</code></td><td>added</td><td class="n">+167 / -0</td></tr>
+<tr><td><code>docs/contact-rl.md</code></td><td>modified</td><td class="n">+1 / -0</td></tr>
+<tr><td><code>docs/spec-reference.md</code></td><td>modified</td><td class="n">+3 / -3</td></tr>
+<tr><td><code>scripts/contact_rl_learn.py</code></td><td>modified</td><td class="n">+4 / -1</td></tr></tbody></table>
+    </details>
+
+    <h2>五、需要负责人决定的事项</h2>
+    <div class="decide">
+      <ol>
+        <li><b>是否先保留「观测不加档位」合入 <code>#488</code></b>：保持多任务观测维数不变，先在咖啡整题或其他长行程题上验 RL 收敛性；还是要求先加 1 维档位指示？</li>
+        <li><b>是否批准移动档默认倍率思路（如 3× = 22.5 cm/s）与 T13 标准条款</b>：确认后我们立即把 <code>#487</code> 同步至最新 <code>main</code> 解冲突，并把 <code>#488</code> 摘除 Draft 同步 <code>main</code> 供合并。</li>
+        <li><b>是否要把 <code>#487</code>（文档）与 <code>#488</code>（代码）合并成单个 PR</b>，或保持文档与代码两个独立 PR 依序合入？</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>

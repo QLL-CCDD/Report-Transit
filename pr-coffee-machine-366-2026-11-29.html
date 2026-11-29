@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>胶囊咖啡机任务 #366 PR 汇报与位姿 / SOP 审计（#442 / #443 / #446 / #449）</title>
+<style>
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1b2127; --muted:#5b6670; --line:#d9dee3;
+  --accent:#1f6f78; --accent-soft:#e6f3f4; --ok:#2f7d4a; --ok-soft:#e4f3ea;
+  --warn:#a8741a; --warn-soft:#fbf3e1; --err:#b42318; --err-soft:#fdecec;
+  --code-bg:#eef1f3;
+  --f-body:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:Consolas,"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13171a; --surface:#1b2024; --fg:#e4e8eb; --muted:#97a2ab; --line:#2e363c;
+  --accent:#5fb6bf; --accent-soft:#193135; --ok:#6cc58a; --ok-soft:#1b3324;
+  --warn:#e0b15a; --warn-soft:#352b17; --err:#f07167; --err-soft:#3a1d1c;
+  --code-bg:#232a2f; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.65}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:22px;line-height:1.3}
+.meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.body{padding:18px 24px 28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .val{font-size:20px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.banner{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:10px 14px;margin:0 0 18px;font-size:13.5px}
+.banner.warn{border-color:var(--warn);background:var(--warn-soft)}
+.banner.ok{border-color:var(--ok);background:var(--ok-soft)}
+.banner.err{border-color:var(--err);background:var(--err-soft)}
+h2{font-size:17px;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h2:first-of-type{margin-top:6px;padding-top:0;border-top:none}
+h3{font-size:14.5px;margin:14px 0 6px;color:var(--fg)}
+p{margin:6px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 12px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+td a,p a,li a{color:var(--accent);text-decoration:none}
+td a:hover,p a:hover,li a:hover{text-decoration:underline}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-err{background:var(--err-soft);color:var(--err)}
+.b-info{background:var(--accent-soft);color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.box .btitle{font-size:13.5px;font-weight:700;margin:0 0 6px}
+.box .bdesc{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+svg.diag{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent)}
+.decide{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:6px;padding:12px 16px;margin-top:8px}
+ol,ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media print{details>*{display:block!important}}
+
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <header>
+    <div>
+      <h1>胶囊咖啡机任务 #366 PR 汇报与位姿 / SOP 审计</h1>
+      <div class="meta">
+        Issue <code>#366</code> · 基线 <code>main @ dde0f1387</code> · 核验日期 2026-11-29 ·
+        <a href="https://github.com/Shiki42/a2r/pull/449" target="_blank" rel="noopener">PR #449（杯子阶段主 PR）</a> ·
+        <a href="https://github.com/Shiki42/a2r/pull/446" target="_blank" rel="noopener">#446（放胶囊）</a> ·
+        <a href="https://github.com/Shiki42/a2r/pull/443" target="_blank" rel="noopener">#443（滑盖）</a> ·
+        <a href="https://github.com/Shiki42/a2r/pull/442" target="_blank" rel="noopener">#442（r1 资产）</a> ·
+        <a href="e10-capsule-coffee-demo-2026-11-27/index.html">14 视频演示页</a>
+      </div>
+    </div>
+    <span class="pill err">需整改后审查：4 个 OPEN PR · 存在位姿不一致与 5 类 SOP 漏审</span>
+  </header>
+
+  <div class="body">
+    <div class="banner err">
+      <b>核心现状（诚实汇报）：</b>咖啡机任务目前<b>不是 1 个 PR</b>，而是 <b>4 个 OPEN Draft PR</b>（<code>#442</code>/<code>#443</code>/<code>#446</code> 均落后 <code>main</code> 65 提交且有合并冲突；仅 <code>#449</code> 同步至最新 <code>main</code> 并整合了原 <code>#490</code>/<code>#549</code>）。更重要的是，本次复查暴露 <b>6 题机械臂相对咖啡机分布严重不统一</b>（含 <code>place_capsule</code> 过近+相机 bug、<code>remove_mug</code> 漏写 <code>pivot</code> 致 X 跨度暴涨至 38.2 cm），且流程中<b>跳过了 5 类关键 SOP 人工审核关卡</b>，需由负责人拍板统一口径后再收口合入。
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">咖啡机关联 OPEN PR</div>
+        <div class="val">4 个（全 Draft）</div>
+        <div class="sub">#449 无冲突；#442/#443/#446 均 dirty</div>
+      </div>
+      <div class="kpi">
+        <div class="label">五子任务 RL 固定-200</div>
+        <div class="val">995 / 1000</div>
+        <div class="sub">含杯 3 题已切 r2 重训零穿模；滑盖/放胶囊仍 r1</div>
+      </div>
+      <div class="kpi">
+        <div class="label">六题位姿一致性核查</div>
+        <div class="val">5 套名义位姿</div>
+        <div class="sub">+Y/-Y/居中分裂；放胶囊 29.4% 撞净空</div>
+      </div>
+      <div class="kpi">
+        <div class="label">SOP 人审跳关审计</div>
+        <div class="val">5 类关卡跳过</div>
+        <div class="sub">D-nn 为 0；6 题 coverage_confirmed 全空</div>
+      </div>
+    </div>
+
+    <h2>一、全部关联 PR 状态与依赖关系</h2>
+    <table>
+      <thead>
+        <tr><th>PR</th><th>分支 / 阶段</th><th>核心内容与数据</th><th>相对 <code>main</code> 状态与阻塞</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/449" target="_blank" rel="noopener">#449</a></td>
+          <td><code>e10/capsule-coffee-cup</code><br><code>a9c07f266</code>（Draft）<br>32 文件 +1967/-9</td>
+          <td><b>咖啡杯阶段完整交付</b>（已并入原 <code>#490</code> 整题与 <code>#549</code> E-20 台账）：<code>capsule-coffee-r1/r2</code> + 放杯（<code>E20-R546</code> 200/200，255/256）+ 取杯（<code>E20-R547</code> 200/200，256/256）+ 按键（<code>E10-R479/O-422</code> u500 200/200 / u1000 198/200，255/256，探针 32/32 0.00 mm）+ 整题 r2（251/267，p95 548 步）。</td>
+          <td><span class="badge b-ok">无冲突 · 落后 0</span><br>① CI <code>validate-roster-entry</code> 因 workflow 缺 <code>numpy</code> 报错；<br>② <code>latest.yaml</code> <code>path: null</code>（Mac 离线未传 HF）；<br>③ 整题依赖 <code>#488</code>；取杯漏写 <code>pivot</code>。</td>
+        </tr>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/446" target="_blank" rel="noopener">#446</a></td>
+          <td><code>e10/capsule-coffee-capsule</code><br><code>a3043642d</code>（Draft）<br>18 文件 +683/-10</td>
+          <td><b>子任务 2：放胶囊</b>（<code>place_capsule_in_coffee_machine</code>，<code>E10-R467 / O-411</code>）：专家宽范围 207/214（96.7%），PPO 固定-200 达 u2000 200/200 / u2500 197/200；起点库与权重已传 HF（<code>9b1deff1</code> / <code>bb076b56</code>）。</td>
+          <td><span class="badge b-err">dirty · 落后 65</span><br>① 仍用 <code>r1</code>；与 <code>main</code> 撞号 <code>R467/O-411</code>；<br>② 唯一 <code>+Y</code> 镜像，29.4% 撞净空，<code>bay</code> 相机偏 0.50 m；<br>③ 判据放宽 7 倍未人审，缺 <code>roster-entry</code>。</td>
+        </tr>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/443" target="_blank" rel="noopener">#443</a></td>
+          <td><code>e10/capsule-coffee-slide</code><br><code>4c3ac5b47</code>（Draft）<br>8 文件 +471/-3</td>
+          <td><b>子任务 1：合滑盖</b>（<code>close_coffee_machine_cover</code>）：专家宽范围 282/286（98.6%，p95 190 步），手动建库并训完 1040u PPO 达 200/200（策略学会 ~0.9 s 掌心快速“甩盖”）。</td>
+          <td><span class="badge b-err">dirty · 落后 65</span><br>① 仍用 <code>r1</code>；<b>无 Research OS Run</b>；<br>② 专家覆盖热力图为空；<b>未传 HF</b>；<br>③ 摩擦 1.0/0.8 N 与“甩盖”未批，缺 <code>roster-entry</code>。</td>
+        </tr>
+        <tr>
+          <td class="n"><a href="https://github.com/Shiki42/a2r/pull/442" target="_blank" rel="noopener">#442</a></td>
+          <td><code>e10/capsule-coffee</code><br><code>3cb7043c9</code>（Draft）<br>5 文件 +326/-2</td>
+          <td><b>共享资产 <code>capsule-coffee-r1</code></b>（初版 4 资产：咖啡机/胶囊/绿杯/托盘 + <code>wrappers.py</code> + <code>asset-sources.yaml</code>）。</td>
+          <td><span class="badge b-warn">已冗余 · dirty</span><br>全部文件已包含于 <code>#449</code>（且 <code>#449</code> 含修正版 <code>r2</code>），可随整合关闭。</td>
+        </tr>
+        <tr>
+          <td class="n">#490 / #549</td>
+          <td>已并入 <code>#449</code></td>
+          <td><code>#490</code>（整题两档限速 r2，MERGED 入 <code>#449</code>）与 <code>#549</code>（<code>E20-R546/R547/O-421</code>，CLOSED 并入 <code>#449</code>）。</td>
+          <td><span class="badge b-info">已整合关闭</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>二、核心异常剖析：为什么放胶囊 env 4 底座看似插在滴水盘上 + 六题位姿分布审计</h2>
+    <div class="grid2">
+      <div class="box">
+        <div class="btitle">放胶囊 <code>env 4</code> 根因：并非物理穿插，而是三因素叠加</div>
+        <ul>
+          <li><b>物理位置</b>：6 题机械臂底座均悬空在 <code>[0, 0, 0.25]</code>（无立柱），滴水盘顶高 <code>0.080 m</code>（垂直净距 17 cm），未发生物理重叠。</li>
+          <li><b>视觉共线融合（0.38° / 0.5 px）</b>：<code>scene</code> 相机 <code>[-0.35, -0.75, 0.85]</code> 穿过底座 <code>(0,0,0.25)</code> 的射线正中滴水盘正前方 <code>(0.130, 0.257, 0.040)</code>，投影仅差 <code>0.5 px</code>，叠加哑光同色与悬空无立柱，肉眼看像底座直接坐死在滴水盘上。</li>
+          <li><b>右侧 <code>bay</code> 相机镜像遗漏 Bug</b>：<code>commit 190886ca3</code> 把机器从 <code>y=-0.25</code> 镜像到 <code>+0.25</code> 时忘改 <code>bay</code> 相机，右屏偏离胶囊口 <b>0.50 m</b> 全程拍空桌。</li>
+          <li><b>真实几何也确实过近</b>：名义 <code>x=0.45 m</code> 为 6 题最近，<code>scene_se2</code> 中 <b>29.4%（2719/9261）撞 <code>r=0.15 m</code> 净空圈</b>（与 validate 33.3% 链外拒绝一致）；合法极值下全开滑盖距 <code>x=0</code> 平面仅 <b>8.7 mm</b>，就在肩部旁侧。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="btitle">为什么自动门禁没拦住？+ 新发现的取杯隐藏 Bug</div>
+        <ul>
+          <li><b>门禁 4 层盲区</b>：① <code>validate.py:900</code> 的 <code>preflight</code> 只测名义单点（剥掉 <code>scene_se2</code>）；② <code>MIN_FOOTPRINT_OK</code> 仅 50%（70.6% 过线）；③ <code>Workspace.mask</code> 仅查 2D 水平 <code>r ≥ 0.15 m</code>，无 3D 立柱/肩部包络；④ <code>chain_collision.py:161</code> 显式跳过 <code>base_link</code>。</li>
+          <li><b>新发现严重 Bug（取杯 <code>remove_mug</code>）</b>：<code>yaml:92</code> 注释写“绕机器旋转”，但<b>漏写 <code>placement.pivot: machine</code></b>；因 <code>tray</code> 标了 <code>role: target</code>，<code>scene_placement.py:71-80</code> 静默改为绕 0.582 m 外的托盘旋转 <code>±0.25 rad</code>，导致咖啡机 X 随机跨度暴涨至 <b>38.2 cm（0.387–0.769 m，为放杯 3.8 倍）</b>并产生 2.1% 净空违例！</li>
+        </ul>
+      </div>
+    </div>
+
+    <svg class="diag" viewBox="0 0 980 430" role="img" aria-label="六道咖啡机任务机械臂底座与咖啡机原点随机化范围俯视图">
+  <rect x="0" y="0" width="980" height="430" fill="transparent"/>
+  <text x="60" y="24" font-size="13.5" font-weight="700" fill="#1b2127">俯视图（机械臂底座系 XY 平面）：6 题咖啡机原点随机盒对比与放胶囊近距 / 视线共线</text>
+  <line x1="157.1" y1="40" x2="157.1" y2="390" stroke="#d9dee3" stroke-width="1"/><text x="157.1" y="408" text-anchor="middle" font-size="11" fill="#5b6670">x=0.0m</text><line x1="286.7" y1="40" x2="286.7" y2="390" stroke="#d9dee3" stroke-width="1"/><text x="286.7" y="408" text-anchor="middle" font-size="11" fill="#5b6670">x=0.2m</text><line x1="416.2" y1="40" x2="416.2" y2="390" stroke="#d9dee3" stroke-width="1"/><text x="416.2" y="408" text-anchor="middle" font-size="11" fill="#5b6670">x=0.4m</text><line x1="545.7" y1="40" x2="545.7" y2="390" stroke="#d9dee3" stroke-width="1"/><text x="545.7" y="408" text-anchor="middle" font-size="11" fill="#5b6670">x=0.6m</text><line x1="675.2" y1="40" x2="675.2" y2="390" stroke="#d9dee3" stroke-width="1"/><text x="675.2" y="408" text-anchor="middle" font-size="11" fill="#5b6670">x=0.8m</text><line x1="60" y1="342.3" x2="740" y2="342.3" stroke="#d9dee3" stroke-width="1"/><text x="54" y="346.3" text-anchor="end" font-size="11" fill="#5b6670">-0.4</text><line x1="60" y1="278.6" x2="740" y2="278.6" stroke="#d9dee3" stroke-width="1"/><text x="54" y="282.6" text-anchor="end" font-size="11" fill="#5b6670">-0.2</text><line x1="60" y1="215.0" x2="740" y2="215.0" stroke="#94a3b8" stroke-width="1.3"/><text x="54" y="219.0" text-anchor="end" font-size="11" fill="#5b6670">+0.0</text><line x1="60" y1="151.4" x2="740" y2="151.4" stroke="#d9dee3" stroke-width="1"/><text x="54" y="155.4" text-anchor="end" font-size="11" fill="#5b6670">+0.2</text><line x1="60" y1="87.7" x2="740" y2="87.7" stroke="#d9dee3" stroke-width="1"/><text x="54" y="91.7" text-anchor="end" font-size="11" fill="#5b6670">+0.4</text>
+  <!-- x=0 robot plane -->
+  <line x1="157.1" y1="40" x2="157.1" y2="390" stroke="#b42318" stroke-dasharray="4 4" stroke-width="1.2"/>
+  <!-- 0.15m workspace keepout -->
+  <ellipse cx="157.1" cy="215.0" rx="97.1" ry="47.7" fill="rgba(180,35,24,0.08)" stroke="#b42318" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="157.1" cy="215.0" r="7" fill="#1b2127"/>
+  <text x="167.1" y="219.0" font-size="11.5" font-weight="700" fill="#1b2127">底座 (0,0,0.25)</text>
+  <text x="170.1" y="270.7" font-size="10.5" fill="#b42318">r=0.15m 净空圈</text>
+  <!-- Nominal place_capsule machine body & open cover -->
+  <rect x="241.2" y="106.9" width="414.0" height="52.7" fill="rgba(180,35,24,0.07)" stroke="#b42318" stroke-width="1" stroke-dasharray="2 2"/>
+  <rect x="214.6" y="120.1" width="149.9" height="26.4" fill="rgba(180,35,24,0.22)" stroke="#b42318" stroke-width="1.2"/>
+  <text x="214.6" y="116.1" font-size="10" fill="#b42318" font-weight="700">全开滑盖名义 x=0.089m（合法极值 8.7mm!）</text>
+  <!-- Camera sightline -->
+  <line x1="79.4" y1="296.8" x2="251.0" y2="116.0" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 3"/>
+  <text x="73.0" y="307.3" font-size="10.5" fill="#7c3aed" font-weight="700">scene 相机视线（与底座/滴水盘共线 0.38°）</text>
+  <!-- Task randomization origin boxes -->
+  <rect x="519.8" y="119.5" width="103.6" height="190.9" fill="rgba(99,102,241,0.10)" stroke="#6366f1" stroke-width="1.8" rx="3"/><circle cx="571.6" cy="215.0" r="4.5" fill="#6366f1"/><rect x="396.8" y="103.6" width="103.6" height="63.6" fill="rgba(180,35,24,0.16)" stroke="#b42318" stroke-width="1.8" rx="3"/><circle cx="448.6" cy="135.5" r="4.5" fill="#b42318"/><rect x="488.7" y="313.3" width="64.8" height="38.2" fill="rgba(47,125,74,0.16)" stroke="#2f7d4a" stroke-width="1.8" rx="3"/><circle cx="508.2" cy="332.4" r="4.5" fill="#2f7d4a"/><rect x="407.8" y="298.0" width="247.4" height="57.6" fill="rgba(217,119,6,0.13)" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" rx="3"/><circle cx="508.2" cy="332.4" r="4.5" fill="#d97706"/><rect x="435.6" y="275.5" width="77.7" height="38.2" fill="rgba(31,111,120,0.16)" stroke="#1f6f78" stroke-width="1.8" rx="3"/><circle cx="474.5" cy="294.5" r="4.5" fill="#1f6f78"/><rect x="468.0" y="275.5" width="64.8" height="38.2" fill="rgba(15,118,110,0.10)" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 3" rx="3"/><circle cx="487.4" cy="294.5" r="4.5" fill="#0f766e"/>
+  <!-- Legend panel on right -->
+  <g transform="translate(756, 46)" font-size="11.5">
+    <text x="0" y="14" font-size="12.5" font-weight="700" fill="#1b2127">6 题原点随机盒图例</text>
+    <rect x="0" y="28" width="12" height="12" fill="rgba(99,102,241,0.18)" stroke="#6366f1" stroke-width="1.6"/>
+    <text x="18" y="38" fill="#1b2127" font-weight="700">① 滑盖 #443 (r1)</text>
+    <text x="18" y="53" fill="#5b6670">名义 (0.64, 0.00) · init 随机</text>
+
+    <rect x="0" y="70" width="12" height="12" fill="rgba(180,35,24,0.22)" stroke="#b42318" stroke-width="1.6"/>
+    <text x="18" y="80" fill="#b42318" font-weight="700">② 放胶囊 #446 (r1)</text>
+    <text x="18" y="95" fill="#5b6670">(0.45, +0.25) 唯一 +Y 镜像</text>
+    <text x="18" y="110" fill="#b42318">29.4% 撞净空 · bay 相机未镜像</text>
+
+    <rect x="0" y="128" width="12" height="12" fill="rgba(47,125,74,0.20)" stroke="#2f7d4a" stroke-width="1.6"/>
+    <text x="18" y="138" fill="#2f7d4a" font-weight="700">③ 放杯 #449 (r2)</text>
+    <text x="18" y="153" fill="#5b6670">(0.542, -0.369, -120°)</text>
+
+    <rect x="0" y="170" width="12" height="12" fill="rgba(217,119,6,0.18)" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <text x="18" y="180" fill="#a8741a" font-weight="700">④ 取杯 #449 (r2)</text>
+    <text x="18" y="195" fill="#b42318">漏写 pivot → 绕托盘旋转!</text>
+    <text x="18" y="210" fill="#5b6670">X 跨度暴涨至 38.2 cm</text>
+
+    <rect x="0" y="228" width="12" height="12" fill="rgba(31,111,120,0.20)" stroke="#1f6f78" stroke-width="1.6"/>
+    <text x="18" y="238" fill="#1f6f78" font-weight="700">⑤ 按键 #449 (r2)</text>
+    <text x="18" y="253" fill="#5b6670">(0.49, -0.25) · 10.5% 撞净空</text>
+
+    <rect x="0" y="270" width="12" height="12" fill="rgba(15,118,110,0.14)" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <text x="18" y="280" fill="#0f766e" font-weight="700">⑥ 整题 #449 (r2)</text>
+    <text x="18" y="295" fill="#5b6670">(0.51, -0.25) · 依赖 #488</text>
+
+    <line x1="0" y1="316" x2="205" y2="316" stroke="#d9dee3"/>
+    <text x="0" y="334" font-size="11" fill="#5b6670">• 实心圆点 = 名义机器原点</text>
+    <text x="0" y="350" font-size="11" fill="#5b6670">• 6 题名义 X 差 19cm / Y 差 62cm</text>
+  </g>
+</svg>
+
+    <table>
+      <thead>
+        <tr><th>任务（PR）</th><th>资产 / floor</th><th>名义位置与朝向</th><th>随机机制与范围</th><th>生效旋转轴</th><th>底座系原点实测范围</th><th>净空通过率 / 合法最近</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. 滑盖</b> (#443)</td><td><code>r1</code> / true</td><td><code>(0.64, 0.00, -90°)</code></td><td>直接 <code>init</code>：<code>x±8, y±30cm, yaw±20°</code></td><td>机器自身</td><td><code>x[0.56,0.72] y[-0.30,+0.30]</code></td><td class="n">100.0%<br>min x 24.0cm</td>
+        </tr>
+        <tr>
+          <td><b>2. 放胶囊</b> (#446)</td><td><code>r1</code> / true</td><td><code>(0.45, +0.25, -90°)</code><br><span class="badge b-err">唯一 +Y</span></td><td><code>scene_se2</code>：<code>x±8, y±10cm, yaw±17.2°</code></td><td><code>machine</code></td><td><code>x[0.37,0.53] y[+0.15,+0.35]</code></td><td class="n"><span class="badge b-err">70.6%</span><br>开盖 min x 0.87cm</td>
+        </tr>
+        <tr>
+          <td><b>3. 放杯</b> (#449)</td><td><code>r2</code> / false</td><td><code>(0.542, -0.369, -120°)</code></td><td><code>scene_se2</code>：<code>x[-3,+7], y±6cm, yaw±14.3°</code></td><td><code>machine</code></td><td><code>x[0.512,0.612] y[-0.429,-0.309]</code></td><td class="n">100.0%<br>min x 20.5cm</td>
+        </tr>
+        <tr>
+          <td><b>4. 取杯</b> (#449)</td><td><code>r2</code> / false</td><td><code>(0.542, -0.369, -120°)</code></td><td><code>scene_se2</code>：<code>x[-1,+9], y±6cm, yaw±14.3°</code></td><td><span class="badge b-err">tray（Bug!）</span></td><td><code>x[0.387,0.769]</code> (38.2cm!)<br><code>y[-0.442,-0.261]</code></td><td class="n"><span class="badge b-warn">97.9%</span><br>min x 14.3cm</td>
+        </tr>
+        <tr>
+          <td><b>5. 按键</b> (#449)</td><td><code>r2</code> / false</td><td><code>(0.49, -0.25, -90°)</code></td><td><code>scene_se2</code>：<code>x±6, y±6cm, yaw±14.3°</code></td><td><code>machine</code></td><td><code>x[0.43,0.55] y[-0.31,-0.19]</code></td><td class="n"><span class="badge b-warn">89.5%</span><br>min x 11.0cm</td>
+        </tr>
+        <tr>
+          <td><b>6. 整题</b> (#449)</td><td><code>r2</code> / false</td><td><code>(0.51, -0.25, -90°)</code></td><td><code>scene_se2</code>：<code>x[-3,+7], y±6cm, yaw±14.3°</code></td><td><code>machine</code></td><td><code>x[0.48,0.58] y[-0.31,-0.19]</code></td><td class="n">99.9%<br>min x 16.0cm</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>三、SOP 要求「人工审核」的关卡中实际跳过了哪些（逐项诚实审计）</h2>
+    <p>对照 <code>docs/new-task-sop.html</code>、<code>docs/new-task.md</code>、<code>docs/build-reset-bank.md</code>、<code>docs/asset-sources.md</code> 与 <code>research/docs/evidence.md</code>，以下 <b>5 类强制人工关卡</b>在 <code>#366</code> 执行中被跳过或绕过（注：所有 PR 仍为 OPEN 未合入，最终合入闸口未被绕过；2026-11-27 方案 A 与 11-29 按键首帧穿模均由用户亲眼看视频抓出）：</p>
+    <table>
+      <thead>
+        <tr><th>被跳过的人审关卡</th><th>涉及 PR / 任务</th><th>跳过方式与实证</th><th>直接后果</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. Gate ① 资产人审（<code>review-page</code> + <code>D-nn</code>）</b></td>
+          <td><code>#442</code>（r1）<br><code>#449</code>（r2）</td>
+          <td>全套 r1/r2 均无 <code>review-page</code> 签字，Research OS 中咖啡机 <code>D-nn</code> 为 <b>0 条</b>；r1 已知机身 <code>colvis</code> FAIL、<code>com_void</code>、物理估计值（H1/H6）均未审批，r2 升级后也未补 <code>D-nn</code>。</td>
+          <td>r1 缺 18.7 mm 后壁一路穿透首轮建库与 PPO，直到用户 11-27 看视频抓出 14.6 mm 穿模；按键漏留在 r1 直到 11-29 再次被用户抓出。</td>
+        </tr>
+        <tr>
+          <td><b>2. Gate ② 专家视频人审 + <code>coverage_confirmed</code></b></td>
+          <td>全部 5 道已训题<br>（含 r1 首轮与 r2 重训）</td>
+          <td>6 份规格 <code>coverage_confirmed</code> <b>全部为 null/缺失</b>：① 首轮把仅供冒烟库的 <code>--coverage_unconfirmed_reason</code> 用于正式训练；② <code>#446</code> 改共享脚本 <code>e10_v3_single.py</code> 放行续训；③ <code>#443</code> 手写 <code>bank.sh</code> 绕过门禁；④ 11-27–29 升级 r2 重训（含按键 <code>O-422</code>）仍未先给人看专家视频与覆盖热力图就开训。</td>
+          <td>放胶囊 env 4 共线、<code>bay</code> 相机拍空桌、29.4% 撞净空、滑盖专家热力图空白、取杯漏 <code>pivot</code> 暴涨 38.2 cm、按键 <code>pregrasp</code> 随机基线 2/37 异常（A9）全部漏到 RL 训完后才暴露。</td>
+        </tr>
+        <tr>
+          <td><b>3. 冻结字段修改 / 拆题审批</b></td>
+          <td><code>#446</code>、<code>#443</code>、<code>#449</code></td>
+          <td>① <code>#446</code>（<code>c18c13f45</code>）将成功判据 <code>in_bay</code> 放宽约 <b>7 倍</b>（违反 <code>new-task.md:197</code> 严禁擅自放宽判据）并擅改 <code>+Y</code> 镜像布局；② <code>#443</code> 冻结摩擦 1.0/0.8 N 未批即训；③ <code>#449</code> 拆题未先获批即全训。</td>
+          <td>若负责人不认可 7 倍放宽的内腔判据或统一布局方案，相关库与权重须作废重做。</td>
+        </tr>
+        <tr>
+          <td><b>4. Research OS 治理授权</b></td>
+          <td><code>#443</code>、<code>#446</code>、<code>#449</code></td>
+          <td>未获人类授权修改已锁定 <code>E-10</code> View（且与 <code>main</code> 撞号 <code>R467/O-411</code>）；<code>#443</code> 无 Run 直接训；全部 Run 绕过 <code>research run</code> 停在 <code>planned</code>；按键 r2 重训未按 11-26 新规开 <code>E20-R&lt;N&gt;</code> 而复用旧 <code>E10-R479</code>。</td>
+          <td>台账脱节、撞号与 <code>close_cover</code> 无 Run 可追溯。</td>
+        </tr>
+        <tr>
+          <td><b>5. Gate ③/④ 签字与 40 位 HF 归档</b></td>
+          <td><code>#443</code>、<code>#446</code>、<code>#449</code></td>
+          <td><code>#443</code> 全部未传 HF、无 <code>latest.yaml</code>/<code>roster-entry</code>；<code>#446</code> 策略视频与热力图仍写节点路径、缺 <code>roster-entry</code>；<code>#449</code> 因 Mac 离线 <code>latest.yaml</code> 为 <code>path: null</code>。</td>
+          <td>均不满足最终入列与 40 位 HF 持久化验收标准。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>展开查看 PR #449 全部 32 个改动文件明细（含已整合的 #490 / #549）</summary>
+      <table><thead><tr><th>文件路径</th><th>状态</th><th>增删</th></tr></thead><tbody><tr><td><code>THIRD_PARTY.md</code></td><td>modified</td><td class="n">+1 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/assets/capsule-coffee-r1.yaml</code></td><td>added</td><td class="n">+218 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/assets/capsule-coffee-r2.yaml</code></td><td>added</td><td class="n">+129 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/reset_banks/latest.yaml</code></td><td>modified</td><td class="n">+3 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/task_contracts/asset_mirror.yaml</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/tasks/kitchen/place_mug_and_press_coffee_start.yaml</code></td><td>added</td><td class="n">+284 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/tasks/kitchen/place_mug_under_coffee_outlet.yaml</code></td><td>added</td><td class="n">+246 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/tasks/kitchen/press_coffee_start_button.yaml</code></td><td>added</td><td class="n">+169 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/tasks/kitchen/remove_mug_from_coffee_machine.yaml</code></td><td>added</td><td class="n">+269 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/configs/vocab.yaml</code></td><td>modified</td><td class="n">+4 / -0</td></tr>
+<tr><td><code>a2r/benchmark/contact_rl/factory/assets/wrappers.py</code></td><td>modified</td><td class="n">+78 / -1</td></tr>
+<tr><td><code>data/registry/asset-sources.yaml</code></td><td>modified</td><td class="n">+28 / -0</td></tr>
+<tr><td><code>docs/expert-playbook.md</code></td><td>modified</td><td class="n">+6 / -1</td></tr>
+<tr><td><code>research/experiments/E-10/experiment.json</code></td><td>modified</td><td class="n">+16 / -4</td></tr>
+<tr><td><code>research/experiments/E-10/ledger.json</code></td><td>modified</td><td class="n">+55 / -0</td></tr>
+<tr><td><code>research/experiments/E-10/runs/R469.json</code></td><td>added</td><td class="n">+47 / -0</td></tr>
+<tr><td><code>research/experiments/E-10/runs/R470.json</code></td><td>added</td><td class="n">+47 / -0</td></tr>
+<tr><td><code>research/experiments/E-10/runs/R471.json</code></td><td>added</td><td class="n">+47 / -0</td></tr>
+<tr><td><code>research/experiments/E-10/runs/R479.json</code></td><td>added</td><td class="n">+48 / -0</td></tr>
+<tr><td><code>research/experiments/E-10/runs/R480.json</code></td><td>added</td><td class="n">+47 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/README.md</code></td><td>modified</td><td class="n">+1 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/analysis/O-421.md</code></td><td>added</td><td class="n">+4 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/experiment.json</code></td><td>modified</td><td class="n">+3 / -1</td></tr>
+<tr><td><code>research/experiments/E-20/ledger.json</code></td><td>modified</td><td class="n">+20 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/observations/O-421.json</code></td><td>added</td><td class="n">+23 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/runs/R546.json</code></td><td>added</td><td class="n">+43 / -0</td></tr>
+<tr><td><code>research/experiments/E-20/runs/R547.json</code></td><td>added</td><td class="n">+43 / -0</td></tr>
+<tr><td><code>research/records/analysis/O-422.md</code></td><td>added</td><td class="n">+6 / -0</td></tr>
+<tr><td><code>research/records/catalog.json</code></td><td>modified</td><td class="n">+47 / -0</td></tr>
+<tr><td><code>research/records/coordination.json</code></td><td>modified</td><td class="n">+1 / -1</td></tr>
+<tr><td><code>research/records/observations/O-422.json</code></td><td>added</td><td class="n">+23 / -0</td></tr>
+<tr><td><code>scripts/e10_v3_single.py</code></td><td>modified</td><td class="n">+10 / -0</td></tr></tbody></table>
+    </details>
+
+    <h2>四、需要负责人决定的事项（整改前必须拍板）</h2>
+    <div class="decide">
+      <ol>
+        <li><b>统一 6 题机械臂相对咖啡机的名义位姿与随机化分布</b>：请拍板统一基准（例如全部切至 <code>capsule-coffee-r2</code>（或 PR #559 MT5 <code>r3</code>）、统一放在 <code>-Y</code> 侧与统一 <code>scene_se2</code> 且确保 <code>Workspace.mask</code> ≈100% 合法、补齐 <code>remove_mug</code> 的 <code>placement.pivot: machine</code>、修复 <code>place_capsule</code> 的 <code>bay</code> 相机与 <code>scene</code> 视角），再决定哪些题需要按统一布局重验重训。</li>
+        <li><b>补走被跳过的 SOP 人工审批</b>：① 对咖啡机资产补签 <code>D-nn</code>（含 <code>com_void</code>、滑盖摩擦 1.0/0.8 N、胶囊内腔判据是否接受放宽 7 倍或增补胶囊仓）；② 严格恢复 Gate ② 硬门槛——后续任何修改须先由您审阅专家视频 + 覆盖热力图并签入 <code>status.coverage_confirmed</code> 后再建库开训。</li>
+        <li><b>PR 收口策略</b>：确认是否关闭已冗余的 <code>#442</code>，并将 <code>#443</code>（滑盖）、<code>#446</code>（放胶囊）、<code>#449</code>（杯子阶段）在统一位姿和补齐 HF 40 位归档（待 Mac 上线）后整合为 1 个干净 PR 或按阶段保留清晰非冲突 PR；同时修补 <code>.github/workflows/roster-pr-check.yml</code> 补装 <code>numpy</code>。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>
