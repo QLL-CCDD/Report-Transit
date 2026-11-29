@@ -4,6 +4,7 @@
 
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-11-29 | [sop-collider-autofix-2026-11-29.html](sop-collider-autofix-2026-11-29.html) | SOP 永久根治缺失碰撞体评测（a2r PR #559）：对比 6 类异构真实资产（咖啡机铰接空壳 / 线柄托盘 / 薄壁杯 / 陶瓷碗 / 深腔炖锅 / 长柄平底锅）上纯 NumPy 精确窄带 `voxel_shell (MT5)`（**0.21–1.46 s**，6/6 零 FAIL、100% 水密 2-流形、壁厚 ≥ 4.0 mm）与递归 PCA-OBB `cover_missing`（**0.34–0.76 s**，纯 8 顶点凸包）；附咖啡机 4 版截面对比与全部 6 类资产四视角+截面可视化图、耗时分解及全仓推广边界分析 |
 | 2026-11-28 | [issue451-sweep-blocks-fix-2026-11-28/](issue451-sweep-blocks-fix-2026-11-28/index.html) | 扫方块（a2r #451，分支 `e10/sweep-blocks-fix-v2` / `0fe025a83`）专家重构与验收：不改冻结字段，Home T12 两组独立种子 384 提案合计 **326/332（98.2%，0 越界，p95 872–874 步）** 全部过线；补齐 `SweepObjects` v3 续接（`check` 32/32 全部成功）；同批 pregrasp scout 13/16 → **16/16**，附原失败案例 env 8/9/10 及最慢 env 5 核验视频 |
 | 2026-11-28 | [evo-dexbench-speedup-2026-11-28.html](evo-dexbench-speedup-2026-11-28.html) | Evo-DexBench 评测提速（RoboScope-Kit PR #156 更新）两页：限制线程 + 显卡共享（MPS）让原生快 1.18 倍；Kit 示例的去噪循环录成 CUDA graph，出一次动作 435 → 71 毫秒，三项叠加 Kit 每秒步数 25.5 → 48.1（1.9 倍），结果逐位不变；PR 同时跟进上游内存修复、合到最新主干、修 3 个审查问题 |
 | 2026-11-27 | [report-11-27.html](report-11-27.html) | 11-27 合并汇报（单文件，顶部标签切换，每份内方向键翻页），目录分两类：任务（夹爪 SDF E-19 无提升、海绵擦砧板碰撞盒切块 #242、开水壶盖提速 #244）；Bench 接入与加速（Evo-DexBench 内存与基线、BEHAVIOR 接入与加速）；各份原文件保留 |
