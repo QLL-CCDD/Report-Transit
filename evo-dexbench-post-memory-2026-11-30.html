@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evo-DexBench：内存兼容之后做了哪些改进？</title>
+<title>Evo-DexBench：内存兼容之后做了哪些改进？整体加速比与正交性</title>
 <style>
 :root{
   --paper:#F7F4EE;
@@ -15,11 +15,11 @@
   --line2:#CEC6B8;
   --p1:#B0451E;      /* 砖红：强调/第二轮核心 */
   --p1-soft:#F5E5DC;
-  --p2:#14706A;      /* 青绿：完成/无损/Kit */
+  --p2:#14706A;      /* 青绿：完成/无损/正交 */
   --p2-soft:#DDEEEA;
   --p3:#3B4C9E;      /* 靛蓝：第一轮/技术链路 */
   --p3-soft:#E2E5F4;
-  --gold:#9A6E18;    /* 琥珀：注意/进行中 */
+  --gold:#9A6E18;    /* 琥珀：估算/注意 */
   --gold-soft:#F6ECD5;
   --base:#948D80;    /* 灰褐：改前基线 */
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
@@ -32,15 +32,15 @@ body{color:var(--ink2);font-family:var(--sans);-webkit-font-smoothing:antialiase
 
 /* 舞台与翻页模式 */
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
-.slide{position:absolute;inset:0;background:var(--paper);padding:68px 80px 64px;display:none;box-shadow:0 10px 40px rgba(40,30,10,.12);overflow:hidden}
+.slide{position:absolute;inset:0;background:var(--paper);padding:64px 76px 60px;display:none;box-shadow:0 10px 40px rgba(40,30,10,.12);overflow:hidden}
 .slide.on{display:block}
 
 /* 连续阅读模式 */
 body.flow,body.flow html{overflow:auto;height:auto}
 body.flow{overflow-y:auto;height:auto;padding:24px 0 64px}
-body.flow #stage{position:static;width:min(1320px,95vw);height:auto;margin:0 auto;transform:none!important}
-body.flow .slide{display:block;position:relative;inset:auto;min-height:auto;margin-bottom:28px;border-radius:16px;padding:48px 56px 52px}
-body.flow .foot{position:static;margin-top:26px}
+body.flow #stage{position:static;width:min(1340px,95vw);height:auto;margin:0 auto;transform:none!important}
+body.flow .slide{display:block;position:relative;inset:auto;min-height:auto;margin-bottom:28px;border-radius:16px;padding:44px 52px 48px}
+body.flow .foot{position:static;margin-top:24px}
 body.flow #prev,body.flow #next,body.flow #pg{display:none}
 
 /* 顶部模式切换 & 底部导航 */
@@ -51,119 +51,143 @@ button:hover{background:#fff;border-color:var(--ink2)}
 button:focus-visible{outline:2px solid var(--p3);outline-offset:2px}
 
 /* 页头 */
-.rule{width:56px;height:4px;background:var(--p1);border-radius:2px;margin-bottom:12px}
+.rule{width:56px;height:4px;background:var(--p1);border-radius:2px;margin-bottom:10px}
 .rule.c2{background:var(--p2)}
 .rule.c3{background:var(--p3)}
 .kicker{font:14px var(--mono);letter-spacing:.06em;color:var(--muted)}
 .kicker .ch{color:var(--p1);font-weight:700}
 .kicker .ch.c2{color:var(--p2)}
 .kicker .ch.c3{color:var(--p3)}
-h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
-.lead{font-size:20px;line-height:1.5;color:var(--ink2);margin:0}
+h1{font:700 38px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
+.lead{font-size:19px;line-height:1.48;color:var(--ink2);margin:0}
 .lead b{color:var(--p1)}
 .lead b.ok{color:var(--p2)}
 
 /* 徽章与提示条 */
-.pill{display:inline-block;font:600 12px var(--mono);padding:2px 8px;border-radius:999px;vertical-align:1px}
+.pill{display:inline-block;font:600 12px var(--mono);padding:2px 8px;border-radius:999px;vertical-align:1px;white-space:nowrap}
 .pill.p1{background:var(--p1-soft);color:var(--p1)}
 .pill.p2{background:var(--p2-soft);color:var(--p2)}
 .pill.p3{background:var(--p3-soft);color:var(--p3)}
 .pill.gold{background:var(--gold-soft);color:var(--gold)}
 
-.banner{margin-top:18px;border-radius:0 12px 12px 0;padding:14px 22px;font-size:19px;line-height:1.5;color:var(--ink);border-left:5px solid var(--p2);background:var(--p2-soft)}
+.banner{margin-top:16px;border-radius:0 12px 12px 0;padding:13px 20px;font-size:18px;line-height:1.5;color:var(--ink);border-left:5px solid var(--p2);background:var(--p2-soft)}
 .banner.warn{border-color:var(--p1);background:var(--p1-soft)}
 .banner b{color:var(--p2)}
 .banner.warn b{color:var(--p1)}
 
-/* Page 1: 三阶段演进 + 7 项总览 */
-.story{display:grid;grid-template-columns:300px 32px 1fr 32px 1.25fr;align-items:stretch;gap:0;margin-top:22px}
+/* Page 1: 三阶段演进 */
+.story{display:grid;grid-template-columns:295px 30px 1fr 30px 1.25fr;align-items:stretch;gap:0;margin-top:20px}
 .arrow{display:flex;align-items:center;justify-content:center;font:700 22px var(--mono);color:var(--muted)}
-.stage-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
+.stage-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column}
 .stage-box.muted{background:#EFECE4;border-style:dashed}
 .stage-box.r1{border-top:4px solid var(--p3)}
 .stage-box.r2{border-top:4px solid var(--p1)}
-.stage-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.stage-head h2{font:700 20px var(--serif);color:var(--ink);margin:0}
-.stage-sub{font-size:14px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.stage-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.stage-head h2{font:700 19px var(--serif);color:var(--ink);margin:0}
+.stage-sub{font-size:13.5px;color:var(--muted);margin:0 0 10px;line-height:1.45}
 
-.item-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.item-list li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15.5px;line-height:1.45}
-.num{width:26px;height:26px;border-radius:50%;font:700 13px/26px var(--mono);text-align:center}
+.item-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.item-list li{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:start;font-size:15px;line-height:1.44}
+.num{width:25px;height:25px;border-radius:50%;font:700 13px/25px var(--mono);text-align:center}
 .num.n3{background:var(--p3-soft);color:var(--p3)}
 .num.n1{background:var(--p1-soft);color:var(--p1)}
 .num.n2{background:var(--p2-soft);color:var(--p2)}
 .num.ng{background:var(--gold-soft);color:var(--gold)}
 .item-list b{color:var(--ink)}
-.item-list .res{display:block;font:600 13.5px var(--mono);color:var(--p2);margin-top:2px}
+.item-list .res{display:block;font:600 13px var(--mono);color:var(--p2);margin-top:2px}
 .item-list .res.r1c{color:var(--p3)}
 .item-list .res.r2c{color:var(--p1)}
 
-.stage-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink);font-weight:600}
+.stage-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink);font-weight:600}
 
-.guarantee{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.gcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:15px;line-height:1.45}
-.gcard b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
+.guarantee{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:14.5px;line-height:1.45}
+.gcard b{color:var(--ink);display:block;font-size:15.5px;margin-bottom:2px}
 .gcard span{color:var(--muted)}
 
-/* Page 2: 仿真 3 刀 + 显存安全阀 */
-.cards4{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
-.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+/* Page 2: 第二轮 4 项拆解 */
+.cards4{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:9px}
 .dcard-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dcard h3{font:700 20px var(--serif);color:var(--ink);margin:0}
-.analogy{background:#FAF8F3;border-left:3px solid var(--p1);padding:8px 12px;border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+.dcard h3{font:700 19px var(--serif);color:var(--ink);margin:0}
+.analogy{background:#FAF8F3;border-left:3px solid var(--p1);padding:7px 11px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.48;color:var(--ink2)}
 .analogy.c2{border-color:var(--p2)}
 .analogy.c3{border-color:var(--p3)}
 .analogy.cg{border-color:var(--gold)}
 .analogy b{color:var(--ink)}
 
 /* 横向条形图 */
-.bars{display:flex;flex-direction:column;gap:6px;margin-top:2px}
-.brow{display:grid;grid-template-columns:122px 1fr;align-items:center;gap:10px;font-size:14px}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.brow{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:10px;font-size:13.5px}
 .brow .lab{text-align:right;color:var(--muted);white-space:nowrap}
-.track{position:relative;height:22px;background:#F2EFE8;border-radius:4px;overflow:visible}
+.track{position:relative;height:21px;background:#F2EFE8;border-radius:4px;overflow:visible}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-.bval{position:absolute;top:0;line-height:22px;font:600 13.5px var(--mono);color:var(--ink);white-space:nowrap}
+.bval{position:absolute;top:0;line-height:21px;font:600 13px var(--mono);color:var(--ink);white-space:nowrap}
 
-.verify-line{font-size:13.5px;color:var(--p2);font-weight:600;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.verify-line{font-size:13px;color:var(--p2);font-weight:600;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
 .verify-line.gold{color:var(--gold)}
 
-/* Page 3: 接入状态总览 */
-.status-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:24px;margin-top:18px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
-.panel h3{font:700 20px var(--serif);color:var(--ink);margin:0 0 12px}
+/* Page 3: 整体加速比 + MPS/Autotune 正交性 */
+.p3-grid{display:grid;grid-template-columns:1.02fr 1.08fr;gap:22px;margin-top:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column}
+.panel h3{font:700 19px var(--serif);color:var(--ink);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 
-.pr-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.hero-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.hm{background:#FAF8F3;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hm.hi{background:var(--p1-soft);border-color:#E5B7A3}
+.hm.hi2{background:var(--p2-soft);border-color:#AAD3CD}
+.hm .k{font-size:12.5px;color:var(--muted)}
+.hm .v{font:700 26px/1.15 var(--mono);color:var(--ink);margin:3px 0 2px}
+.hm.hi .v{color:var(--p1)}
+.hm.hi2 .v{color:var(--p2)}
+.hm .s{font-size:12px;color:var(--muted);line-height:1.35}
+
+.data-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.data-table th{text-align:left;color:var(--muted);font-weight:600;padding:5px 7px;border-bottom:2px solid var(--line);font-size:12.5px}
+.data-table td{padding:7px 7px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+.data-table tr:last-child td{border-bottom:none}
+.data-table .numc{font:700 13.5px var(--mono);color:var(--ink);white-space:nowrap}
+.data-table .numc.p1{color:var(--p1)}
+.data-table .numc.p2{color:var(--p2)}
+.data-table .numc.p3{color:var(--p3)}
+
+.formula-box{margin-top:auto;padding:10px 14px;border-radius:10px;background:#FAF8F3;border:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.formula-box b{color:var(--ink)}
+
+/* Page 4: 接入状态总览 */
+.status-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;margin-top:16px}
+.pr-table{width:100%;border-collapse:collapse;font-size:14px}
 .pr-table th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line);font-size:13px}
-.pr-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+.pr-table td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
 .pr-table tr:last-child td{border-bottom:none}
 .pr-table a{color:var(--p3);text-decoration:none;font-weight:600}
 .pr-table a:hover{text-decoration:underline}
 
-.prog-wrap{margin:10px 0 14px}
-.prog-head{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.prog-wrap{margin:8px 0 12px}
+.prog-head{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
 .prog-head b{color:var(--ink)}
 .prog-bar{height:24px;background:#EAE5DA;border-radius:8px;overflow:hidden;position:relative}
 .prog-fill{height:100%;background:linear-gradient(90deg,var(--p2),#229189);border-radius:8px 0 0 8px}
-.prog-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px var(--mono);color:var(--ink)}
+.prog-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12.5px var(--mono);color:var(--ink)}
 
-.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .kv{background:#FAF8F3;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.kv .k{font-size:13px;color:var(--muted)}
+.kv .k{font-size:12.5px;color:var(--muted)}
 .kv .v{font:700 18px var(--mono);color:var(--ink);margin-top:2px}
-.kv .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.kv .s{font-size:12px;color:var(--muted);margin-top:2px}
 
-.bug-box{margin-top:12px;background:var(--gold-soft);border:1px solid #E3CE9E;border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.bug-box{margin-top:10px;background:var(--gold-soft);border:1px solid #E3CE9E;border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.48;color:var(--ink2)}
 .bug-box b{color:var(--gold)}
 
-.foot{position:absolute;left:80px;right:80px;bottom:24px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:16px}
+.foot{position:absolute;left:76px;right:76px;bottom:22px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px;display:flex;justify-content:space-between;gap:16px}
 
 @media (max-width:960px){
   html,body{overflow:auto;height:auto}
   #stage{position:static;width:auto;height:auto;transform:none!important}
-  .slide{display:block;position:relative;padding:32px 18px;box-shadow:none;margin-bottom:16px}
-  .story,.guarantee,.cards4,.status-grid,.kv-grid{grid-template-columns:1fr}
-  .arrow{transform:rotate(90deg);height:24px}
-  .foot{position:static;margin-top:20px;flex-direction:column}
+  .slide{display:block;position:relative;padding:28px 16px;box-shadow:none;margin-bottom:16px}
+  .story,.guarantee,.cards4,.p3-grid,.status-grid,.kv-grid,.hero-metrics{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);height:22px}
+  .foot{position:static;margin-top:18px;flex-direction:column}
   nav,.top-ctrl{display:none}
 }
 @media print{
@@ -185,117 +209,114 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
 <!-- ==================== 第 1 页：全景总览 ==================== -->
 <section class="slide on" id="p1" aria-label="第 1 页：内存兼容之后的改进全景">
   <div class="rule"></div>
-  <div class="kicker"><span class="ch">Evo-DexBench 评测加速</span> · 2026-11-30 · 1 / 3 改进全景</div>
+  <div class="kicker"><span class="ch">Evo-DexBench 评测加速</span> · 2026-11-30 · 1 / 4 改进全景</div>
   <h1>内存修好后，我们分两轮做了 6 项无损提速 + 1 项显存保护</h1>
-  <p class="lead">内存从 86 GiB 降到 ~6 GiB 后，机器终于能多开；接下来要解决的是<b>“跑得太慢”</b>——先砍等模型出动作的时间，再砍 CPU 仿真里的无用功。</p>
+  <p class="lead">内存从 86 GiB 降到 ~6 GiB 后，单卡终于能多开；接着集中解决<b>“跑得太慢”</b>——先砍等模型出动作的时间，再砍 CPU 仿真里的无用功，固定并发下整体提速约 <b>2.1×–2.4×</b>。</p>
 
   <div class="story">
-    <!-- 起点：内存兼容 -->
     <div class="stage-box muted">
       <div class="stage-head">
         <h2>起点：内存已修好</h2>
         <span class="pill p2">已完成</span>
       </div>
-      <p class="stage-sub">此前的内存兼容工作，让单卡能同时跑多个评测：</p>
+      <p class="stage-sub">此前的内存兼容工作，解锁了单卡多路并发：</p>
       <ul class="item-list">
         <li>
           <span class="num n2">✓</span>
-          <div><b>轮流加载 + 归还内存</b>（上游 PR #2 已合入）：4 个环境不一起抢内存，加载完把闲置内存还给系统。</div>
+          <div><b>轮流加载 + 归还内存</b>（上游 PR #2 已合入）：4 个环境不一起抢内存，加载完即还给系统。</div>
         </li>
         <li>
           <span class="num n2">✓</span>
-          <div><b>限制内存池数量</b>（上游 PR #3 + Kit 默认 <code>MALLOC_ARENA_MAX=4</code>）：防止短命线程把内存切碎。</div>
+          <div><b>限制内存池数量</b>（上游 PR #3 + Kit 默认 <code>MALLOC_ARENA_MAX=4</code>）：防止短命线程切碎内存。</div>
         </li>
       </ul>
-      <div class="stage-foot">结果：工作室场景峰值 86 → 6–7 GiB，单卡可 3–4 个评测同跑</div>
+      <div class="stage-foot">结果：工作室峰值 86 → 6–7 GiB，单卡从 1 路解锁到 3–4 路并行</div>
     </div>
 
     <div class="arrow">→</div>
 
-    <!-- 第一轮 -->
     <div class="stage-box r1">
       <div class="stage-head">
-        <h2>第一轮：砍“等模型出动作”</h2>
+        <h2>第一轮：砍“等策略出动作”</h2>
         <span class="pill p3">11-28 · PR #156</span>
       </div>
-      <p class="stage-sub">原来 3/4 时间都在等 Diffusion Policy 去噪 100 步，先把策略算快：</p>
+      <p class="stage-sub">原来 3/4 时间都在等 Diffusion Policy 去噪 100 步：</p>
       <ul class="item-list">
         <li>
           <span class="num n3">1</span>
           <div>
-            <b>限制仿真线程数</b>：原生仿真默认按 208 核开线程，互相抢 20 核配额；改为每进程 1 线程（与 Kit 一致）。
+            <b>限制仿真线程数</b>：原生仿真默认按 208 核开线程，抢 20 核配额；改为每进程 1 线程（与 Kit 一致）。
             <span class="res r1c">CPU 限流 33% → 20%</span>
           </div>
         </li>
         <li>
           <span class="num n3">2</span>
           <div>
-            <b>策略开启显卡共享（MPS）</b>：多评测共用一块 4090 时，策略进程可以并行算（仿真不开）。
-            <span class="res r1c">与 ① 合计：原生快 1.18×，Kit 快 1.10×</span>
+            <b>策略开启显卡共享（MPS）</b>：多评测共用一块 4090 时策略进程可并行算（仿真不开）。
+            <span class="res r1c">①+② 合计：原生 1.18×，Kit 1.10×</span>
           </div>
         </li>
         <li>
           <span class="num n3">3</span>
           <div>
             <b>去噪 100 步录成 CUDA graph</b>：整段录一次直接重放，省去上千次零碎调用开销。
-            <span class="res r1c">单次出动作 435 → 71 毫秒（快 6×）</span>
+            <span class="res r1c">单次出动作 435 → 71 ms（6.1×）</span>
           </div>
         </li>
       </ul>
-      <div class="stage-foot" style="color:var(--p3)">第一轮成效：Kit 整体快 1.9 倍，但 CPU 仿真成了新瓶颈</div>
+      <div class="stage-foot" style="color:var(--p3)">第一轮实测：Kit 整体 1.89×（约 1.9×），CPU 仿真变成新瓶颈</div>
     </div>
 
     <div class="arrow">→</div>
 
-    <!-- 第二轮 -->
     <div class="stage-box r2">
       <div class="stage-head">
         <h2>第二轮：砍“仿真与调度浪费”</h2>
         <span class="pill p1">11-29 ~ 30 · PR #156 / #4 / #5</span>
       </div>
-      <p class="stage-sub">用性能剖析实测找出 CPU 仿真里的四大浪费，对症下药：</p>
+      <p class="stage-sub">用性能剖析量出 CPU 仿真里的四大浪费，逐个切除：</p>
       <ul class="item-list">
         <li>
           <span class="num n1">4</span>
           <div>
             <b>换相机 / 灯光改“原地调”</b>（上游 PR #4）：不再把整间场景拆了重盖。
-            <span class="res r2c">30 任务重建 2,040 → 840 次（-58.8%）</span>
+            <span class="res r2c">30 题重建 2,040 → 840 次（-58.8%）</span>
           </div>
         </li>
         <li>
           <span class="num n1">5</span>
           <div>
             <b>允许 2 个同时加载 + 跳过已结束回合推理</b>（PR #156）：启动不等单队，提前交卷的不陪跑。
-            <span class="res r2c">启动快 27–42%，16 回合端到端再省 11–14%</span>
+            <span class="res r2c">m04 16 集端到端再快 1.12×（cb=4 为 1.16×）</span>
           </div>
         </li>
         <li>
           <span class="num n1">6</span>
           <div>
-            <b>双臂触觉碰撞只查一遍、跳过无关物体</b>（上游 PR #5）：左右手共用结果，不算桌面等无关碰撞。
-            <span class="res r2c">最重任务 b07 单步快 1.97×，b05 快 1.41×</span>
+            <b>双臂触觉碰撞只查一遍、跳过无关物体</b>（上游 PR #5）：左右手共享查询，不算桌面等无关碰撞。
+            <span class="res r2c">b07 单步 1.97×，b05 1.41×，折算整题 1.04–1.61×</span>
           </div>
         </li>
         <li>
           <span class="num ng">7</span>
           <div>
-            <b>调度显存安全阀</b>（评测机调度器）：双臂最多 3 并发且留足 ≥16 GiB 显存，杜绝爆显存卡顿。
-            <span class="res" style="color:var(--gold)">显存稳在 ~20–24 GiB，消除 4–5× 抖动</span>
+            <b>调度显存安全阀</b>（评测机调度器）：双臂限 3 并发 + 空闲显存 ≥16 GiB，杜绝爆显存卡顿。
+            <span class="res" style="color:var(--gold)">显存稳在 20–24 GiB，防止 4–5× 暴跌抖动</span>
           </div>
         </li>
       </ul>
-      <div class="stage-foot" style="color:var(--p1)">第二轮成效：无用重建、废动作、冗余碰撞扫描全部清零</div>
+      <div class="stage-foot" style="color:var(--p1)">两轮叠加：全 30 题估算 2.1×–2.4×（最重双臂 b07 可达 2.7×）</div>
     </div>
   </div>
 
   <div class="guarantee">
-    <div class="gcard"><b>物理与画面零改动</b><span>物理引擎参数、渲染分辨率、随机种子和评估协议全部保持原样，不走任何捷径。</span></div>
+    <div class="gcard"><b>物理与画面零改动</b><span>物理步长、渲染分辨率、随机种子与评估协议全部保持原样，不靠任何有损妥协换速度。</span></div>
     <div class="gcard"><b>逐位一致（0 差异）验证</b><span>CUDA graph（40 次调用）、相机/灯光原地更新（4 任务）、触觉扫描（5 任务 491 组数组）均验证 0 差异。</span></div>
-    <div class="gcard"><b>主干已同步最新代码</b><span>PR #156 已合入 RoboScope-Kit 最新主干（支持新 <code>roboscope</code> 命令，<code>0.9.0b2</code>），无任何冲突。</span></div>
+    <div class="gcard"><b>与 MPS / Autotune 基本正交</b><span>纵向压单步耗时 × 横向扩并发 K/g，两者直接相乘叠加（详见第 3 页正交性对照表）。</span></div>
   </div>
 
   <div class="foot">
-    <span>提示：本页汇总“内存兼容之后”的全部改进，下一页用大白话拆解第二轮最核心的 4 项仿真与调度提速。</span>
+    <span>提示：第 2 页大白话拆解第二轮 4 刀；第 3 页给完整 ?.?× 加速比与 MPS/Autotune 正交性结论；第 4 页看接入进度。</span>
     <span>操作：键盘 ← / → 翻页，右上角可切连续阅读</span>
   </div>
 </section>
@@ -303,82 +324,216 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
 <!-- ==================== 第 2 页：大白话拆解第二轮 4 项改进 ==================== -->
 <section class="slide" id="p2" aria-label="第 2 页：第二轮 4 项仿真与调度改进详解">
   <div class="rule c2"></div>
-  <div class="kicker"><span class="ch c2">Evo-DexBench 评测加速</span> · 2 / 3 第二轮深挖</div>
+  <div class="kicker"><span class="ch c2">Evo-DexBench 评测加速</span> · 2 / 4 第二轮深挖</div>
   <h1>策略变快后，我们把仿真里的“四笔冤枉时间”全砍掉了</h1>
-  <p class="lead">先用剖析工具量出每毫秒花在哪，结果发现一半以上时间浪费在<b class="ok">重复拆建场景、给已结束回合算动作、左右手重复查碰撞</b>上。</p>
+  <p class="lead">先用剖析工具量出每毫秒花在哪，结果发现大量时间浪费在<b class="ok">重复拆建场景、给已结束回合算动作、左右手重复查碰撞</b>上。</p>
 
   <div class="cards4">
-    <!-- 改进 4 -->
     <div class="dcard">
       <div class="dcard-top">
         <h3>④ 换相机和灯光，不再把房子拆了重盖</h3>
         <span class="pill p1">Evo-DexBench PR #4</span>
       </div>
       <div class="analogy">
-        <b>大白话：</b>评测有 5 种条件，其中“换相机角度”和“换灯光亮度”其实房间里的家具都没动。以前为了换个机位，仿真器会把整间屋子销毁再从硬盘重新加载一遍；现在直接原地拧相机和灯光参数。
+        <b>大白话：</b>评测有 5 种条件，其中“换相机角度”和“换灯光亮度”其实房间里的家具都没动。以前为了换个机位，仿真器会把整间屋子销毁再从硬盘重新拼一遍；现在直接原地拧相机和灯光参数。
       </div>
       <div class="bars" id="bars-cam"></div>
       <div class="verify-line">✓ 无损验证：m01 / m02 / m04 / b07 四个任务，重置与步进画面/状态 0 字节差异</div>
     </div>
 
-    <!-- 改进 5 -->
     <div class="dcard">
       <div class="dcard-top">
         <h3>⑤ 提前交卷的回合，不再白算新动作</h3>
         <span class="pill p3">RoboScope-Kit PR #156</span>
       </div>
       <div class="analogy c3">
-        <b>大白话：</b>一批同时跑 4 个回合。以前内存紧时 4 个环境必须排队 1 个个加载，现在内存够了放宽到 2 个一起加载；而且谁先成功结束了就停手，不用跟着还在跑的回合继续浪费显卡算废动作。
+        <b>大白话：</b>一批同时跑 4 个回合。内存降下来后，4 个环境不用 1 个 1 个排队加载，放宽到 2 个一起载（大内存机可 4 个）；谁先做完就停手，不用陪跑白算动作和传图。
       </div>
       <div class="bars" id="bars-skip"></div>
-      <div class="verify-line">✓ 无损验证：m04 / m02 / b07 实测动作与回合得分零变化，可设开关随时回退</div>
+      <div class="verify-line">✓ 无损验证：m04 16 回合实测 7/16 成功与 StageScore 0.775 逐项一致，环境变量可随时关闭</div>
     </div>
 
-    <!-- 改进 6 -->
     <div class="dcard">
       <div class="dcard-top">
         <h3>⑥ 左右手共用一次碰撞查询，不算无关物体</h3>
         <span class="pill p2">Evo-DexBench PR #5</span>
       </div>
       <div class="analogy c2">
-        <b>大白话：</b>双臂任务每一步都要查“手有没有碰到目标物体”。以前左右手各去问一次物理引擎，连橱柜压地板、桌子靠墙这些完全无关的碰撞也要全部过一遍；现在每步只查一次、两手共享，且提前过滤掉无关物体。
+        <b>大白话：</b>双臂任务每一步都要查“手有没有碰到目标物体”。以前左右手各去问一次物理引擎，连橱柜压地板、桌子靠墙这些无关碰撞也要算成触觉张量；现在每步只查一次、两手共享，且先过滤无关物体。
       </div>
       <div class="bars" id="bars-tac"></div>
-      <div class="verify-line">✓ 无损验证：b07 / b05 / b02 / b01 / m11 五任务 491 组数组逐位 0 差异（开关触觉均提速）</div>
+      <div class="verify-line">✓ 无损验证：b07 / b05 / b02 / b01 / m11 五任务 491 组数组逐位 0 差异（开/关触觉均提速）</div>
     </div>
 
-    <!-- 改进 7 -->
     <div class="dcard">
       <div class="dcard-top">
         <h3>⑦ 给调度器加上“显存安全阀”</h3>
         <span class="pill gold">评测机 sched2.py</span>
       </div>
       <div class="analogy cg">
-        <b>大白话：</b>双臂任务跑久了单个要吃 ~15 GiB 显存。4 个重型双臂一起跑会把 48.5 GiB 显存撑爆，显卡被迫来回借用电脑内存，速度骤降 4–5 倍；加上“有双臂时最多 3 并发 + 空闲显存 ≥16 GiB”后，彻底平稳。
+        <b>大白话：</b>双臂任务跑久了单个要吃 ~15 GiB 显存。4 个重型双臂一起跑会把 48.5 GiB 显存撑爆，显卡被迫来回借用主机内存，速度骤降 4–5 倍；加上“有双臂时最多 3 并发 + 空闲显存 ≥16 GiB”后彻底平稳。
       </div>
       <div class="bars" id="bars-vram"></div>
-      <div class="verify-line gold">★ 稳态效果：热更新生效零丢进度，4 个最重双臂大题（b01/b02/b04/b05）全部顺利跑完</div>
+      <div class="verify-line gold">★ 稳态止损：热更新生效零丢进度，4 个最重双臂大题（b01/b02/b04/b05）全部平稳跑完</div>
     </div>
   </div>
 
   <div class="foot">
-    <span>测试环境：RTX 4090 (48 GiB) / 20 vCPU；第 ④/⑥ 项对照未改动原生源码（818ac28）实测，第 ⑤ 项对照同机 A/B 实测。</span>
-    <span>第 2 / 3 页</span>
+    <span>测试环境：RTX 4090 (48 GiB) / 20 vCPU；第 ④/⑥ 项对照未改动原生源码（818ac28）实测，第 ⑤ 项为 m04 16 回合完整 DP 端到端 A/B 实测。</span>
+    <span>第 2 / 4 页</span>
   </div>
 </section>
 
-<!-- ==================== 第 3 页：现在接入完成了吗？ ==================== -->
-<section class="slide" id="p3" aria-label="第 3 页：Evo-DexBench 接入完成度与剩余工作">
+<!-- ==================== 第 3 页：整体加速比 ?.?x 与 MPS/Autotune 正交性 ==================== -->
+<section class="slide" id="p3" aria-label="第 3 页：整体加速比与 MPS/Autotune 正交性">
+  <div class="rule"></div>
+  <div class="kicker"><span class="ch">加速比核算 &amp; 系统正交性</span> · 3 / 4 核心量化结论</div>
+  <h1>整体提速约 2.1×–2.4×（双臂最高 2.7×），且与 MPS / Autotune 基本正交</h1>
+
+  <div class="p3-grid">
+    <!-- 左：整体加速比拆解 -->
+    <div class="panel">
+      <h3>
+        <span>这些改动一共贡献多少加速比？</span>
+        <span class="pill p1">固定并发 · 纵向纯提速</span>
+      </h3>
+
+      <div class="hero-metrics">
+        <div class="hm">
+          <div class="k">第一轮（策略+设置）</div>
+          <div class="v" style="color:var(--p3)">1.89×</div>
+          <div class="s"><b>实测</b>（m04 4并发：25.5→48.1 步/秒）</div>
+        </div>
+        <div class="hm hi">
+          <div class="k">两轮合计 · 30 题综合</div>
+          <div class="v">2.1–2.4×</div>
+          <div class="s"><span class="pill gold">估算</span> 单手 ~2.0–2.1× · 双臂 ~2.0–2.7×</div>
+        </div>
+        <div class="hm hi2">
+          <div class="k">两轮合计 · m04 16 集</div>
+          <div class="v">2.12–2.19×</div>
+          <div class="s"><b>实测相乘</b>（1.89× × 1.12/1.16×）</div>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>改动阶段 / 单项</th><th>对整体耗时贡献</th><th>依据说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>第一轮 ①+②</b>（限线程 + MPS）</td>
+            <td class="numc p3">1.10×（原生 1.18×）</td>
+            <td><span class="pill p2">实测</span> 4 并发同跑，Kit 25.5→28.0 步/秒</td>
+          </tr>
+          <tr>
+            <td><b>第一轮 ③</b>（CUDA graph 录播）</td>
+            <td class="numc p3">× 1.72×（累计 1.89×）</td>
+            <td><span class="pill p2">实测</span> 28.0→48.1 步/秒（动作 435→71 ms）</td>
+          </tr>
+          <tr>
+            <td><b>第二轮 ④+⑤</b>（原地调 + cb=2 + 跳过）</td>
+            <td class="numc p1">× 1.12×（cb=4 为 1.16×）<br><span style="font-weight:400;color:var(--muted)">100 集长题约 × 1.04–1.08×</span></td>
+            <td><span class="pill p2">实测</span> m04 16 集 409.6→365.3 / 352.9 s；100 集因冷启动占比缩小故约 1.04–1.08×</td>
+          </tr>
+          <tr>
+            <td><b>第二轮 ⑥</b>（触觉碰撞扫描优化）</td>
+            <td class="numc p2">× 1.02–1.61×<br><span style="font-weight:400;color:var(--muted)">全 30 题加权约 × 1.12–1.20×</span></td>
+            <td><span class="pill gold">估算</span> 按步进占 74% 折算：b01 1.02× · b02 1.09× · m11 1.11× · b05 1.28× · <b>b07 1.61×</b></td>
+          </tr>
+          <tr>
+            <td><b>⑦ 显存安全阀</b>（sched2.py）</td>
+            <td class="numc" style="color:var(--gold)">止损保底（不叠加乘积）</td>
+            <td>防 4 双臂爆 48.5G 显存暴跌 4–5×，守住上面全部提速</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="formula-box">
+        <b>叠乘逻辑（若再叠内存解锁的多路横向并发）：</b>单卡 1 路 → 3–4 路并行（Autotune/多任务约 <b>2.5–3.5×</b>）× 上述单路纵向提速（<b>2.1–2.4×</b>）≈ 相对内存修好前单路原始基线 <b>6×–8×</b> 整机吞吐 <span class="pill gold">估算</span>。
+      </div>
+    </div>
+
+    <!-- 右：与 MPS / Autotune 的正交性 -->
+    <div class="panel">
+      <h3>
+        <span>这些改动和 MPS / Autotune 正交吗？</span>
+        <span class="pill p2">纵向 × 横向可叠加</span>
+      </h3>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>改动项</th><th>与 MPS</th><th>与 Autotune (K/g)</th><th>原因与边界说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>① 限仿真线程</b><br>(OMP=1)</td>
+            <td><span class="pill p2">✓ 正交</span></td>
+            <td><span class="pill p2">✓ 正交</span></td>
+            <td>Kit Worker 默认已设 <code>cpu_threads=1</code>，是多并发不抢核的前提。</td>
+          </tr>
+          <tr>
+            <td><b>② 显卡共享</b><br>(CUDA MPS)</td>
+            <td><span class="pill p3">即 MPS 本身</span></td>
+            <td><span class="pill p2">✓ 正交叠加</span></td>
+            <td>仅作用于 Policy 进程（仿真不开）；Autotune 拉起多副本 <code>g&gt;1</code> 或多任务同卡时生效。</td>
+          </tr>
+          <tr>
+            <td><b>③ CUDA graph</b><br>(去噪录播)</td>
+            <td><span class="pill p2">✓ 正交已测</span></td>
+            <td><span class="pill p2">✓ 正交+省显存</span></td>
+            <td>与 MPS 同开已验证有效；单副本快 6× 后，Autotune 可用更少副本 <code>g</code> 喂饱更多 <code>K</code>。</td>
+          </tr>
+          <tr>
+            <td><b>④ 相机/灯光</b><br>(原地更新 PR #4)</td>
+            <td><span class="pill p2">✓ 严格正交</span></td>
+            <td><span class="pill p2">✓ 严格正交</span></td>
+            <td>纯 CPU 场景切换优化，不碰 GPU 策略；还能加快 Autotune 探测、减少内存波动。</td>
+          </tr>
+          <tr>
+            <td><b>⑤ cb=2 + 跳过推理</b><br>(PR #156)</td>
+            <td><span class="pill p2">✓ 严格正交</span></td>
+            <td><span class="pill gold">△ 基本正交</span></td>
+            <td><code>skip_done</code> 完全正交；<code>cb=2</code> 经跨 Worker 锁把全机同时建场景封顶在 2（不随 <code>K</code> 膨胀），仅多占 ~3.5 GiB 瞬时峰值，低内存机可设 <code>=1</code>。</td>
+          </tr>
+          <tr>
+            <td><b>⑥ 触觉扫描</b><br>(PR #5)</td>
+            <td><span class="pill p2">✓ 严格正交</span></td>
+            <td><span class="pill p2">✓ 正交+强放大</span></td>
+            <td>纯 CPU 步进减负；20 核受限机器上单步变轻，Autotune 最优 <code>K</code> 下的整机吞吐同比例放大。</td>
+          </tr>
+          <tr>
+            <td><b>⑦ 显存安全阀</b><br>(sched2.py)</td>
+            <td><span class="pill p2">✓ 无冲突</span></td>
+            <td><span class="pill gold">⇄ 同层替代</span></td>
+            <td>仅用于当前外层 63 作业批跑脚本；正式跑 <code>roboscope eval</code> 时由 Autotune 显存/内存 85% 门控接管。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="formula-box" style="background:var(--p2-soft);border-color:#AAD3CD">
+        <b>大白话结论：</b>我们的代码改动砍的是<b>“单个作业每一步花多久”</b>（纵向），MPS 和 Autotune 管的是<b>“一块卡同时塞几个作业/几个模型副本”</b>（横向）——两套机制像长和宽一样直接相乘、互不冲突；唯一留意的是 <code>cb=2</code> 会多用约 3.5 GiB 瞬时内存，极小内存机器设 <code>=1</code> 即可。
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>注：明确区分【实测】与【估算】；待 30 题对比矩阵跑完后，将以 30 题全量墙钟对比替换第二轮的 Amdahl 估算区间。</span>
+    <span>第 3 / 4 页</span>
+  </div>
+</section>
+
+<!-- ==================== 第 4 页：现在接入完成了吗？ ==================== -->
+<section class="slide" id="p4" aria-label="第 4 页：Evo-DexBench 接入完成度与剩余工作">
   <div class="rule c3"></div>
-  <div class="kicker"><span class="ch c3">Evo-DexBench 接入状态</span> · 3 / 3 现状与收尾</div>
+  <div class="kicker"><span class="ch c3">Evo-DexBench 接入状态</span> · 4 / 4 现状与收尾</div>
   <h1>接入完成了吗？代码和加速都好了，只差完整对比跑完后合入</h1>
 
   <div class="banner">
-    <b>一句话结论：</b>代码接入、主干同步、单元测试与两轮无损加速<b>已全部完成</b>；目前 PR #156 仍是草稿（Draft），因为 <b>30 个任务的完整原生对照还在跑（已完成 27/63 项，约还需 17–20 小时）</b>，跑完填表并处理 <code>b03_v1</code> 上游报错后即可正式合入。
+    <b>一句话结论：</b>代码接入、主干同步、单元测试与两轮无损加速<b>已全部完成</b>；目前 PR #156 仍是草稿（Draft），因为 <b>30 个任务的完整原生对照还在跑（有效完成 27/63 项，约还需 16–19 小时）</b>，跑完填表并处理 <code>b03_v1</code> 上游报错后即可正式合入。
   </div>
 
   <div class="status-grid">
-    <!-- 左：代码与 PR 清单 -->
     <div class="panel">
       <h3>代码与 PR 交付清单</h3>
       <table class="pr-table">
@@ -408,33 +563,32 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
           </tr>
           <tr>
             <td><a href="https://github.com/MINT-SJTU/Evo-DexBench/pull/5" target="_blank">Evo-DexBench #5</a></td>
-            <td>双臂触觉接触扫描共享 + 按目标过滤（最高快 1.97×）</td>
+            <td>双臂触觉接触扫描共享 + 按目标过滤（单步最高 1.97×）</td>
             <td><span class="pill p3">Open · 可合入</span></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- 右：30 任务对比进度与唯一注意事项 -->
     <div class="panel">
-      <h3>30 任务原生对比矩阵实时进度（11-30 11:40）</h3>
+      <h3>30 任务原生对比矩阵实时进度（11-30 12:04）</h3>
 
       <div class="prog-wrap">
         <div class="prog-head">
-          <span>已完成作业（Kit 14/30 + 原生 13/33）</span>
+          <span>有效已完成（Kit 14/30 + 原生 13/33，另 b03 双路径触发上游 Bug）</span>
           <b>27 / 63（43%）</b>
         </div>
         <div class="prog-bar">
           <div class="prog-fill" style="width:42.9%"></div>
-          <div class="prog-text">27 / 63 作业完成 · 4 个最重双臂大题已全部通关</div>
+          <div class="prog-text">27 / 63 完成 · 4 个最重双臂大题全部通关 · 当前 4 路单手并发</div>
         </div>
       </div>
 
       <div class="kv-grid">
         <div class="kv">
           <div class="k">预计剩余时间</div>
-          <div class="v">~17–20 小时</div>
-          <div class="s">预计 12 月 1 日 04:30–07:30 全部跑完</div>
+          <div class="v">~16–19 小时</div>
+          <div class="s">预计 12 月 1 日凌晨 04:00–07:00 跑完</div>
         </div>
         <div class="kv">
           <div class="k">已对比任务一致性</div>
@@ -442,9 +596,9 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
           <div class="s">前期 10 题均 ≤1.6 SE；b01/02/04/05 全一致</div>
         </div>
         <div class="kv">
-          <div class="k">当前正在运行（3 并发）</div>
-          <div class="v" style="font-size:15px">m14 (Kit+原生) / b03</div>
-          <div class="s">GPU 51% · 显存 23.6 / 49.1 GiB · 48℃</div>
+          <div class="k">当前正在运行（4 并发）</div>
+          <div class="v" style="font-size:15px">m14 / m15（Kit+原生）</div>
+          <div class="s">GPU 66% · 显存 33.0 / 49.1 GiB · RAM 32.2 / 96G</div>
         </div>
         <div class="kv">
           <div class="k">后台巡检状态</div>
@@ -455,14 +609,14 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
 
       <div class="bug-box">
         <b>唯一异常（上游自带 Bug，非 Kit 问题）：<code>b03_v1</code></b><br>
-        Kit 和<b>未做任何改动的原生评测</b>都在第 7 波次（物理泛化）报同一个错：配置引用了不可移动的静态物体 <code>b03_bread_bottom</code> / <code>b03_cheese_slice</code>。等整批跑完后，与其余 29 题的对照结果一起记录并决定处理方式。
+        Kit 与<b>未改动原生评测</b>均在第 7 波次（物理泛化）报同一个上游错：配置引用了不可移动的静态物体 <code>b03_bread_bottom</code> / <code>b03_cheese_slice</code>。跑完其余 29 题后一并记录与处置。
       </div>
     </div>
   </div>
 
   <div class="foot">
-    <span>下一步动作：等待剩余 36 项作业跑完 → 把完整 30 题对照表补进文档 → PR #156 去 Draft 正式评审合入。</span>
-    <span>第 3 / 3 页</span>
+    <span>下一步：等待剩余任务跑完 → 补全 30 题对照表与全量实测加速比 → PR #156 去 Draft 正式评审合入。</span>
+    <span>第 4 / 4 页</span>
   </div>
 </section>
 
@@ -470,7 +624,7 @@ h1{font:700 40px/1.22 var(--serif);color:var(--ink);margin:6px 0 8px}
 
 <nav>
   <button type="button" id="prev" aria-label="上一页">← 上一页</button>
-  <span id="pg">1 / 3</span>
+  <span id="pg">1 / 4</span>
   <button type="button" id="next" aria-label="下一页">下一页 →</button>
 </nav>
 
@@ -527,7 +681,7 @@ function renderBars(id, items, max) {
   const el = document.getElementById(id);
   for (const it of items) {
     const m = it.max || max;
-    const w = Math.max(1.8, (it.v / m) * 62);
+    const w = Math.max(1.8, (it.v / m) * 60);
     const row = document.createElement("div");
     row.className = "brow";
     row.innerHTML =
@@ -548,10 +702,10 @@ renderBars("bars-cam", [
 ], 100);
 
 renderBars("bars-skip", [
-  { label: "m04 端到端改前", v: 185.7, max: 185.7, color: "var(--base)", text: "185.7 秒（16 回合）" },
-  { label: "改后（cb=2+跳过）", v: 160.1, max: 185.7, color: "var(--p3)",   text: "160.1 秒（-13.8%）" },
-  { label: "策略调用改前",   v: 641,   max: 641,   color: "var(--base)", text: "641 次" },
-  { label: "策略调用改后",   v: 489,   max: 641,   color: "var(--p2)",   text: "489 次（少算 23.7%）" },
+  { label: "m04 16 集改前",   v: 409.64, max: 409.64, color: "var(--base)", text: "409.6 秒（cb=1）" },
+  { label: "默认 cb=2 + 跳过", v: 365.32, max: 409.64, color: "var(--p3)",   text: "365.3 秒（-10.8% / 1.12×）" },
+  { label: "高内存 cb=4+跳过", v: 352.91, max: 409.64, color: "var(--p2)",   text: "352.9 秒（-13.8% / 1.16×）" },
+  { label: "实际推理槽位数",   v: 1518,   max: 2000,   color: "var(--p1)",   text: "2,000 → 1,518（跳过 24.1%）" },
 ], 100);
 
 renderBars("bars-tac", [
@@ -562,7 +716,7 @@ renderBars("bars-tac", [
 ], 95);
 
 renderBars("bars-vram", [
-  { label: "4 重型双臂并发", v: 48.5, color: "var(--p1)",   text: "48.5 / 48.5 GiB（爆显存抖动）" },
+  { label: "4 重型双臂并发", v: 48.5, color: "var(--p1)", text: "48.5 / 48.5 GiB（爆显存掉速 4–5×）" },
   { label: "限 3 并发 + 保护", v: 23.6, color: "var(--p2)", text: "20–24 / 49.1 GiB（全程平稳）" },
 ], 50);
 
