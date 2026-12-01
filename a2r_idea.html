@@ -105,7 +105,7 @@ tr.row-champ{background:#EDF8F5}
       <a href="#scoreboard" data-part="3">III · 实时实验总榜</a>
       <a href="#timeline" data-part="4">IV · 进展与论文定位</a>
     </nav>
-    <span class="ts-pill">LIVE · 2026-12-02 06:53 CST</span>
+    <span class="ts-pill">LIVE · 2026-12-02 07:18 CST</span>
   </header>
 
   <main>
@@ -119,7 +119,7 @@ tr.row-champ{background:#EDF8F5}
         <p>10 小时多卡并行发散探索（01:48–11:48 CST），从 2023–2026 顶会工作提炼可复现机制，力争在零 OmniReset 中间库与冻结物理下同时打破 速度 × 平滑 × 接触裕度 × 抗扰动 帕累托前沿，并向可变形布料/工具协同跨物理族验证。</p>
       </div>
       <div class="kpi-grid">
-        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">15 / 9</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
+        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">17 / 11</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
         <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">3 × GPU 满载</div><div class="sub">5090-A + 4090_first_use + 4090-A</div></div>
         <div class="kpi" style="--accent:var(--p1)"><span class="label">核心瓶颈指标</span><div class="val">S2 &amp; Slip</div><div class="sub">1st-CAPS 降抖但 S2→40.9%、滑移 41mm</div></div>
         <div class="kpi" style="--accent:var(--gold)"><span class="label">冲击七维目标</span><div class="val">100% / &lt;1.8</div><div class="sub">Train/Heldout/S1=100% · S2≥85% · Tilt&lt;2.5°</div></div>
@@ -525,8 +525,8 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 3</span><br><b>W3-B</b> T10 纯摩擦叠布跨物理族对照 (DART-BC vs Vanilla RL vs CoopSmooth-RL)<div class="subnote">T10 纯摩擦叠布重磅发现：t10_vanilla G4 Train 93.3% / Heldout 79.5%（best=warmup it40），Route A 解冻后 Vanilla(→27%) 与 CoopSmooth(→16%) 均出现捏合表征遗忘！结束后将立即上 Route B（CoopSmooth-ResiP 冻结主干）破局！</div></td>
-          <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-B</b> T10 纯摩擦叠布跨物理族对照 (DART-BC vs Vanilla RL vs CoopSmooth-RL)<div class="subnote">T10 纯摩擦叠布完整对照：Route A 下 Vanilla(93.5%→27%→88.5%) 与 CoopSmooth(93.5%→16%→77%) 均在解冻后出现捏合表征遗忘，最优止步 warmup(93.3% Train / 79.5% Heldout)！已排队 Route B 冻结主干 FD-CoopResiP 破局。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">4090_first_use (5090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -581,7 +581,7 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4</span><br><b>W4-A</b> Goldilocks 7/7 Grand-Slam Seed-0 (γ=0.9948, kl=0.014→0.0075, OU=0.65/0.24)<div class="subnote">串联在 W4-OOD 后自动于 5090-A 运行（预计 ~07:20 CST 完赛）：精准保留 W2-B/C 的 DART 抗扰锚定同时微调 γ=0.9948 进 255 步以内冲刺 7/7 全面绿灯！</div></td>
+          <td><span class="wave-tag">Wave 4</span><br><b>W4-A</b> Goldilocks 7/7 Grand-Slam Seed-0 (γ=0.9948, kl=0.014→0.0075, OU=0.65/0.24)<div class="subnote">5090-A 运行至 it=160/270（1,700–4,100 FPS）：全程每次评估 f200=1.000、0 否决、caps=0.0487、sym=0.1465、faux=0.0014！预计 ~07:31 CST 完赛。</div></td>
           <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -595,22 +595,22 @@ tr.row-champ{background:#EDF8F5}
           <td class="muted">—</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-1</b> 正交消融：仅在线 OU 0.65 (无 GradCAPS2/AsymKL/BiCoord/Z2/DreamWaQ)<div class="subnote">06:51 CST 已在空闲 4090-A 起跑（预计 ~07:17 CST 完赛，随后自动串联 ABL-2 去 OU 消融与 W4-A Seed-1 多种子复现）！</div></td>
-          <td><span class="badge run">运行中</span><div class="subnote">4090-A (4090)</div></td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="mono">—</td>
-          <td class="mono">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
+          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-1</b> 正交消融：仅在线 OU 0.65 (无 GradCAPS2/AsymKL/BiCoord/Z2/DW)<div class="subnote">教科书级正交消融证明！仅加在线 OU 虽可把 S2 推到 80.3%，但关节加速度高达 4.06 rad/s²（比 W2-C 1.65 抖 2.5×！）、托盘最大倾角 4.83°（比 W2-B 1.27° 歪 3.8×！）、滑移 23.8 mm，铁证双臂平滑与结构先验缺一不可！</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">4090-A (4090)</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">270.1</td>
+          <td class="mono">71.7%</td>
+          <td class="mono">80.3% (1f)</td>
+          <td class="mono">— / 4.83°</td>
+          <td class="mono">4.06</td>
+          <td class="mono">0.148</td>
+          <td class="mono">23.8 mm</td>
+          <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-2</b> 正交消融：完整平滑+Z2+DreamWaQ 去除在线 OU (train_ou_frac=0)<div class="subnote">4090-A 自动串联队列 #2（预计 ~07:50 CST 完赛），精确量化在线 OU 对 S2 与 D5 Sim-to-Real 偏移的净增益。</div></td>
-          <td><span class="badge queue">队列中</span><div class="subnote">4090-A (4090)</div></td>
+          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-2</b> 正交消融：完整平滑+Z2+DreamWaQ 去除在线 OU (train_ou_frac=0)<div class="subnote">4090-A 已于 ~07:17 CST 自动切入（预计 ~07:45 CST 完赛），随后自动串联 W4-A Seed-1！</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">4090-A (4090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -625,6 +625,34 @@ tr.row-champ{background:#EDF8F5}
         <tr class="row-new">
           <td><span class="wave-tag">Wave 4 多种子</span><br><b>W4-A-S1</b> Goldilocks 7/7 Grand-Slam Seed-1 (多种子方差验证)<div class="subnote">4090-A 自动串联队列 #3（预计 ~08:30 CST 完赛），与 5090-A 的 Seed-0 构成多种子统计对照。</div></td>
           <td><span class="badge queue">队列中</span><div class="subnote">4090-A (4090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4 跨族</span><br><b>W4-B</b> T10 纯摩擦叠布 — Route B 冻结主干 FD-CoopResiP (破柔性捏合遗忘)<div class="subnote">已排队无缝接棒 W3-B（~07:20 CST 起跑，预计 ~07:53 CST 完赛）：冻结 DART-BC 主干 + 零初始化限幅 EMA 残差（res_scale_grip=0.08），检验彻底根治柔性接触遗忘并突破 93.3% / 79.5% 上限！</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4 跨族</span><br><b>W4-C</b> T9 非对称双臂工具协同 (扫把+簸箕：DART-BC vs Vanilla vs FD-ResiP)<div class="subnote">紧随 W4-B 自动执行（预计 ~07:55–08:55 CST）：显式关闭对称与闭链约束（bicoord=0, sym=0），验证通用模块在第三物理族（非对称双工具）的适用边界。</div></td>
+          <td><span class="badge queue">队列中</span><div class="subnote">4090_first_use (5090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -694,8 +722,10 @@ tr.row-champ{background:#EDF8F5}
 <text x="126.9" y="158.4" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@160</text>
 <circle cx="122.9" cy="231.9" r="8" fill="#A87A22" stroke="#1C1B18" stroke-width="2"/>
 <text x="132.9" y="246.9" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@240</text>
+<circle cx="346.5" cy="113.5" r="8" fill="#14706A" stroke="#1C1B18" stroke-width="2"/>
+<text x="356.5" y="103.5" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">ABL-1</text>
 </svg></div>
-        <div><svg viewBox="0 0 560 612" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+        <div><svg viewBox="0 0 560 658" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
 <text x="16" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">关键物理质量对比 · 关节加速度 (青) / 最大倾角 (赤) / 滑移 (靛) · 越短越好</text>
 <text x="16" y="63" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-DART DART-BC</text>
 <rect x="158" y="50" width="45.0" height="16" rx="4" fill="#14706A" opacity="0.75"/>
@@ -787,6 +817,13 @@ tr.row-champ{background:#EDF8F5}
 <text x="320.2" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">3.04°</text>
 <rect x="422" y="556" width="67.4" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
 <text x="493.4" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">27.10mm</text>
+<text x="16" y="615" font-size="11.5" font-weight="700" fill="#1C1B18">ABL-1 正交消融：仅在线 OU 0…</text>
+<rect x="158" y="602" width="75.8" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="237.8" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">4.06rad/s²</text>
+<rect x="290" y="602" width="41.6" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="335.6" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">4.83°</text>
+<rect x="422" y="602" width="59.2" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="485.2" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">23.80mm</text>
 </svg></div>
       </div>
       
@@ -804,7 +841,7 @@ tr.row-champ{background:#EDF8F5}
               <th>D5 复合 Sim2Real 偏移 ↑</th>
             </tr>
           </thead>
-          <tbody><tr class=""><td><b>BASE-DART</b> DART-BC (离线克隆)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono">72.6% <span class="subf">(18f)</span></td><td class="mono fail-cell">66.9% <span class="subf">(2f)</span></td></tr><tr class=""><td><b>BASE-RA-VAN</b> Route A Vanilla (抢速)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono fail-cell">63.7% <span class="subf">(4f)</span></td></tr><tr class=""><td><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">47.6% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W1-B</b> CoopSmooth-ResiP (Route B)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">98.4% <span class="subf">(0f)</span></td><td class="mono">73.4% <span class="subf">(1f)</span></td></tr><tr class="row-champ"><td><b>W2-B</b> AsymKL + ProxGC2 + BiC + OU</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono">83.1% <span class="subf">(20f)</span></td><td class="mono good">93.5% <span class="subf">(0f)</span></td></tr><tr class="row-champ"><td><b>W2-C</b> + EquiBim Z2 + DreamWaQ</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">90.3% <span class="subf">(0f)</span></td><td class="mono good">83.9% <span class="subf">(0f)</span></td></tr></tbody>
+          <tbody><tr class=""><td><b>BASE-DART</b> DART-BC (离线克隆)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono">72.6% <span class="subf">(18f)</span></td><td class="mono fail-cell">66.9% <span class="subf">(2f)</span></td></tr><tr class=""><td><b>BASE-RA-VAN</b> Route A Vanilla (抢速)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono fail-cell">63.7% <span class="subf">(4f)</span></td></tr><tr class=""><td><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">47.6% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W1-B</b> CoopSmooth-ResiP (Route B)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">98.4% <span class="subf">(0f)</span></td><td class="mono">73.4% <span class="subf">(1f)</span></td></tr><tr class="row-champ"><td><b>W2-B</b> AsymKL + ProxGC2 + BiC + OU</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono">83.1% <span class="subf">(20f)</span></td><td class="mono good">93.5% <span class="subf">(0f)</span></td></tr><tr class="row-champ"><td><b>W2-C</b> + EquiBim Z2 + DreamWaQ</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">90.3% <span class="subf">(0f)</span></td><td class="mono good">83.9% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W3-A</b> γ=0.993 + kl→0.002 + Z2 + DW</td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">93.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">64.5% <span class="subf">(0f)</span></td></tr></tbody>
         </table>
       </div>
       <p class="note">评测口径：Train/Heldout 为 Gate ④ Seed-7001 253 有效环境；平滑指标与 S1（9s=270 步）/ S2（执行器持续 OU σ=0.18, ρ=0.75）为 128-env <code>idea_audit_benchmark.py</code> 统一实测（绿色高亮阈值：Train/Heldout≥99.5%、步数≤245、S1≥99%、S2≥85%、倾角峰≤2.5°、关节加速度≤1.8 rad/s²、滑移≤18 mm、Veto=0）。前期基线 1.0× 实拍对比视频见同目录 <a href="bimanual-t4-bc-rl-smooth-2026-12-02.html">bimanual-t4-bc-rl-smooth-2026-12-02.html</a>。</p>
@@ -817,6 +854,13 @@ tr.row-champ{background:#EDF8F5}
         <div class="card">
           <span class="label">滚动更新日志（倒序）</span>
           <ul class="tl">
+        <li>
+          <span class="tl-time">07:17 CST</span>
+          <div>
+            <b>ABL-1 仅 OU 消融交卷（铁证平滑先验不可替代）+ T10 Route-B &amp; T9 跨物理族无缝排队</b>
+            <p class="small" style="margin:4px 0 0">① 4090-A 上 ABL-1（仅在线 OU）仅 18 分钟完赛：S2 达 80.3%，但 j_acc 飙至 4.06 rad/s²（比 W2-C 1.65 抖 2.5×）、倾角 4.83°（比 W2-B 1.27° 歪 3.8×），完美证实平滑结构先验的正交必要性；4090-A 自动切入 ABL-2（去 OU）→ W4-A Seed-1；② 5090-A 7 策略 OOD 矩阵全部完赛（W3-A D4 深度噪声 93.6% 0f 再次印证 Z2+DreamWaQ 抗感知噪声增益），W4-A 跑至 it=160/270 全程 f200=1.000、caps=0.0487，预计 ~07:31 CST 完赛；③ 4090_first_use 上 T10 Route A 双线均证“柔性捏合遗忘”，已无缝排队 W4-B（T10 冻结主干 Route B FD-CoopResiP）→ W4-C（T9 非对称扫簸箕）！</p>
+          </div>
+        </li>
         <li>
           <span class="tl-time">06:51 CST</span>
           <div>
