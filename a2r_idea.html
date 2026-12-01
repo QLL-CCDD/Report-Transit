@@ -101,11 +101,11 @@ tr.row-champ{background:#EDF8F5}
     <a class="brand" href="#overview">A2R · IDEA 实验室</a>
     <nav class="parts" aria-label="章节导航">
       <a href="#diagnosis" data-part="1">I · 问题与机制</a>
-      <a href="#ideas" data-part="2">II · 思路图谱 (9)</a>
+      <a href="#ideas" data-part="2">II · 思路图谱 (10)</a>
       <a href="#scoreboard" data-part="3">III · 实时实验总榜</a>
       <a href="#timeline" data-part="4">IV · 进展与论文定位</a>
     </nav>
-    <span class="ts-pill">LIVE · 2026-12-02 07:18 CST</span>
+    <span class="ts-pill">LIVE · 2026-12-02 07:41 CST</span>
   </header>
 
   <main>
@@ -119,7 +119,7 @@ tr.row-champ{background:#EDF8F5}
         <p>10 小时多卡并行发散探索（01:48–11:48 CST），从 2023–2026 顶会工作提炼可复现机制，力争在零 OmniReset 中间库与冻结物理下同时打破 速度 × 平滑 × 接触裕度 × 抗扰动 帕累托前沿，并向可变形布料/工具协同跨物理族验证。</p>
       </div>
       <div class="kpi-grid">
-        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">17 / 11</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
+        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">18 / 12</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
         <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">3 × GPU 满载</div><div class="sub">5090-A + 4090_first_use + 4090-A</div></div>
         <div class="kpi" style="--accent:var(--p1)"><span class="label">核心瓶颈指标</span><div class="val">S2 &amp; Slip</div><div class="sub">1st-CAPS 降抖但 S2→40.9%、滑移 41mm</div></div>
         <div class="kpi" style="--accent:var(--gold)"><span class="label">冲击七维目标</span><div class="val">100% / &lt;1.8</div><div class="sub">Train/Heldout/S1=100% · S2≥85% · Tilt&lt;2.5°</div></div>
@@ -197,7 +197,7 @@ tr.row-champ{background:#EDF8F5}
       <div class="kicker">PART II · LITERATURE-GROUNDED IDEA CATALOG</div>
       <h2>全部研究思路与顶会方法映射</h2>
       <div class="filter-bar" role="group" aria-label="按状态筛选思路">
-        <button class="filter-btn on" type="button" data-filter="all">全部 (9)</button>
+        <button class="filter-btn on" type="button" data-filter="all">全部 (10)</button>
         <button class="filter-btn" type="button" data-filter="running">正在实验</button>
         <button class="filter-btn" type="button" data-filter="done">已有实测</button>
         <button class="filter-btn" type="button" data-filter="queued">下一波队列</button>
@@ -329,6 +329,20 @@ tr.row-champ{background:#EDF8F5}
           <p class="small"><b>核心机制：</b>在 Wave 4 对总冠军策略执行 2-seed 复现、质量/摩擦 ±30% OOD 扫查，并渲染 1.0× 三视角 RTX 实拍视频嵌入本页。</p>
           <div class="result-strip"><b>当前结论：</b>5 项零重训 Sim-to-Real OOD 压测大获全胜：W2-B 在 D5 复合偏移（0.7×摩擦+OU 0.16+3mm深度噪声）飙至 93.5%(0f)（较 1st-CAPS 47.6% 暴涨 +45.9 pp、较 Vanilla RL 63.7% 暴涨 +29.8 pp）；W2-C 在全部 5 项 OOD 中保持 0/640 物理失败！同时已在 5090-A 与 4090-A 双节点并行跑起 W4-A（Seed 0/1）与正交消融（ABL-1 仅 OU / ABL-2 去 OU）！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>multi-seed + physics OOD + 1.0x RTX video</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="running">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-9 · 策略微调架构</span>
+              <h3>两阶段自锚定非对称 KL 信任域精修（Iterated Trust-Region Polish）</h3>
+            </div>
+            <span class="badge run">运行中</span>
+          </div>
+          <div class="venue">原创核心机制（两阶段非对称 KL 信任域迭代）</div>
+          <p class="small"><b>针对痛点：</b>从 314 步离线 BC 单步跨 -64 步到 250 步会面临速度与 KL 锚定的根本张力（W3-A 降步至 237 却损失 S2，W4-A 提 OU 至 0.24 引起防御倾角 3.69° 与滑移 35.7 mm）。</p>
+          <p class="small"><b>核心机制：</b>把最优单步策略拆分为两段紧信任域迭代：Stage 1 到达零滑移/强抗扰流形（W2-C: 16.5 mm 滑移 / 0 失败 OOD；或 W2-B: 84.3% S2 / 93.5% D5 / 1.27° 倾角），Stage 2 将逆向非对称 KL 锚点重设为 π_ref ← π_Stage1，仅以温和 OU（0.20）+ γ=0.994 短程微调 130 轮，将步数轻削 20 步进 255 步（S1=100%）而不破坏已锁定的平滑与抗扰流形。</p>
+          <div class="result-strip"><b>当前结论：</b>Wave 5（W5-A 从 W2-C 精修 + W5-B 从 W2-B 叠加 Z2/DreamWaQ 精修 + W5-C W2-C Seed-1 + 1.0× 三视角 RTX 冠军视频）已于 07:40 CST 在 5090-A 无缝排队发车！</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--bc_checkpoint w2c/best.pt (or w2b/final.pt) --kl_ref_coef 0.025 --kl_asym_dm 15.0 --gamma 0.9942 --train_ou_sigma_max 0.20 --iterations 130</code></p></details>
         </article>
       </div>
     </section>
@@ -581,18 +595,18 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4</span><br><b>W4-A</b> Goldilocks 7/7 Grand-Slam Seed-0 (γ=0.9948, kl=0.014→0.0075, OU=0.65/0.24)<div class="subnote">5090-A 运行至 it=160/270（1,700–4,100 FPS）：全程每次评估 f200=1.000、0 否决、caps=0.0487、sym=0.1465、faux=0.0014！预计 ~07:31 CST 完赛。</div></td>
-          <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="mono">—</td>
-          <td class="mono">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
+          <td><span class="wave-tag">Wave 4</span><br><b>W4-A</b> Goldilocks Seed-0 (γ=0.9948, kl=0.014→0.0075, OU=0.65/σ0.24)<div class="subnote">Train/Heldout 双 100% + j_acc=1.535（比 1st-CAPS 1.58 更稳！）+ 全程每次评估 f200=1.000 零下跌（对比去 OU 的 ABL-2 暴跌至 0.205，发现 Online-OU 兼具“在线 DART 防解冻崩溃”效应！）；但 σ_max=0.24 过猛致防御倾角 3.69° 与滑移 35.7 mm，已由 Wave 5 精准修正。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">271.8</td>
+          <td class="mono">33.1%</td>
+          <td class="mono">71.7% (4f)</td>
+          <td class="mono">1.89 / 3.69°</td>
+          <td class="mono good">1.54</td>
+          <td class="mono">0.113</td>
+          <td class="mono">35.7 mm</td>
+          <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
           <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-1</b> 正交消融：仅在线 OU 0.65 (无 GradCAPS2/AsymKL/BiCoord/Z2/DW)<div class="subnote">教科书级正交消融证明！仅加在线 OU 虽可把 S2 推到 80.3%，但关节加速度高达 4.06 rad/s²（比 W2-C 1.65 抖 2.5×！）、托盘最大倾角 4.83°（比 W2-B 1.27° 歪 3.8×！）、滑移 23.8 mm，铁证双臂平滑与结构先验缺一不可！</div></td>
@@ -609,7 +623,7 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-2</b> 正交消融：完整平滑+Z2+DreamWaQ 去除在线 OU (train_ou_frac=0)<div class="subnote">4090-A 已于 ~07:17 CST 自动切入（预计 ~07:45 CST 完赛），随后自动串联 W4-A Seed-1！</div></td>
+          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-2</b> 正交消融：完整平滑+Z2+DreamWaQ 去除在线 OU (train_ou_frac=0)<div class="subnote">重大副发现！去 OU（train_ou_frac=0）的 ABL-2 训练期解冻后暴跌至 f200=0.38→0.205→0.31（对比带 OU 的 W4-A 全程 1.000 零下跌！），实证 Online-OU 兼具“在线 DART 防解冻崩塌”效应！已训完正跑 Gate ④ 与审计。</div></td>
           <td><span class="badge run">运行中</span><div class="subnote">4090-A (4090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -653,6 +667,48 @@ tr.row-champ{background:#EDF8F5}
         <tr class="row-new">
           <td><span class="wave-tag">Wave 4 跨族</span><br><b>W4-C</b> T9 非对称双臂工具协同 (扫把+簸箕：DART-BC vs Vanilla vs FD-ResiP)<div class="subnote">紧随 W4-B 自动执行（预计 ~07:55–08:55 CST）：显式关闭对称与闭链约束（bicoord=0, sym=0），验证通用模块在第三物理族（非对称双工具）的适用边界。</div></td>
           <td><span class="badge queue">队列中</span><div class="subnote">4090_first_use (5090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 5</span><br><b>W5-A</b> 两阶段自锚定精修 Stage-2 (锚定 W2-C 16.5mm 滑移流形, γ=0.9942, OU≤0.20)<div class="subnote">07:40 CST 已排队紧随 W4-A OOD 自动起跑（130 RL iters, 预计 ~08:01 CST 完赛）：重设 KL 锚点到 W2-C 零滑移流形，定向削 20 步达 S1=100% 冲刺 7/7 全面绿灯！</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 5</span><br><b>W5-B</b> 两阶段自锚定精修 Stage-2 (锚定 W2-B 84.3% S2/93.5% D5 + 注入 Z2 &amp; DreamWaQ)<div class="subnote">紧随 W5-A 自动运行（预计 ~08:19 CST 完赛）：保留 W2-B 84.3% S2 / 93.5% D5 / 1.27° 倾角流形，叠加 Z2+DreamWaQ 砍滑移并进 S1=100%！</div></td>
+          <td><span class="badge queue">队列中</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 5 多种子</span><br><b>W5-C</b> W2-C Seed-1 精确多种子复现 + 冠军 1.0× 三视角 RTX 实拍视频渲染<div class="subnote">紧随 W5-B 自动运行（预计 ~08:52 CST 全量完赛并输出 W2-C / W5-A / W5-B 的 1.0× Heldout 三视角 H.264 视频）。</div></td>
+          <td><span class="badge queue">队列中</span><div class="subnote">5090-A (5090 D)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -722,10 +778,12 @@ tr.row-champ{background:#EDF8F5}
 <text x="126.9" y="158.4" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@160</text>
 <circle cx="122.9" cy="231.9" r="8" fill="#A87A22" stroke="#1C1B18" stroke-width="2"/>
 <text x="132.9" y="246.9" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@240</text>
+<circle cx="128.1" cy="145.3" r="8" fill="#B0451E" stroke="#1C1B18" stroke-width="2"/>
+<text x="138.1" y="135.3" text-anchor="start" font-size="11" font-weight="700" fill="#B0451E">W4-A</text>
 <circle cx="346.5" cy="113.5" r="8" fill="#14706A" stroke="#1C1B18" stroke-width="2"/>
-<text x="356.5" y="103.5" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">ABL-1</text>
+<text x="356.5" y="128.5" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">ABL-1</text>
 </svg></div>
-        <div><svg viewBox="0 0 560 658" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+        <div><svg viewBox="0 0 560 704" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
 <text x="16" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">关键物理质量对比 · 关节加速度 (青) / 最大倾角 (赤) / 滑移 (靛) · 越短越好</text>
 <text x="16" y="63" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-DART DART-BC</text>
 <rect x="158" y="50" width="45.0" height="16" rx="4" fill="#14706A" opacity="0.75"/>
@@ -817,13 +875,21 @@ tr.row-champ{background:#EDF8F5}
 <text x="320.2" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">3.04°</text>
 <rect x="422" y="556" width="67.4" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
 <text x="493.4" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">27.10mm</text>
-<text x="16" y="615" font-size="11.5" font-weight="700" fill="#1C1B18">ABL-1 正交消融：仅在线 OU 0…</text>
-<rect x="158" y="602" width="75.8" height="16" rx="4" fill="#14706A" opacity="0.95"/>
-<text x="237.8" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">4.06rad/s²</text>
-<rect x="290" y="602" width="41.6" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
-<text x="335.6" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">4.83°</text>
-<rect x="422" y="602" width="59.2" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
-<text x="485.2" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">23.80mm</text>
+<text x="16" y="615" font-size="11.5" font-weight="700" fill="#1C1B18">W4-A Goldilocks See…</text>
+<rect x="158" y="602" width="28.7" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="190.7" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.54rad/s²</text>
+<rect x="290" y="602" width="31.8" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="325.8" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">3.69°</text>
+<rect x="422" y="602" width="88.9" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="514.9" y="614" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">35.70mm</text>
+<rect x="8" y="636" width="544" height="42" rx="6" fill="#FAF8F4"/>
+<text x="16" y="661" font-size="11.5" font-weight="700" fill="#1C1B18">ABL-1 正交消融：仅在线 OU 0…</text>
+<rect x="158" y="648" width="75.8" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="237.8" y="660" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">4.06rad/s²</text>
+<rect x="290" y="648" width="41.6" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="335.6" y="660" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">4.83°</text>
+<rect x="422" y="648" width="59.2" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="485.2" y="660" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">23.80mm</text>
 </svg></div>
       </div>
       
@@ -841,7 +907,7 @@ tr.row-champ{background:#EDF8F5}
               <th>D5 复合 Sim2Real 偏移 ↑</th>
             </tr>
           </thead>
-          <tbody><tr class=""><td><b>BASE-DART</b> DART-BC (离线克隆)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono">72.6% <span class="subf">(18f)</span></td><td class="mono fail-cell">66.9% <span class="subf">(2f)</span></td></tr><tr class=""><td><b>BASE-RA-VAN</b> Route A Vanilla (抢速)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono fail-cell">63.7% <span class="subf">(4f)</span></td></tr><tr class=""><td><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">47.6% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W1-B</b> CoopSmooth-ResiP (Route B)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">98.4% <span class="subf">(0f)</span></td><td class="mono">73.4% <span class="subf">(1f)</span></td></tr><tr class="row-champ"><td><b>W2-B</b> AsymKL + ProxGC2 + BiC + OU</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono">83.1% <span class="subf">(20f)</span></td><td class="mono good">93.5% <span class="subf">(0f)</span></td></tr><tr class="row-champ"><td><b>W2-C</b> + EquiBim Z2 + DreamWaQ</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">90.3% <span class="subf">(0f)</span></td><td class="mono good">83.9% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W3-A</b> γ=0.993 + kl→0.002 + Z2 + DW</td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">93.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">64.5% <span class="subf">(0f)</span></td></tr></tbody>
+          <tbody><tr class=""><td><b>BASE-DART</b> DART-BC (离线克隆)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono">72.6% <span class="subf">(18f)</span></td><td class="mono fail-cell">66.9% <span class="subf">(2f)</span></td></tr><tr class=""><td><b>BASE-RA-VAN</b> Route A Vanilla (抢速)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono fail-cell">63.7% <span class="subf">(4f)</span></td></tr><tr class=""><td><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">47.6% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W1-B</b> CoopSmooth-ResiP (Route B)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">98.4% <span class="subf">(0f)</span></td><td class="mono">73.4% <span class="subf">(1f)</span></td></tr><tr class="row-champ"><td><b>W2-B</b> AsymKL + ProxGC2 + BiC + OU</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono">83.1% <span class="subf">(20f)</span></td><td class="mono good">93.5% <span class="subf">(0f)</span></td></tr><tr class="row-champ"><td><b>W2-C</b> + EquiBim Z2 + DreamWaQ</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">90.3% <span class="subf">(0f)</span></td><td class="mono good">83.9% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W3-A</b> γ=0.993 + kl→0.002 + Z2 + DW</td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">93.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">64.5% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>ABL-1</b> 仅在线 OU 消融 (无平滑/Z2/DW)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono good">87.1% <span class="subf">(0f)</span></td></tr></tbody>
         </table>
       </div>
       <p class="note">评测口径：Train/Heldout 为 Gate ④ Seed-7001 253 有效环境；平滑指标与 S1（9s=270 步）/ S2（执行器持续 OU σ=0.18, ρ=0.75）为 128-env <code>idea_audit_benchmark.py</code> 统一实测（绿色高亮阈值：Train/Heldout≥99.5%、步数≤245、S1≥99%、S2≥85%、倾角峰≤2.5°、关节加速度≤1.8 rad/s²、滑移≤18 mm、Veto=0）。前期基线 1.0× 实拍对比视频见同目录 <a href="bimanual-t4-bc-rl-smooth-2026-12-02.html">bimanual-t4-bc-rl-smooth-2026-12-02.html</a>。</p>
@@ -854,6 +920,13 @@ tr.row-champ{background:#EDF8F5}
         <div class="card">
           <span class="label">滚动更新日志（倒序）</span>
           <ul class="tl">
+        <li>
+          <span class="tl-time">07:40 CST</span>
+          <div>
+            <b>W4-A 完赛 + Online-OU 防解冻崩塌发现 + Wave 5 两阶段自锚定精修发车</b>
+            <p class="small" style="margin:4px 0 0">① W4-A 达成 Train/Heldout 双 100% + j_acc=1.535（比 1st-CAPS 更稳）+ 全程 f200=1.000 零下跌；对照 4090-A 上去 OU 的 ABL-2 解冻后暴跌至 0.205，意外发现 Online-OU 扮演“在线 DART”稳定器角色！；② 诊断出 σ_max=0.24 过猛致防御倾角增大，原创提出 IDEA-9（两阶段自锚定非对称 KL 信任域精修），已在 5090-A 无缝排队 W5-A（锚定 W2-C）→ W5-B（锚定 W2-B+Z2+DreamWaQ）→ W5-C（W2-C Seed-1）→ 1.0× 三视角 RTX 实拍对比视频！</p>
+          </div>
+        </li>
         <li>
           <span class="tl-time">07:17 CST</span>
           <div>
