@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>a2r Idea 实验室 · 双臂接触操控 RL 探索台账</title>
+<style>
+:root{
+  --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#70695F;--line:#E4DED3;--line2:#CEC6B8;
+  --p1:#B0451E;--p1-soft:#F5E5DC;--p2:#14706A;--p2-soft:#DDEEEA;--p3:#3B4C9E;--p3-soft:#E2E5F4;
+  --gold:#A87A22;--gold-soft:#F3EAD6;--accent:var(--p2);--soft:var(--p2-soft);
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+[data-part="1"]{--accent:var(--p1);--soft:var(--p1-soft)}
+[data-part="2"]{--accent:var(--p2);--soft:var(--p2-soft)}
+[data-part="3"]{--accent:var(--p3);--soft:var(--p3-soft)}
+[data-part="4"]{--accent:var(--gold);--soft:var(--gold-soft)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;margin:0 0 18px}
+h1{font-size:44px;line-height:1.22}h2{font-size:32px;line-height:1.3}h3{font-size:19px;line-height:1.38;margin:0 0 8px}
+p,li{font-size:16.5px;line-height:1.62;color:var(--ink2)}p{margin:0 0 12px}
+code{font-family:var(--mono);font-size:13px;background:#EFECE4;padding:2px 6px;border-radius:5px;color:#1C1B18;word-break:break-all}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;color:inherit}
+.deck{position:relative;max-width:1240px;margin:auto}
+.chrome{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px 24px;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font:700 13px var(--mono);letter-spacing:.1em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.parts{display:flex;justify-content:center;gap:4px;flex:1;flex-wrap:wrap}
+.parts a{text-decoration:none;font-size:14.5px;padding:6px 13px;border-radius:999px;color:var(--muted);white-space:nowrap}
+.parts a.on{color:#fff;background:var(--accent)}.parts a:hover{background:var(--soft);color:var(--accent)}
+.ts-pill{font:600 12px var(--mono);color:var(--p2);background:var(--p2-soft);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.slide{padding:52px 44px;scroll-margin-top:68px;border-bottom:1px solid var(--line)}
+.kicker,.label{font:700 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.kicker{margin-bottom:10px}.label{display:block;margin-bottom:6px}
+.cover-bar{width:56px;height:5px;background:var(--p1);margin-bottom:20px}
+.tldr{padding:18px 22px;background:var(--p1-soft);border-left:5px solid var(--p1);border-radius:0 12px 12px 0;margin:18px 0 24px}
+.tldr p{font-family:var(--serif);font-size:21px;line-height:1.5;color:var(--ink);margin:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:16px 18px}
+.kpi .val{font:700 28px/1.2 var(--mono);color:var(--ink);margin:4px 0}
+.kpi .sub{font-size:13px;color:var(--muted)}
+.agenda{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:26px}
+.agenda a{display:block;text-decoration:none;padding:18px 18px 8px;border-top:3px solid var(--accent)}
+.agenda a+a{border-left:1px solid var(--line)}.agenda a:hover{background:var(--soft)}
+.agenda h3{font-family:var(--serif);font-size:19px;margin-bottom:4px}.agenda p{font-size:13.5px;color:var(--muted);margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.callout{padding:15px 20px;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font-size:16px;line-height:1.55;margin-bottom:20px}
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-btn{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.filter-btn.on{background:var(--p2);border-color:var(--p2);color:#fff}
+.idea-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.idea-card{display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--p2)}
+.idea-card[data-status="running"]{border-top-color:var(--p3);box-shadow:0 6px 20px rgba(59,76,158,.08)}
+.idea-card[data-status="queued"]{border-top-color:var(--line2)}
+.idea-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.venue{font:600 12.5px var(--mono);color:var(--p3);background:var(--p3-soft);display:inline-block;padding:3px 9px;border-radius:6px;align-self:flex-start}
+.small{font-size:14.5px;line-height:1.55;margin:0}
+.result-strip{background:#FAF8F4;border-left:3px solid var(--accent);padding:9px 12px;border-radius:0 8px 8px 0;font-size:14px;color:var(--ink)}
+.mini-det{background:#FAF8F4;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:auto}
+.mini-det summary{font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.mini-det p{margin:8px 0 0;font-size:12.5px}
+.badge{display:inline-block;white-space:nowrap;font:700 12px var(--mono);padding:4px 10px;border-radius:999px}
+.badge.ok{background:var(--p2-soft);color:var(--p2)}
+.badge.champ{background:#14706A;color:#fff}
+.badge.warn{background:var(--gold-soft);color:#7E5A14}
+.badge.run{background:var(--p3-soft);color:var(--p3)}
+.badge.queue{background:#EFECE4;color:var(--muted)}
+.badge.fail{background:var(--p1-soft);color:var(--p1)}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:700 11.5px var(--mono);color:var(--p3);background:#FAF8F4;letter-spacing:.04em;white-space:nowrap}
+td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
+td.good{color:#0E625C;font-weight:700;background:#EEF7F5}
+td.muted{color:#A8A196}
+tr.row-new{background:#F7F9FF}
+tr.row-champ{background:#EDF8F5}
+.wave-tag{font:700 10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.subnote{font-size:12px;color:var(--muted);margin-top:3px;max-width:260px;line-height:1.4}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl-time{font:700 12.5px var(--mono);color:var(--gold);padding-top:2px}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+@media(max-width:960px){
+  .slide{padding:32px 18px}h1{font-size:30px}h2{font-size:24px}
+  .kpi-grid,.agenda,.g2,.g3,.idea-grid{grid-template-columns:1fr}
+  .agenda a+a{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="chrome">
+    <a class="brand" href="#overview">A2R · IDEA 实验室</a>
+    <nav class="parts" aria-label="章节导航">
+      <a href="#diagnosis" data-part="1">I · 问题与机制</a>
+      <a href="#ideas" data-part="2">II · 思路图谱 (8)</a>
+      <a href="#scoreboard" data-part="3">III · 实时实验总榜</a>
+      <a href="#timeline" data-part="4">IV · 进展与论文定位</a>
+    </nav>
+    <span class="ts-pill">LIVE · 2026-12-02 02:30 CST</span>
+  </header>
+
+  <main>
+    <section class="slide" id="overview" data-part="0">
+      <div class="cover-bar"></div>
+      <div class="kicker">A2R · BIMANUAL CONTACT RL · 10-HOUR AUTONOMOUS EXPLORATION LOG</div>
+      <h1>a2r · 双臂接触操控 RL 探索笔记本</h1>
+      <p style="font-size:19px;color:var(--muted);margin-bottom:8px">从 DART-BC → 不抖协同强化学习（CoopSmooth-RL）与跨物理族泛化的系统实验台账</p>
+      <div class="tldr">
+        <span class="label" style="color:var(--p1)">核心目标与主线判断</span>
+        <p>10 小时多卡并行发散探索（01:48–11:48 CST），从 2023–2026 顶会工作提炼可复现机制，力争在零 OmniReset 中间库与冻结物理下同时打破 速度 × 平滑 × 接触裕度 × 抗扰动 帕累托前沿，并向可变形布料/工具协同跨物理族验证。</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">6 / 0</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
+        <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">2 × RTX 5090</div><div class="sub">4090_first_use + 5090-A 双卡满载</div></div>
+        <div class="kpi" style="--accent:var(--p1)"><span class="label">核心瓶颈指标</span><div class="val">S2 &amp; Slip</div><div class="sub">1st-CAPS 降抖但 S2→40.9%、滑移 41mm</div></div>
+        <div class="kpi" style="--accent:var(--gold)"><span class="label">冲击七维目标</span><div class="val">100% / &lt;1.8</div><div class="sub">Train/Heldout/S1=100% · S2≥85% · Tilt&lt;2.5°</div></div>
+      </div>
+      <div class="agenda">
+        <a href="#diagnosis" data-part="1"><span class="label">PART I</span><h3>痛点与机制跃迁</h3><p>为什么 1 阶 CAPS 会杀伤抗扰动？新框架如何正交破解。</p></a>
+        <a href="#ideas" data-part="2"><span class="label">PART II</span><h3>8 大研究思路图谱</h3><p>对齐 2023–2026 顶会工作，可按状态筛选查阅公式与参数。</p></a>
+        <a href="#scoreboard" data-part="3"><span class="label">PART III</span><h3>实时总榜与帕累托</h3><p>128-env 同尺标审计 + 帕累托散点图与物理质量柱状图。</p></a>
+        <a href="#timeline" data-part="4"><span class="label">PART IV</span><h3>时间线与发文章路线</h3><p>按波次沉淀实验结论，沉淀 RSS / CoRL / ICRA 故事线。</p></a>
+      </div>
+    </section>
+
+    <section class="slide" id="diagnosis" data-part="1">
+      <div class="kicker">PART I · ROOT-CAUSE DIAGNOSIS &amp; MECHANISM</div>
+      <h2>从“降抖牺牲抗扰”到“双臂物理结构先验 + 二阶平滑”</h2>
+      <div class="callout"><b>核心诊断：</b>一阶 CAPS 在增量位姿空间惩罚的是加速度而非抖动（加加速度），且各向同性空间平滑压扁了纠偏响应，导致 S2 持续扰动成功率从 69.3% 跌至 40.9%、杯体滑移增至 41.1 mm。我们在零特权、零冻结物理改动下构建四项正交机制破局。</div>
+      <svg viewBox="0 0 1060 310" width="100%" role="img" aria-label="一阶各向同性CAPS与CoopSmooth-ResiP机制对比" style="display:block;background:#fff;border:1px solid var(--line);border-radius:14px">
+  <defs>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#70695F"/></marker>
+    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#14706A"/></marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#B0451E"/></marker>
+  </defs>
+  <!-- Left panel: Old 1st-Order CAPS -->
+  <rect x="18" y="16" width="494" height="278" rx="12" fill="#FAF8F4" stroke="#E4DED3" stroke-width="1.5"/>
+  <text x="38" y="44" font-family="var(--mono)" font-size="12" font-weight="700" fill="#B0451E" letter-spacing="1.5">OLD · 一阶各向同性 CAPS (Route A Smooth)</text>
+  <rect x="38" y="64" width="190" height="58" rx="8" fill="#FFFFFF" stroke="#CEC6B8"/>
+  <text x="133" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1B18">一阶差分惩罚</text>
+  <text x="133" y="109" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="#70695F">‖μ_t − μ_{t−1}‖²</text>
+  <rect x="252" y="64" width="240" height="58" rx="8" fill="#FFFFFF" stroke="#CEC6B8"/>
+  <text x="372" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1B18">各向同性空间平滑</text>
+  <text x="372" y="109" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="#70695F">‖μ(s) − μ(s+ε)‖²</text>
+  <line x1="133" y1="122" x2="133" y2="154" stroke="#B0451E" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="372" y1="122" x2="372" y2="154" stroke="#B0451E" stroke-width="2" marker-end="url(#arrR)"/>
+  <rect x="38" y="160" width="454" height="54" rx="8" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+  <text x="265" y="183" text-anchor="middle" font-size="14" font-weight="700" fill="#B0451E">副作用：惩罚“加速度”并压扁纠偏响应带宽</text>
+  <text x="265" y="203" text-anchor="middle" font-size="12.5" fill="#3B3832">左右臂缺少闭链几何约束，提速时差模错位引发托盘侧滑</text>
+  <rect x="38" y="228" width="142" height="48" rx="8" fill="#DDEEEA"/>
+  <text x="109" y="249" text-anchor="middle" font-size="12" fill="#14706A">关节加速度 ↓</text>
+  <text x="109" y="267" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="#14706A">1.58 rad/s²</text>
+  <rect x="194" y="228" width="142" height="48" rx="8" fill="#F5E5DC"/>
+  <text x="265" y="249" text-anchor="middle" font-size="12" fill="#B0451E">S2 抗扰动暴跌</text>
+  <text x="265" y="267" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="#B0451E">69.3% → 40.9%</text>
+  <rect x="350" y="228" width="142" height="48" rx="8" fill="#F5E5DC"/>
+  <text x="421" y="249" text-anchor="middle" font-size="12" fill="#B0451E">杯体滑移翻倍</text>
+  <text x="421" y="267" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="#B0451E">18.5 → 41.1 mm</text>
+
+  <!-- Right panel: New CoopSmooth-ResiP -->
+  <rect x="532" y="16" width="510" height="278" rx="12" fill="#F3FAF8" stroke="#14706A" stroke-width="2"/>
+  <text x="552" y="44" font-family="var(--mono)" font-size="12" font-weight="700" fill="#14706A" letter-spacing="1.5">NEW · CoopSmooth-ResiP (四项正交机制叠加)</text>
+  <rect x="552" y="62" width="228" height="58" rx="8" fill="#FFFFFF" stroke="#14706A"/>
+  <text x="666" y="85" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C1B18">① 冻结 DART-BC + CM/DM 分解</text>
+  <text x="666" y="106" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="#14706A">ΔL/R = d_cm(0.40) ± d_dm(0.08)</text>
+  <rect x="794" y="62" width="228" height="58" rx="8" fill="#FFFFFF" stroke="#14706A"/>
+  <text x="908" y="85" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C1B18">② 仅残差二阶 Grad-CAPS</text>
+  <text x="908" y="106" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="#14706A">tanh(1/‖Δ₂‖)·‖Δμ_t−2Δμ_{t-1}+Δμ_{t-2}‖²</text>
+  <rect x="552" y="132" width="228" height="58" rx="8" fill="#FFFFFF" stroke="#3B4C9E"/>
+  <text x="666" y="155" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C1B18">③ 零特权欧拉闭链 BiCoord-CC</text>
+  <text x="666" y="176" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="#3B4C9E">g_cl·(‖Δp_R−Δp_L−ω̄×r‖² + Δz²)</text>
+  <rect x="794" y="132" width="228" height="58" rx="8" fill="#FFFFFF" stroke="#3B4C9E"/>
+  <text x="908" y="155" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C1B18">④ 在线混合 OU 扰动 (PR-MDP)</text>
+  <text x="908" y="176" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="#3B4C9E">45% Envs · σ∈[0.06,0.16], ρ=0.80</text>
+  <line x1="787" y1="190" x2="787" y2="218" stroke="#14706A" stroke-width="2" marker-end="url(#arrT)"/>
+  <rect x="552" y="222" width="470" height="54" rx="8" fill="#14706A"/>
+  <text x="787" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">目标：同时突破 速度 × 平滑 × 零滑移 × 强抗扰 七维前沿</text>
+  <text x="787" y="265" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="#DDEEEA">Train/Heldout/S1=100% · S2≥85% · j_acc&lt;1.8 · tilt&lt;2.5° · slip&lt;18mm</text>
+</svg>
+      <div class="g3" style="margin-top:18px">
+        <div class="card"><span class="label">约束守则</span><h3>零作弊 · 零物理改动</h3><p class="small">所有新正则仅使用可观测点云与 80-D 本体状态（如夹爪开度、双 TCP 矢量），严格锁定 <code>frozen_hash = 4b3adabf...</code> 与 0 臂间否决。</p></div>
+        <div class="card"><span class="label">省去起点库</span><h3>0 OmniReset 中间库</h3><p class="small">无需为每题耗时构建 1–2 万行中间抓取状态库：512 条 DART 示范 + Home-0 宽扇区初始化即可直接启动稳定双臂 RL。</p></div>
+        <div class="card"><span class="label">同尺标审计</span><h3>统一 7 维硬验收</h3><p class="small">每轮训练结束自动跑 Gate ④ Train + Heldout（253 env）及 128-env <code>idea_audit_benchmark.py</code>（平滑 + S1 9s + S2 OU-0.18）。</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="ideas" data-part="2">
+      <div class="kicker">PART II · LITERATURE-GROUNDED IDEA CATALOG</div>
+      <h2>全部研究思路与顶会方法映射</h2>
+      <div class="filter-bar" role="group" aria-label="按状态筛选思路">
+        <button class="filter-btn on" type="button" data-filter="all">全部 (8)</button>
+        <button class="filter-btn" type="button" data-filter="running">正在实验</button>
+        <button class="filter-btn" type="button" data-filter="done">已有实测</button>
+        <button class="filter-btn" type="button" data-filter="queued">下一波队列</button>
+      </div>
+      <div class="idea-grid" id="idea-grid">
+        
+        <article class="card idea-card" data-status="done">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-0 · 基线突破</span>
+              <h3>DART-BC 纠偏离线克隆</h3>
+            </div>
+            <span class="badge ok">已验证</span>
+          </div>
+          <div class="venue">Laskey et al., CoRL 2017 (DART)</div>
+          <p class="small"><b>针对痛点：</b>512 条干净专家示范训练的 Pure-BC 在闭环测试仅 8.0%（Fixed-200）/ 13.4%（Heldout）：第 10 步仅偏离 1.9 mm 就触发 fine_scale=100 动作发散。</p>
+          <p class="small"><b>核心机制：</b>在专家数据采集时向动作注入低频相关 OU 扰动（ρ=0.80, σ=0.06–0.18），迫使专家演示“偏离后如何拉回”，同时保存干净纠偏动作标签。</p>
+          <div class="result-strip"><b>当前结论：</b>零 RL 即达 Train 100%（253/253）+ 未知陶瓷碗 Heldout 100%（253/253），托盘最大倾角仅 0.65°；但速度受专家上限限制（314.3 步，S1 9 秒紧时限 0.0%）。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>collect-demos --dart_sigma 0.16 --dart_ou_rho 0.80</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="done">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-1 · 平滑控制</span>
+              <h3>1st-Order CAPS + 动作率惩罚（Route A Smooth）</h3>
+            </div>
+            <span class="badge warn">有效·有权衡</span>
+          </div>
+          <div class="venue">Mysore et al., ICRA 2021 (CAPS) + VC-PPO / RL4VLA</div>
+          <p class="small"><b>针对痛点：</b>普通 BC+RL（Route A Vanilla）为刷分抢速到 192.4 步，导致托盘最大倾角暴涨至 12.19°、关节加速度 5.61 rad/s²，实拍明显“端盘抖动”。</p>
+          <p class="small"><b>核心机制：</b>在全参数 PPO 更新中加入一阶时间差 ||μ(s_t)−μ(s_{t-1})||²（0.15）与各向同性空间平滑 ||μ(s_t)−μ(s_t+ε)||²（0.05）+ action_rate_cost=0.003。</p>
+          <div class="result-strip"><b>当前结论：</b>关节加速度暴降 71.8%（5.61 → 1.58 rad/s²，比离线 BC 2.41 还稳），S1=100%；但暴露两大副作用：抗持续扰动 S2 从 69.3% 跌至 40.9%、杯体滑移从 18.5 mm 升至 41.1 mm。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--mode route_a --caps_order 1 --caps_t_coef 0.15 --caps_s_coef 0.05 --action_rate_cost 0.003</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="running">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-2 · 平滑控制</span>
+              <h3>Residual-Only 2nd-Order Grad-CAPS ResiP</h3>
+            </div>
+            <span class="badge run">运行中</span>
+          </div>
+          <div class="venue">Lee et al., IROS 2024 (Grad-CAPS) + Ankile et al., ICRA 2025 (ResiP)</div>
+          <p class="small"><b>针对痛点：</b>一阶 CAPS 在增量位姿动作空间惩罚的是“加速度”而非“加加速度（抖动）”，且各向同性空间平滑把策略对杯子倾斜的快速纠偏也一起压扁，导致 S2 暴跌至 40.9%。</p>
+          <p class="small"><b>核心机制：</b>① 升级为二阶差分 d2 = Δμ_t − 2Δμ_{t-1} + Δμ_{t-2}，乘以自适应梯度权重 tanh(1/(||Δμ_t−Δμ_{t-2}||+1e-3))（匀速加速不挨罚，高频抖动重罚）；② 仅作用于残差 Δμ，完全保留冻结 DART-BC 的快速纠偏反射，并关闭各向同性空间平滑（caps_s=0）。</p>
+          <div class="result-strip"><b>当前结论：</b>Wave 1-A（4090_first_use, RTX 5090）运行中，验证能否把 Route B 关节加速度从 4.38 压至 &lt; 2.0 同时守住 S2 ≥ 70%、滑移 ≤ 18 mm、S1 ≈ 100%。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--mode route_b --caps_order 2 --caps_res_only --caps_t_coef 0.30 --caps_s_coef 0.0</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="running">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-3 · 双臂物理机制</span>
+              <h3>CoopSmooth-ResiP（共模/差模解耦 + 闭链运动学 + 在线混合 OU）</h3>
+            </div>
+            <span class="badge run">运行中</span>
+          </div>
+          <div class="venue">Internal Force Fine-Tuning (CoRL 2026) + DeXtreme (ICRA 2023) + Grad-CAPS (IROS 2024)</div>
+          <p class="small"><b>针对痛点：</b>左右臂独立输出残差会产生内力拉扯与高度差（Δz 抖动把盘子掀斜），且纯干净仿真训练的 RL 策略在 S2 持续执行器扰动下普遍掉分。</p>
+          <p class="small"><b>核心机制：</b>四项正交机制叠加：① 正交共模/差模残差分解（ΔL=d_cm+d_dm, ΔR=d_cm−d_dm，幅值 0.40 vs 0.08，5:1 授权同步提速并结构压制内力对抗）；② 零特权本体门控欧拉闭链一致性 BiCoord-CC（由可观测夹爪开度软门控，约束 (Δp_R−Δp_L)−ω̄×r 与左右 z 同步）；③ 残差二阶 Grad-CAPS；④ 训练期 45% 环境在线注入混合 OU 扰动（PR-MDP / Online DART-RL）。</p>
+          <div class="result-strip"><b>当前结论：</b>Wave 1-B（5090-A, RTX 5090 D）即将启动，冲击七维指标全面帕累托占优（Train/Heldout/S1=100%, S2≥85%, j_acc&lt;1.8, tilt&lt;2.5°, slip&lt;18 mm）。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--coop_decomp --res_scale_cm 0.40 --res_scale_dm 0.08 --bicoord_coef 0.015 --bicoord_z_coef 0.08 --caps_order 2 --caps_res_only --train_ou_frac 0.45</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="queued">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-4 · 策略微调架构</span>
+              <h3>通道非对称 KL 锚定 + 二阶 Grad-CAPS（Route A 进化版）</h3>
+            </div>
+            <span class="badge queue">队列中</span>
+          </div>
+          <div class="venue">Policy Regularization / Asymmetric KL Anchoring</div>
+          <p class="small"><b>针对痛点：</b>Route A 全参数方案天然能做到极低关节加速度（1.58）与极快速度（192–250 步），但各向同性 KL 锚定没有区分“同步提速（应放行）”与“差模扭转/松爪（应锁死）”。</p>
+          <p class="small"><b>核心机制：</b>在逆向 KL 锚定中对共模权重=1.0、差模权重=5.0、夹爪权重=4.0，并叠加二阶 Grad-CAPS + 闭链 BiCoord-CC + 在线混合 OU，测试能否同时解决 Route A Smooth 的 41.1 mm 滑移与 40.9% S2 软肋。</p>
+          <div class="result-strip"><b>当前结论：</b>Wave 2-A 队列（待 Wave 1 结论微调系数后立即发车）。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--mode route_a --kl_asym_dm 5.0 --kl_asym_grip 4.0 --caps_order 2 --bicoord_coef 0.015 --train_ou_frac 0.45</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="queued">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-5 · 对称性与表征</span>
+              <h3>精确 Z2 双臂镜像对称 + 前向接触动力学预测</h3>
+            </div>
+            <span class="badge queue">队列中</span>
+          </div>
+          <div class="venue">EquiBim (IROS 2026) / SYMDEX (CoRL 2025) + DreamWaQ (ICRA 2023) / HIMLoco (ICLR 2024)</div>
+          <p class="small"><b>针对痛点：</b>① 对称双臂平台与工作空间天然具有 X-Z 平面 Z2 反射对称性，未利用会导致左右扇区不平衡；② 现有 aux_head 仅从单帧点云预测当前特权状态，不含速度/接触惯性动态。</p>
+          <p class="small"><b>核心机制：</b>① 精确构造基于 workstation._Y_MIRROR_Q_SIGN 与 SO(3) 反射 R&#x27;=S_y R S_y / R&#x27;_rel=S_y R_rel^T S_y 的 Z2 对合变换（实测双反射误差 2.68e-7），正则 ||μ(T(o))−T(μ(o))||²；② 在 Actor 主干特征后挂载 k=3 步前向动力学头，用 (feat_t, a_t) 预测 priv_{t+3}（托盘与负载未来倾角/位置）。</p>
+          <div class="result-strip"><b>当前结论：</b>已完成精确数学验证（双反射误差 2.68e-7，全 6 项反向传播通过），Wave 2-B 队列。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--sym_coef 0.05 --fut_aux_coef 0.05 --fut_aux_k 3</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="queued">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-6 · 跨任务与边界</span>
+              <h3>跨物理族泛化：纯摩擦可变形布料（T10）与非对称工具协同（T9）</h3>
+            </div>
+            <span class="badge queue">队列中</span>
+          </div>
+          <div class="venue">跨物理族验证（论文核心消融）</div>
+          <p class="small"><b>针对痛点：</b>只在单题（T4 刚体端盘）上有效不足以支撑顶会论文；需要验证：① 通用平滑+抗扰模块（DART-BC + Grad-CAPS-2 + Online-OU）在纯摩擦布料折叠 T10 上是否零中间库奏效；② 闭链 BiCoord 在非对称独立工具任务 T9（扫簸箕）上的正确开关边界。</p>
+          <p class="small"><b>核心机制：</b>已在 4090_first_use 就绪 t10_fold_cloth 与 t9_sweep_dustpan 烘焙资产；Wave 3 将直接跑通 T10 与 T9 的 DART-BC → Smooth-ResiP 实验，建立跨物理族泛化证据与适用边界对照。</p>
+          <div class="result-strip"><b>当前结论：</b>资产已就位，排入 Wave 3。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--spec cloth/bimanual_fold_cloth &amp; --spec cooperative/bimanual_sweep_dustpan</code></p></details>
+        </article>
+        <article class="card idea-card" data-status="queued">
+          <div class="idea-head">
+            <div>
+              <span class="label" style="margin-bottom:4px">IDEA-7 · 可靠性与交付</span>
+              <h3>物理 OOD 抗偏移压力测试 + 冠军策略多子验证与蒸馏展望</h3>
+            </div>
+            <span class="badge queue">队列中</span>
+          </div>
+          <div class="venue">Sim-to-Real 鲁棒性验证</div>
+          <p class="small"><b>针对痛点：</b>仅在固定标称动力学下评测无法验证是否过拟合仿真摩擦/质量；顶会审稿高度关注物理参数漂移与多种子方差。</p>
+          <p class="small"><b>核心机制：</b>在 Wave 4 对总冠军策略执行 2-seed 复现、质量/摩擦 OOD 扫查，并渲染 1.0× 三视角 RTX 实拍视频直接与 Vanilla RL / 1st-CAPS / DART-BC 并排对比。</p>
+          <div class="result-strip"><b>当前结论：</b>排入 Wave 4 收官。</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>multi-seed + physics OOD + 1.0x RTX video</code></p></details>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" id="scoreboard" data-part="3">
+      <div class="kicker">PART III · LIVE QUANTITATIVE SCOREBOARD &amp; PARETO FRONTIER</div>
+      <h2>实时实验总榜（绿色格 = 达到七维目标线）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>波次 · 实验方案</th>
+              <th>状态 / 机器</th>
+              <th>Train SR</th>
+              <th>Heldout</th>
+              <th>步数 ↓</th>
+              <th>S1 (9s) ↑</th>
+              <th>S2 (OU 0.18) ↑</th>
+              <th>倾角均/峰 ↓</th>
+              <th>关节加速度 ↓</th>
+              <th>动作跳变 ↓</th>
+              <th>杯滑移 ↓</th>
+              <th>Veto</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-PPO</b> Old Pure-PPO (12k OmniReset库)<div class="subnote">需先建 12k OmniReset 起点库且远端高倾角致 27 失败（85.4%）。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">历史基线</div></td>
+          <td class="mono">85.4%</td>
+          <td class="muted">—</td>
+          <td class="mono good">118.3</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-BC0</b> Pure-BC (512 干净示范)<div class="subnote">严重协变量偏移：第 10 步 1.9 mm 偏差即触发动作炸裂。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A</div></td>
+          <td class="mono">8.0%</td>
+          <td class="mono">13.4%</td>
+          <td class="muted">—</td>
+          <td class="mono">0.0%</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-DART</b> DART-BC (离线纯克隆)<div class="subnote">极稳（0.65° 倾角）但卡在专家速度天花板，S1 9 秒紧时限 0%。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">314.3</td>
+          <td class="mono">0.0%</td>
+          <td class="mono">69.3% (6f)</td>
+          <td class="mono good">0.24 / 0.65°</td>
+          <td class="mono">2.41</td>
+          <td class="mono">0.132</td>
+          <td class="mono">18.7 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-RB150</b> Route B ResiP@150 (无平滑)<div class="subnote">原 S2 抗扰冠军（74.8%）与滑移冠军（17.8 mm），但残差微抖致 j_acc=4.38。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">264.7</td>
+          <td class="mono">83.5%</td>
+          <td class="mono">74.8% (14f)</td>
+          <td class="mono">1.32 / 2.89°</td>
+          <td class="mono">4.38</td>
+          <td class="mono">0.164</td>
+          <td class="mono good">17.8 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-RA-VAN</b> Route A Vanilla@360 (抢速)<div class="subnote">最快（192.4 步），但抢速激进、托盘甩到 12.2°、关节加速度 5.61。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">192.4</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">61.4% (0f)</td>
+          <td class="mono">4.40 / 12.19°</td>
+          <td class="mono">5.61</td>
+          <td class="mono">0.153</td>
+          <td class="mono">18.5 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="">
+          <td><span class="wave-tag">基线</span><br><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)<div class="subnote">关节加速度骤降 71.8%（1.58），但 1 阶 CAPS 牺牲了 S2 抗扰（40.9%）且滑移 41.1 mm。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">99.6%</td>
+          <td class="mono">250.6</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">40.9% (4f)</td>
+          <td class="mono">2.63 / 5.04°</td>
+          <td class="mono good">1.58</td>
+          <td class="mono good">0.089</td>
+          <td class="mono">41.1 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 1</span><br><b>W1-A</b> Grad-CAPS-2 Residual-Only ResiP<div class="subnote">已启动（02:28 CST），180 RL iters + 自动 Gate4 + 128-env Smoothness/S1/S2 审计。</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 1</span><br><b>W1-B</b> CoopSmooth-ResiP (CM/DM+BiCoord+GradCAPS2+OU)<div class="subnote">运行中（02:30 CST 起跑，实测 ~5,000 FPS，预计 ~02:50 CST 完成含 Gate4+审计）。</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g2">
+        <div><svg viewBox="0 0 560 350" width="100%" role="img" aria-label="平滑度与抗扰动帕累托图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+<text x="64" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">平滑度 (Joint Acc ↓ 越左越稳) vs 抗扰动 (S2 OU=0.18 ↑ 越高越强)</text>
+<rect x="64.0" y="41.3" width="86.7" height="55.0" fill="#DDEEEA" opacity="0.85" stroke="#14706A" stroke-dasharray="4 3"/>
+<text x="70.0" y="57.3" font-size="11" font-weight="700" fill="#14706A">理想目标区</text>
+<line x1="81.3" y1="34" x2="81.3" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="81.3" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">1</text>
+<line x1="168.0" y1="34" x2="168.0" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="168.0" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">2</text>
+<line x1="254.7" y1="34" x2="254.7" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="254.7" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">3</text>
+<line x1="341.3" y1="34" x2="341.3" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="341.3" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">4</text>
+<line x1="428.0" y1="34" x2="428.0" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="428.0" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">5</text>
+<line x1="514.7" y1="34" x2="514.7" y2="298" stroke="#ECE7DE" stroke-width="1"/>
+<text x="514.7" y="316" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#70695F">6</text>
+<line x1="64" y1="261.3" x2="532" y2="261.3" stroke="#ECE7DE" stroke-width="1"/>
+<text x="56" y="265.3" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#70695F">40%</text>
+<line x1="64" y1="206.3" x2="532" y2="206.3" stroke="#ECE7DE" stroke-width="1"/>
+<text x="56" y="210.3" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#70695F">55%</text>
+<line x1="64" y1="151.3" x2="532" y2="151.3" stroke="#ECE7DE" stroke-width="1"/>
+<text x="56" y="155.3" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#70695F">70%</text>
+<line x1="64" y1="96.3" x2="532" y2="96.3" stroke="#ECE7DE" stroke-width="1"/>
+<text x="56" y="100.3" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#70695F">85%</text>
+<line x1="64" y1="41.3" x2="532" y2="41.3" stroke="#ECE7DE" stroke-width="1"/>
+<text x="56" y="45.3" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#70695F">100%</text>
+<line x1="64" y1="298" x2="532" y2="298" stroke="#70695F" stroke-width="1.3"/>
+<line x1="64" y1="34" x2="64" y2="298" stroke="#70695F" stroke-width="1.3"/>
+<text x="298.0" y="338" text-anchor="middle" font-size="12" fill="#3B3832">关节加速度 RMS (rad/s²) · 越低越不抖 ←</text>
+<text x="16" y="166.0" text-anchor="middle" font-size="12" fill="#3B3832" transform="rotate(-90 16 166.0)">S2 持续扰动成功率 (%) ↑</text>
+<circle cx="203.5" cy="153.9" r="6.5" fill="#7A746B" stroke="#FFFFFF" stroke-width="2"/>
+<text x="213.5" y="143.9" text-anchor="start" font-size="11" font-weight="600" fill="#7A746B">DART-BC</text>
+<circle cx="374.3" cy="133.7" r="6.5" fill="#7A746B" stroke="#FFFFFF" stroke-width="2"/>
+<text x="384.3" y="148.7" text-anchor="start" font-size="11" font-weight="600" fill="#7A746B">Route B ResiP@1…</text>
+<circle cx="480.9" cy="182.9" r="6.5" fill="#B0451E" stroke="#FFFFFF" stroke-width="2"/>
+<text x="470.9" y="172.9" text-anchor="end" font-size="11" font-weight="600" fill="#B0451E">Route A Vanilla…</text>
+<circle cx="131.6" cy="258.0" r="6.5" fill="#A87A22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="141.6" y="273.0" text-anchor="start" font-size="11" font-weight="600" fill="#A87A22">Route A Smooth</text>
+</svg></div>
+        <div><svg viewBox="0 0 560 244" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+<text x="16" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">关键物理质量对比 · 关节加速度 (青) / 最大倾角 (赤) / 滑移 (靛) · 越短越好</text>
+<text x="16" y="63" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-DART DART-BC</text>
+<rect x="158" y="50" width="45.0" height="16" rx="4" fill="#14706A" opacity="0.75"/>
+<text x="207.0" y="62" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">2.41rad/s²</text>
+<rect x="290" y="50" width="5.6" height="16" rx="4" fill="#B0451E" opacity="0.75"/>
+<text x="299.6" y="62" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">0.65°</text>
+<rect x="422" y="50" width="46.5" height="16" rx="4" fill="#3B4C9E" opacity="0.75"/>
+<text x="472.5" y="62" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">18.70mm</text>
+<rect x="8" y="84" width="544" height="42" rx="6" fill="#FAF8F4"/>
+<text x="16" y="109" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-RB150 Route B …</text>
+<rect x="158" y="96" width="81.8" height="16" rx="4" fill="#14706A" opacity="0.75"/>
+<text x="243.8" y="108" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">4.38rad/s²</text>
+<rect x="290" y="96" width="24.9" height="16" rx="4" fill="#B0451E" opacity="0.75"/>
+<text x="318.9" y="108" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">2.89°</text>
+<rect x="422" y="96" width="44.3" height="16" rx="4" fill="#3B4C9E" opacity="0.75"/>
+<text x="470.3" y="108" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">17.80mm</text>
+<text x="16" y="155" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-RA-VAN Route A…</text>
+<rect x="158" y="142" width="104.7" height="16" rx="4" fill="#14706A" opacity="0.75"/>
+<text x="266.7" y="154" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">5.61rad/s²</text>
+<rect x="290" y="142" width="105.0" height="16" rx="4" fill="#B0451E" opacity="0.75"/>
+<text x="399.0" y="154" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">12.19°</text>
+<rect x="422" y="142" width="46.0" height="16" rx="4" fill="#3B4C9E" opacity="0.75"/>
+<text x="472.0" y="154" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">18.50mm</text>
+<rect x="8" y="176" width="544" height="42" rx="6" fill="#FAF8F4"/>
+<text x="16" y="201" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-RA-SM1 Route A…</text>
+<rect x="158" y="188" width="29.5" height="16" rx="4" fill="#14706A" opacity="0.75"/>
+<text x="191.5" y="200" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.58rad/s²</text>
+<rect x="290" y="188" width="43.4" height="16" rx="4" fill="#B0451E" opacity="0.75"/>
+<text x="337.4" y="200" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">5.04°</text>
+<rect x="422" y="188" width="102.3" height="16" rx="4" fill="#3B4C9E" opacity="0.75"/>
+<text x="528.3" y="200" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">41.10mm</text>
+</svg></div>
+      </div>
+      <p class="note">评测口径：Train/Heldout 为 Gate ④ Seed-7001 253 有效环境；平滑指标与 S1（9s=270 步）/ S2（执行器持续 OU σ=0.18, ρ=0.75）为 128-env <code>idea_audit_benchmark.py</code> 统一实测（绿色高亮阈值：Train/Heldout≥99.5%、步数≤245、S1≥99%、S2≥85%、倾角峰≤2.5°、关节加速度≤1.8 rad/s²、滑移≤18 mm、Veto=0）。前期基线 1.0× 实拍对比视频见同目录 <a href="bimanual-t4-bc-rl-smooth-2026-12-02.html">bimanual-t4-bc-rl-smooth-2026-12-02.html</a>。</p>
+    </section>
+
+    <section class="slide" id="timeline" data-part="4">
+      <div class="kicker">PART IV · EXPLORATION TIMELINE &amp; PUBLICATION FRAMING</div>
+      <h2>10 小时滚动实验日志与论文投稿路线</h2>
+      <div class="g2">
+        <div class="card">
+          <span class="label">滚动更新日志（倒序）</span>
+          <ul class="tl">
+        <li>
+          <span class="tl-time">02:28 CST</span>
+          <div>
+            <b>Wave 1 双 RTX 5090 并行发车</b>
+            <p class="small" style="margin:4px 0 0">PyTorch 全量 6 项反向传播与 Z2 双反射（2.68e-7）验收通过；W1-A（Grad-CAPS-2 ResiP）已在 4090_first_use 开跑，W1-B（CoopSmooth-ResiP）同步在 5090-A 拉起。</p>
+          </div>
+        </li>
+        <li>
+          <span class="tl-time">02:15 CST</span>
+          <div>
+            <b>修复 4090_first_use MDL 死锁 + 完成 6 大研究模块代码实现</b>
+            <p class="small" style="margin:4px 0 0">补装 libglu1-mesa libxt6 后 4090_first_use RTX 5090 场景初始化 2.59s 通过；在 policy.py / bc_rl.py / bimanual_rl.py 实现 Grad-CAPS-2、CM/DM 分解、BiCoord-CC、在线混合 OU、Z2 对称、k 步前向预测并提交 abd65de36。</p>
+          </div>
+        </li>
+        <li>
+          <span class="tl-time">01:48 CST</span>
+          <div>
+            <b>启动 10 小时自主发散研究循环</b>
+            <p class="small" style="margin:4px 0 0">完成 2023–2026 顶会文献深挖（Grad-CAPS / ResiP / Internal Force / DeXtreme / EquiBim / DreamWaQ / HL-Gauss）并诊断一阶 CAPS 导致 S2 下滑与滑移增大的物理根因。</p>
+          </div>
+        </li></ul>
+        </div>
+        <div class="card">
+          <span class="label">高影响力论文叙事候选（基于实测推进）</span>
+          <h3>候选 A（方法论 · RSS / CoRL / ICRA）</h3>
+          <p class="small"><b>CoopSmooth-ResiP：闭链双臂协同平滑残差强化学习</b><br>以“一阶 CAPS 导致抗扰动崩溃与接触滑移”这一反直觉发现开篇，提出四项零特权双臂结构机制（CM/DM 正交分解 + 欧拉闭链一致性 + 仅残差二阶 Grad-CAPS + 在线 PR-MDP OU），在刚体闭链（T4 端盘）、纯摩擦可变形布料（T10 叠布）与非对称工具协同（T9 扫簸箕）上系统给出适用边界与消融。</p>
+          <h3 style="margin-top:16px">候选 B（评测基准 + 基线 · CoRL / NeurIPS Datasets）</h3>
+          <p class="small"><b>Bimanual-Contact-10：零作弊高物理保真双臂接触基准</b><br>结合双臂 10 题（含 GPU Warp XPBD 纯摩擦布料与刚体颗粒倾倒）、严格零臂间碰撞否决、128-env 物理质量七维审计套件（引入 S1/S2/滑移/加加速度指标揭示传统高成功率策略的隐性抖动）与开源 DART-BC → CoopSmooth-RL 强基线。</p>
+          <div class="result-strip" style="margin-top:14px"><b>下一波自动触发策略：</b>Wave 1（W1-A vs W1-B）出数后立刻分析消融归因，自动调度 Wave 2（Route A 非对称 KL + Z2 对称/前向预测）与 Wave 3（跨物理族 T10 叠布 &amp; T9 扫簸箕），并把最新数字与图表实时刷新到本页。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const btns = [...document.querySelectorAll('.filter-btn')];
+  const cards = [...document.querySelectorAll('.idea-card')];
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.filter;
+    cards.forEach(c => { c.style.display = (f === 'all' || c.dataset.status === f) ? '' : 'none'; });
+  }));
+})();
+</script>
+</body>
+</html>
