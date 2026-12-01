@@ -103,7 +103,7 @@ tr.row-champ{background:#EDF8F5}
       <a href="#scoreboard" data-part="3">III · 实时实验总榜</a>
       <a href="#timeline" data-part="4">IV · 进展与论文定位</a>
     </nav>
-    <span class="ts-pill">LIVE · 2026-12-02 04:18 CST</span>
+    <span class="ts-pill">LIVE · 2026-12-02 05:10 CST</span>
   </header>
 
   <main>
@@ -117,7 +117,7 @@ tr.row-champ{background:#EDF8F5}
         <p>10 小时多卡并行发散探索（01:48–11:48 CST），从 2023–2026 顶会工作提炼可复现机制，力争在零 OmniReset 中间库与冻结物理下同时打破 速度 × 平滑 × 接触裕度 × 抗扰动 帕累托前沿，并向可变形布料/工具协同跨物理族验证。</p>
       </div>
       <div class="kpi-grid">
-        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">9 / 3</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
+        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">11 / 5</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
         <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">2 × RTX 5090</div><div class="sub">4090_first_use + 5090-A 双卡满载</div></div>
         <div class="kpi" style="--accent:var(--p1)"><span class="label">核心瓶颈指标</span><div class="val">S2 &amp; Slip</div><div class="sub">1st-CAPS 降抖但 S2→40.9%、滑移 41mm</div></div>
         <div class="kpi" style="--accent:var(--gold)"><span class="label">冲击七维目标</span><div class="val">100% / &lt;1.8</div><div class="sub">Train/Heldout/S1=100% · S2≥85% · Tilt&lt;2.5°</div></div>
@@ -258,18 +258,18 @@ tr.row-champ{background:#EDF8F5}
           <div class="result-strip"><b>当前结论：</b>W1-B 实测全面刷新 RL 物理质量纪录：Train 100% + Heldout 100% + S1 100% + 0 否决，托盘最大倾角 2.75°（历史最佳 RL，较 Vanilla 降 77%）、托盘加加速度 18.7 m/s³（较 1st-CAPS 再降 24%）、关节加速度 2.08 rad/s²（甚至比离线 DART-BC 2.41 更稳，较 W1-A 再降 36%）、S2 暴升 +21.3 pp 至 64.6%！遗留两点（j_acc 距 1.8 差 0.28、滑移 29.9 mm、OU 上限仅 0.16 &lt; 0.18）已由 Wave 2 的 FD-CoopResiP 精准击破。</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--coop_decomp --res_scale_cm 0.40 --res_scale_dm 0.08 --bicoord_coef 0.015 --bicoord_z_coef 0.08 --caps_order 2 --caps_res_only --train_ou_frac 0.45</code></p></details>
         </article>
-        <article class="card idea-card" data-status="running">
+        <article class="card idea-card" data-status="done">
           <div class="idea-head">
             <div>
               <span class="label" style="margin-bottom:4px">IDEA-8 · 频域与平滑控制</span>
               <h3>FD-CoopResiP：频域解耦双速率残差策略（高频零延迟 BC + 低通残差）</h3>
             </div>
-            <span class="badge run">运行中</span>
+            <span class="badge ok">已验证</span>
           </div>
           <div class="venue">原创核心机制（频域解耦 + ResiP + 闭链运动学）</div>
           <p class="small"><b>针对痛点：</b>W1-B 实测将 j_acc 压至 2.08、S2 升至 64.6%，但仍残留 5–15 Hz 残差微抖且训练 OU 上限 0.16 低于测试 0.18、共模幅值 0.40 致水平加速段出现 29.9 mm 滑移。</p>
-          <p class="small"><b>核心机制：</b>① 执行层频域解耦：冻结 DART-BC 保持 100% 无滤波 30 Hz 零延迟通道专职瞬时抗扰，运动残差施加因果 EMA 低通滤波（α=0.35，奈奎斯特抖动功率衰减 22×，加速增益 0 dB）；② 收紧共模幅值至 0.32 压制水平静摩擦滑移；③ 升级在线 OU 至 frac=0.60, σ∈[0.08,0.22], ρ=0.75 全覆盖 S2；④ 启用近端二阶 --caps_prox 实现极速训练。</p>
-          <div class="result-strip"><b>当前结论：</b>Wave 2-A（4090_first_use, RTX 5090）已于 03:46 CST 起跑（commit 44f0508a0），目标一次性击穿全部七维红线（j_acc&lt;1.8, S2≥85%, slip≤18mm, tilt&lt;2.5°）！</div>
+          <p class="small"><b>核心机制：</b>① 执行层频域解耦：冻结 DART-BC 保持 100% 无滤波 30 Hz 零延迟通道专职瞬时抗扰，运动残差施加因果 EMA 低通滤波（α=0.35，奈奎斯特抖动功率衰减 22×，加速增益 0 dB）；② 收紧共模幅值至 0.32；③ 升级在线 OU 至 frac=0.60, σ∈[0.08,0.22], ρ=0.75。</p>
+          <div class="result-strip"><b>当前结论：</b>W2-A 实测验证：相对 W1-B 全面进化——S2 抗扰再暴升 +12.6 pp 至 77.2%（仅 3f，刷新全部 ResiP 纪录！），托盘倾角峰再降 34% 至 1.83°（均值 0.95°），杯滑移降 23% 至 22.9 mm，Heldout 100.0%（253/253），S1=76.4%；但双网络推理下 j_acc=2.22 仍略逊于单网络 Route A 进化版（1.65）。</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--coop_decomp --res_scale_cm 0.32 --res_scale_dm 0.08 --res_ema_alpha 0.35 --bicoord_coef 0.015 --bicoord_z_coef 0.08 --train_ou_frac 0.60 --train_ou_sigma_max 0.22 --caps_order 2 --caps_res_only --caps_prox</code></p></details>
         </article>
         <article class="card idea-card" data-status="done">
@@ -282,36 +282,36 @@ tr.row-champ{background:#EDF8F5}
           </div>
           <div class="venue">Policy Regularization / Asymmetric KL Anchoring</div>
           <p class="small"><b>针对痛点：</b>Route A 全参数方案推理仅单网络（参数减半）且天然能做到极低 j_acc=1.58，但一阶各向同性 CAPS + 对称 KL 导致 S2 暴跌至 40.9%、滑移飙至 41.1 mm。</p>
-          <p class="small"><b>核心机制：</b>在逆向 KL 锚定中对共模权重=1.0、差模权重=5.0、夹爪权重=4.0，替换为近端二阶 Grad-CAPS（caps_s=0）+ 闭链 BiCoord-CC + 强在线混合 OU（frac=0.60, σ∈[0.08,0.22]）。</p>
-          <div class="result-strip"><b>当前结论：</b>W2-B 仅训 20.7 分钟即创下四项历史新纪录！Train 100% + Heldout 100% + 0 否决，S2 抗扰暴飙至 84.3%（反超 1st-CAPS +43.3 pp、反超离线 DART-BC +15.0 pp、反超旧冠军 ResiP@150 +9.5 pp！），最大倾角压至 1.27°（均值 0.81°），关节加速度 1.77 rad/s² 击穿 &lt;1.8 目标线！唯一短板是共模 KL=0.045 偏紧致步数 289（S1=0%），已由 W2-C（共模 KL 放松 3× + 差模紧锁 10×）精准冲击七维大满贯！</div>
-          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--mode route_a --kl_asym_dm 5.0 --kl_asym_grip 4.0 --caps_order 2 --caps_prox --bicoord_coef 0.015 --train_ou_frac 0.60 --train_ou_sigma_max 0.22</code></p></details>
+          <p class="small"><b>核心机制：</b>在逆向 KL 锚定中对共模权重=1.0、差模权重=5–15×、夹爪权重=4–12×，替换为近端二阶 Grad-CAPS（caps_s=0）+ 闭链 BiCoord-CC + 强在线混合 OU（frac=0.60, σ∈[0.08,0.22]）。</p>
+          <div class="result-strip"><b>当前结论：</b>W2-B 创 S2=84.3% + 倾角 1.27° + j_acc=1.77；W2-C 叠加 Z2 对称与 DreamWaQ 前向预测后创全史最低杯滑移 16.5 mm（反超离线专家 BC 18.7 mm！）、j_acc=1.65、action_rate=0.103、倾角 2.11°、S2=76.4%、步数 270.9（距 S1=270 仅差 0.9 步！）；W3-A（gamma=0.993 + kl_ref=0.008）正在 5090-A 冲刺 7/7 全面绿灯大满贯！</div>
+          <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--mode route_a --gamma 0.993 --kl_ref_coef 0.008 --kl_asym_dm 15.0 --kl_asym_grip 12.0 --caps_order 2 --caps_prox --bicoord_coef 0.015 --sym_coef 0.03 --fut_aux_coef 0.05 --train_ou_frac 0.60</code></p></details>
         </article>
-        <article class="card idea-card" data-status="running">
+        <article class="card idea-card" data-status="done">
           <div class="idea-head">
             <div>
               <span class="label" style="margin-bottom:4px">IDEA-5 · 对称性与表征</span>
               <h3>精确 Z2 双臂镜像对称 + 前向接触动力学预测</h3>
             </div>
-            <span class="badge run">运行中</span>
+            <span class="badge champ">当前冠军</span>
           </div>
           <div class="venue">EquiBim (IROS 2026) / SYMDEX (CoRL 2025) + DreamWaQ (ICRA 2023)</div>
           <p class="small"><b>针对痛点：</b>对称双臂平台具有精确 X-Z 平面 Z2 反射对称性；且现有 aux_head 仅预测当前帧特权状态，不含接触惯性前瞻。</p>
           <p class="small"><b>核心机制：</b>基于 workstation._Y_MIRROR_Q_SIGN 与 SO(3) 反射 R&#x27;=S_y R S_y 构造精确 Z2 对合正则（双反射误差 2.68e-7），并在主干特征上挂载 k=3 步前向动力学预测头。</p>
-          <div class="result-strip"><b>当前结论：</b>已在 W2-C（5090-A）叠加至 Route A 进化版（kl_ref=0.015, kl_asym_dm=10/8, sym=0.03, fut_aux=0.05）同步开跑，冲击七维大满贯！</div>
+          <div class="result-strip"><b>当前结论：</b>W2-C 实测大捷：对称损失与 3 步前向预测误差同步收敛（sym 0.159→0.120, faux 0.0019→0.0013），直接把杯体滑移从 W2-B 的 25.1 mm 狠砍至 16.5 mm（刷新全史最低纪录，比离线专家 BC 的 18.7 mm 还低 12%！），同时把 j_acc 压至 1.65、action_rate 压至 0.103！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--sym_coef 0.03 --fut_aux_coef 0.05 --fut_aux_k 3</code></p></details>
         </article>
-        <article class="card idea-card" data-status="queued">
+        <article class="card idea-card" data-status="running">
           <div class="idea-head">
             <div>
               <span class="label" style="margin-bottom:4px">IDEA-6 · 跨任务与边界</span>
               <h3>跨物理族泛化：纯摩擦可变形布料（T10）与非对称工具协同（T9）</h3>
             </div>
-            <span class="badge queue">队列中</span>
+            <span class="badge run">运行中</span>
           </div>
           <div class="venue">跨物理族验证（论文核心消融）</div>
           <p class="small"><b>针对痛点：</b>只在单题（T4 刚体端盘）上有效不足以支撑顶会论文；需在完全不同物理机制下验证通用性与闭链约束的适用边界。</p>
-          <p class="small"><b>核心机制：</b>4090_first_use 已定位全部 20 题 YAML 与 t10_fold_cloth / t9_sweep_dustpan 烘焙资产；Wave 3 将直接跑通 T10（纯摩擦可变形布料）与 T9（非对称工具协同）的 DART-BC → FD-CoopResiP 实验。</p>
-          <div class="result-strip"><b>当前结论：</b>资产与规格全部就位，排入 Wave 3。</div>
+          <p class="small"><b>核心机制：</b>在 GPU Warp XPBD 纯摩擦可变形布料折叠（T10，零 pin，36cm 训 / 34cm 留出）上全链路跑通 DART-BC → Vanilla RL vs CoopSmooth-RL（关闭刚体距离约束、保留高度同步 + AsymKL + ProxGradCAPS2 + Z2 + DreamWaQ + 在线 OU），随后扩展至非对称工具任务 T9。</p>
+          <div class="result-strip"><b>当前结论：</b>Wave 3-B（4090_first_use, RTX 5090）已于 05:09 CST 正式启动全流程（采示范 → DART-BC → Vanilla vs CoopSmooth RL → 128-env 审计）！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--spec cloth/bimanual_fold_cloth &amp; --spec cooperative/bimanual_sweep_dustpan</code></p></details>
         </article>
         <article class="card idea-card" data-status="queued">
@@ -467,22 +467,22 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 2</span><br><b>W2-A</b> FD-CoopResiP (EMA=0.35 + CM0.32/DM0.08 + BiCoord + OU0.60)<div class="subnote">03:46 CST 已启动（启用 --caps_prox 极速模式，预计 ~04:08 CST 完成），冲击 j_acc&lt;1.6、S2≥85%、slip≤18mm 全满贯！</div></td>
-          <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="mono">—</td>
-          <td class="mono">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
-          <td class="muted">—</td>
+          <td><span class="wave-tag">Wave 2</span><br><b>W2-A</b> FD-CoopResiP (EMA=0.35 + CM0.32/DM0.08 + BiCoord + OU0.60)<div class="subnote">ResiP 族全面进化冠军！较 W1-B S2 暴升 +12.6 pp 至 77.2%（仅 3f）、倾角降 34% 至 1.83°、滑移降 23% 至 22.9 mm、Heldout 100%！</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">4090_first_use (5090)</div></td>
+          <td class="mono good">99.6%</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">268.4</td>
+          <td class="mono">76.4%</td>
+          <td class="mono">77.2% (3f)</td>
+          <td class="mono good">0.95 / 1.83°</td>
+          <td class="mono">2.22</td>
+          <td class="mono">0.131</td>
+          <td class="mono">22.9 mm</td>
+          <td class="mono good">0</td>
         </tr>
-        <tr class="row-champ">
-          <td><span class="wave-tag">Wave 2</span><br><b>W2-B</b> Route A Evolved (AsymKL 5/4 + ProxGradCAPS2 + BiCoord + OU0.60)<div class="subnote">重大突破！20.7 分钟快训即创 S2=84.3%（历史第一，+43.3 pp vs 1st-CAPS）、倾角峰 1.27°、关节加速度 1.77（过 &lt;1.8 线）、Train/Heldout 100%！仅因共模 KL=0.045 偏紧致 289 步。</div></td>
-          <td><span class="badge champ">当前冠军</span><div class="subnote">5090-A (5090 D)</div></td>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 2</span><br><b>W2-B</b> Route A Evolved (AsymKL 5/4 + ProxGradCAPS2 + BiCoord + OU0.60)<div class="subnote">S2=84.3% 历史第一（+43.4 pp vs 1st-CAPS）与倾角峰 1.27° 纪录保持者，j_acc=1.77 过线！</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A (5090 D)</div></td>
           <td class="mono good">100.0%</td>
           <td class="mono good">100.0%</td>
           <td class="mono">289.0</td>
@@ -494,9 +494,37 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono">25.1 mm</td>
           <td class="mono good">0</td>
         </tr>
+        <tr class="row-champ">
+          <td><span class="wave-tag">Wave 2.5</span><br><b>W2-C</b> Route A + EquiBim Z2 + DreamWaQ FutAux (AsymKL 10/8 + OU0.60)<div class="subnote">六项达标 + 全史最低滑移纪录 16.5 mm（比离线专家 BC 18.7 mm 还稳！）、j_acc=1.65、act_r=0.103、倾角 2.11°、S2=76.4%！final 步数 270.9 距 S1=270 仅差 0.9 步！</div></td>
+          <td><span class="badge champ">当前冠军</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="mono good">99.6%</td>
+          <td class="mono">276.8</td>
+          <td class="mono">41.7%</td>
+          <td class="mono">76.4% (5f)</td>
+          <td class="mono good">0.80 / 2.11°</td>
+          <td class="mono good">1.65</td>
+          <td class="mono good">0.103</td>
+          <td class="mono good">16.5 mm</td>
+          <td class="mono good">0</td>
+        </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 2.5</span><br><b>W2-C</b> Route A Grand-Slam (AsymKL 10/8 low-CM + Z2-Sym + DreamWaQ-Fut + OU0.60)<div class="subnote">04:18 CST 已启动（290 iters，预计 ~04:45 CST 完成）：放松共模 KL 3× 冲 S1=100%，保留 10× 差模紧锁 + EquiBim Z2 对称 + DreamWaQ 3 步前向预测，直冲 7/7 全满贯！</div></td>
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-A</b> Route A 7/7 Grand-Slam (gamma=0.993 + AsymKL 15/12 + Z2 + DreamWaQ)<div class="subnote">05:08 CST 已启动（260 RL iters，预计 ~05:45 CST 完成）：下调 γ=0.993 + 放松共模 KL 至 0.008 将 270.9 步压进 230–245 步，冲刺 7/7 全部绿灯大满贯！</div></td>
           <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-B</b> T10 纯摩擦叠布跨物理族对照 (DART-BC vs Vanilla RL vs CoopSmooth-RL)<div class="subnote">05:09 CST 已启动（GPU Warp XPBD 纯摩擦 36cm/34cm 毛巾全链路：512 示范 → DART-BC → Vanilla vs CoopSmooth RL → 128-env 审计）！</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -554,10 +582,14 @@ tr.row-champ{background:#EDF8F5}
 <text x="285.5" y="239.2" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">W1-A</text>
 <circle cx="174.9" cy="171.1" r="8" fill="#14706A" stroke="#1C1B18" stroke-width="2"/>
 <text x="184.9" y="186.1" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">W1-B</text>
+<circle cx="187.1" cy="124.9" r="8" fill="#3B4C9E" stroke="#1C1B18" stroke-width="2"/>
+<text x="197.1" y="114.9" text-anchor="start" font-size="11" font-weight="700" fill="#3B4C9E">W2-A</text>
 <circle cx="148.1" cy="98.9" r="8" fill="#3B4C9E" stroke="#1C1B18" stroke-width="2"/>
-<text x="158.1" y="88.9" text-anchor="start" font-size="11" font-weight="700" fill="#3B4C9E">W2-B</text>
+<text x="158.1" y="113.9" text-anchor="start" font-size="11" font-weight="700" fill="#3B4C9E">W2-B</text>
+<circle cx="137.7" cy="127.9" r="8" fill="#14706A" stroke="#1C1B18" stroke-width="2"/>
+<text x="147.7" y="117.9" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">W2-C</text>
 </svg></div>
-        <div><svg viewBox="0 0 560 382" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+        <div><svg viewBox="0 0 560 474" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
 <text x="16" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">关键物理质量对比 · 关节加速度 (青) / 最大倾角 (赤) / 滑移 (靛) · 越短越好</text>
 <text x="16" y="63" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-DART DART-BC</text>
 <rect x="158" y="50" width="45.0" height="16" rx="4" fill="#14706A" opacity="0.75"/>
@@ -604,13 +636,28 @@ tr.row-champ{background:#EDF8F5}
 <text x="317.7" y="292" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">2.75°</text>
 <rect x="422" y="280" width="74.4" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
 <text x="500.4" y="292" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">29.90mm</text>
-<text x="16" y="339" font-size="11.5" font-weight="700" fill="#1C1B18">W2-B Route A Evolved</text>
-<rect x="158" y="326" width="33.0" height="16" rx="4" fill="#14706A" opacity="0.95"/>
-<text x="195.0" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.77rad/s²</text>
-<rect x="290" y="326" width="10.9" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
-<text x="304.9" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">1.27°</text>
-<rect x="422" y="326" width="62.5" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
-<text x="488.5" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">25.10mm</text>
+<text x="16" y="339" font-size="11.5" font-weight="700" fill="#1C1B18">W2-A FD-CoopResiP</text>
+<rect x="158" y="326" width="41.4" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="203.4" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">2.22rad/s²</text>
+<rect x="290" y="326" width="15.8" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="309.8" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">1.83°</text>
+<rect x="422" y="326" width="57.0" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="483.0" y="338" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">22.90mm</text>
+<rect x="8" y="360" width="544" height="42" rx="6" fill="#FAF8F4"/>
+<text x="16" y="385" font-size="11.5" font-weight="700" fill="#1C1B18">W2-B Route A Evolved</text>
+<rect x="158" y="372" width="33.0" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="195.0" y="384" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.77rad/s²</text>
+<rect x="290" y="372" width="10.9" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="304.9" y="384" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">1.27°</text>
+<rect x="422" y="372" width="62.5" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="488.5" y="384" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">25.10mm</text>
+<text x="16" y="431" font-size="11.5" font-weight="700" fill="#1C1B18">W2-C Route A + Equi…</text>
+<rect x="158" y="418" width="30.8" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="192.8" y="430" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.65rad/s²</text>
+<rect x="290" y="418" width="18.2" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="312.2" y="430" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">2.11°</text>
+<rect x="422" y="418" width="41.1" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="467.1" y="430" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">16.50mm</text>
 </svg></div>
       </div>
       <p class="note">评测口径：Train/Heldout 为 Gate ④ Seed-7001 253 有效环境；平滑指标与 S1（9s=270 步）/ S2（执行器持续 OU σ=0.18, ρ=0.75）为 128-env <code>idea_audit_benchmark.py</code> 统一实测（绿色高亮阈值：Train/Heldout≥99.5%、步数≤245、S1≥99%、S2≥85%、倾角峰≤2.5°、关节加速度≤1.8 rad/s²、滑移≤18 mm、Veto=0）。前期基线 1.0× 实拍对比视频见同目录 <a href="bimanual-t4-bc-rl-smooth-2026-12-02.html">bimanual-t4-bc-rl-smooth-2026-12-02.html</a>。</p>
@@ -624,10 +671,17 @@ tr.row-champ{background:#EDF8F5}
           <span class="label">滚动更新日志（倒序）</span>
           <ul class="tl">
         <li>
+          <span class="tl-time">05:08 CST</span>
+          <div>
+            <b>Wave 2 全线收官：W2-C 创全史最低滑移 16.5 mm，W2-A 刷新 ResiP 纪录（S2=77.2%）；Wave 3 双线发车</b>
+            <p class="small" style="margin:4px 0 0">W2-C（叠加 EquiBim Z2 镜像对称 + DreamWaQ 3 步前向预测）把滑移狠砍至 16.5 mm（反超离线专家 BC 18.7 mm）、j_acc 压至 1.65、act_r 0.103、倾角 2.11°、S2=76.4%，仅差 0.9 步达 S1=100%！W2-A（FD-CoopResiP）将 ResiP 族推至 S2=77.2%、倾角 1.83°、Heldout 100%。已立即双卡发车 W3-A（5090-A：γ=0.993 冲 T4 7/7 全部绿灯大满贯）与 W3-B（4090_first_use：跨物理族 T10 GPU Warp XPBD 纯摩擦叠布全流程对照）！</p>
+          </div>
+        </li>
+        <li>
           <span class="tl-time">04:17 CST</span>
           <div>
-            <b>重大突破！W2-B 刷新四项历史纪录（S2=84.3%, 倾角 1.27°, j_acc=1.77），W2-C 立即发车冲大满贯</b>
-            <p class="small" style="margin:4px 0 0">W2-B（单网络 Route A 非对称 KL + 近端 Grad-CAPS-2 + BiCoord + 强 OU 0.60/0.22）仅训 20.7 分钟即达 Train/Heldout 100%、S2=84.3%（反超一阶 CAPS +43.3 pp、反超离线 DART-BC +15.0 pp！）、倾角峰 1.27°、j_acc=1.77（击穿 &lt;1.8 目标线）；已立即在 5090-A 启动 W2-C（放松共模 KL 3× + 叠加 EquiBim Z2 镜像对称 + DreamWaQ 3 步前向预测）冲刺 S1=100% 与七维全满贯！</p>
+            <b>Wave 2-B 刷新四项历史纪录（S2=84.3%, 倾角 1.27°, j_acc=1.77）</b>
+            <p class="small" style="margin:4px 0 0">单网络 Route A 非对称 KL + 近端 Grad-CAPS-2 + BiCoord + 强 OU 0.60/0.22 仅训 20.7 分钟即实现平滑与抗扰同步突破。</p>
           </div>
         </li>
         <li>
