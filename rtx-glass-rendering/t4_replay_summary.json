@@ -1,0 +1,41 @@
+{
+  "rtx_info": {
+    "mode": "realtime",
+    "pt_spp": null,
+    "applied": {
+      "/rtx/translucency/enabled": true,
+      "/rtx/translucency/maxRefractionBounces": 8,
+      "/rtx/translucency/reflectAtAllBounce": true,
+      "/rtx/translucency/virtualDepth": true,
+      "/rtx/reflections/enabled": true,
+      "/rtx/reflections/maxReflectionBounces": 4,
+      "/rtx/raytracing/fractionalCutoutOpacity": true,
+      "/rtx/pathtracing/fractionalCutoutOpacity": true
+    },
+    "skipped": []
+  },
+  "episodes": [
+    {
+      "episode": "rl_s7001_e125_r0.37_th-0deg",
+      "outcome": "success",
+      "frames": 40,
+      "time_off_s": 22.56,
+      "time_realtime_s": 25.44,
+      "mid_main_max_pixel_diff": 245.0,
+      "mid_main_changed_px_gt20": 3497,
+      "mp4": "/root/autodl-tmp/tmp/glass_verify.XxVikC/out/t4_rl_s7001_e125_r0.37_th-0deg_success_before_after.mp4",
+      "strip": "/root/autodl-tmp/tmp/glass_verify.XxVikC/out/t4_rl_s7001_e125_r0.37_th-0deg_success_before_after_strip.png"
+    },
+    {
+      "episode": "rl_s7001_e1_r0.42_th-1deg",
+      "outcome": "fail",
+      "frames": 48,
+      "time_off_s": 26.16,
+      "time_realtime_s": 29.07,
+      "mid_main_max_pixel_diff": 243.0,
+      "mid_main_changed_px_gt20": 3489,
+      "mp4": "/root/autodl-tmp/tmp/glass_verify.XxVikC/out/t4_rl_s7001_e1_r0.42_th-1deg_fail_before_after.mp4",
+      "strip": "/root/autodl-tmp/tmp/glass_verify.XxVikC/out/t4_rl_s7001_e1_r0.42_th-1deg_fail_before_after_strip.png"
+    }
+  ]
+}
