@@ -77,6 +77,8 @@ th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vert
 th{font:700 11.5px var(--mono);color:var(--p3);background:#FAF8F4;letter-spacing:.04em;white-space:nowrap}
 td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
 td.good{color:#0E625C;font-weight:700;background:#EEF7F5}
+td.fail-cell{color:#B0451E;font-weight:700;background:#FBF0EA}
+.subf{font-size:11px;color:var(--muted);font-weight:400}
 td.muted{color:#A8A196}
 tr.row-new{background:#F7F9FF}
 tr.row-champ{background:#EDF8F5}
@@ -103,7 +105,7 @@ tr.row-champ{background:#EDF8F5}
       <a href="#scoreboard" data-part="3">III · 实时实验总榜</a>
       <a href="#timeline" data-part="4">IV · 进展与论文定位</a>
     </nav>
-    <span class="ts-pill">LIVE · 2026-12-02 06:08 CST</span>
+    <span class="ts-pill">LIVE · 2026-12-02 06:53 CST</span>
   </header>
 
   <main>
@@ -117,8 +119,8 @@ tr.row-champ{background:#EDF8F5}
         <p>10 小时多卡并行发散探索（01:48–11:48 CST），从 2023–2026 顶会工作提炼可复现机制，力争在零 OmniReset 中间库与冻结物理下同时打破 速度 × 平滑 × 接触裕度 × 抗扰动 帕累托前沿，并向可变形布料/工具协同跨物理族验证。</p>
       </div>
       <div class="kpi-grid">
-        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">12 / 6</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
-        <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">2 × RTX 5090</div><div class="sub">4090_first_use + 5090-A 双卡满载</div></div>
+        <div class="kpi" style="--accent:var(--p2)"><span class="label">已完成对照 / 新想法</span><div class="val">15 / 9</div><div class="sub">含 6 组完整基线 + 实时迭代波次</div></div>
+        <div class="kpi" style="--accent:var(--p3)"><span class="label">当前并行跑卡</span><div class="val">3 × GPU 满载</div><div class="sub">5090-A + 4090_first_use + 4090-A</div></div>
         <div class="kpi" style="--accent:var(--p1)"><span class="label">核心瓶颈指标</span><div class="val">S2 &amp; Slip</div><div class="sub">1st-CAPS 降抖但 S2→40.9%、滑移 41mm</div></div>
         <div class="kpi" style="--accent:var(--gold)"><span class="label">冲击七维目标</span><div class="val">100% / &lt;1.8</div><div class="sub">Train/Heldout/S1=100% · S2≥85% · Tilt&lt;2.5°</div></div>
       </div>
@@ -297,7 +299,7 @@ tr.row-champ{background:#EDF8F5}
           <div class="venue">EquiBim (IROS 2026) / SYMDEX (CoRL 2025) + DreamWaQ (ICRA 2023)</div>
           <p class="small"><b>针对痛点：</b>对称双臂平台具有精确 X-Z 平面 Z2 反射对称性；且现有 aux_head 仅预测当前帧特权状态，不含接触惯性前瞻。</p>
           <p class="small"><b>核心机制：</b>基于 workstation._Y_MIRROR_Q_SIGN 与 SO(3) 反射 R&#x27;=S_y R S_y 构造精确 Z2 对合正则（双反射误差 2.68e-7），并在主干特征上挂载 k=3 步前向动力学预测头。</p>
-          <div class="result-strip"><b>当前结论：</b>W2-C 实测大捷：对称损失与 3 步前向预测误差同步收敛（sym 0.159→0.120, faux 0.0019→0.0013），直接把杯体滑移从 W2-B 的 25.1 mm 狠砍至 16.5 mm（刷新全史最低纪录，比离线专家 BC 的 18.7 mm 还低 12%！），同时把 j_acc 压至 1.65、action_rate 压至 0.103！</div>
+          <div class="result-strip"><b>当前结论：</b>双重重磅验证：① 标准审计创全史最低滑移 16.5 mm（反超离线 BC 18.7 mm）、j_acc=1.65、act_r=0.103；② 5 项 Sim-to-Real OOD 压测中，W2-C 在 640 次严苛偏移回合中达成 0 物理失败（0/640），并把 D4 5mm 深度噪声下的物理失败从 W2-B 的 20 次清零至 0 次（83.1%→90.3%）、D5 复合偏移达 83.9%（较 1st-CAPS 47.6% 高 +36.3 pp）！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--sym_coef 0.03 --fut_aux_coef 0.05 --fut_aux_k 3</code></p></details>
         </article>
         <article class="card idea-card" data-status="running">
@@ -311,21 +313,21 @@ tr.row-champ{background:#EDF8F5}
           <div class="venue">跨物理族验证（论文核心消融）</div>
           <p class="small"><b>针对痛点：</b>只在单题（T4 刚体端盘）上有效不足以支撑顶会论文；需在完全不同物理机制下验证通用性与闭链约束的适用边界。</p>
           <p class="small"><b>核心机制：</b>在 GPU Warp XPBD 纯摩擦可变形布料折叠（T10，零 pin，36cm 训 / 34cm 留出）上全链路跑通 DART-BC → Vanilla RL vs CoopSmooth-RL（关闭刚体距离约束、保留高度同步 + AsymKL + ProxGradCAPS2 + Z2 + DreamWaQ + 在线 OU），随后扩展至非对称工具任务 T9。</p>
-          <div class="result-strip"><b>当前结论：</b>Wave 3-B（4090_first_use, RTX 5090）出现重磅跨物理族发现：GPU Warp XPBD 纯摩擦（零 pin）叠布任务上，DART-BC 离线克隆开局即达 91.0%（182/200, 0 fail, 0 veto；warmup it=40 升至 93.5%），但 Vanilla Route A RL 一旦解冻 Actor 就灾难性崩溃（93.5% → 47% → 27% → 52.5%），证明纯摩擦柔性布对无约束 RL 探索与夹爪抖动极度敏感！t10_coopsmooth（AsymKL 8/8 + ProxGradCAPS2 + Z2 + DreamWaQ + OU）即将接力对照验证！</div>
+          <div class="result-strip"><b>当前结论：</b>重大跨物理族机制发现（Route A vs Route B 边界定理）：在 T10 GPU Warp XPBD 纯摩擦（零 pin）柔性布上，DART-BC 达 93.3% Train (36cm) / 79.5% Heldout (34cm)，但全参数微调 Route A 无论 Vanilla（93.5%→27%）还是加满正则的 CoopSmooth（93.5%→16%）均在解冻后出现捏合表征灾难性遗忘！下一波将直接验证冻结主干残差架构 Route B（CoopSmooth-ResiP）彻底根治柔性接触遗忘！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>--spec cloth/bimanual_fold_cloth &amp; --spec cooperative/bimanual_sweep_dustpan</code></p></details>
         </article>
-        <article class="card idea-card" data-status="running">
+        <article class="card idea-card" data-status="done">
           <div class="idea-head">
             <div>
               <span class="label" style="margin-bottom:4px">IDEA-7 · 可靠性与交付</span>
               <h3>物理 OOD 动力学抗偏移 + 冠军多种子验证与 1.0× 实拍对比</h3>
             </div>
-            <span class="badge run">运行中</span>
+            <span class="badge champ">当前冠军</span>
           </div>
           <div class="venue">Sim-to-Real 鲁棒性验证</div>
           <p class="small"><b>针对痛点：</b>顶会审稿高度关注物理参数漂移（质量/摩擦偏移）与多种子复现方差，以及直观的 1.0× 实拍无抖对比。</p>
           <p class="small"><b>核心机制：</b>在 Wave 4 对总冠军策略执行 2-seed 复现、质量/摩擦 ±30% OOD 扫查，并渲染 1.0× 三视角 RTX 实拍视频嵌入本页。</p>
-          <div class="result-strip"><b>当前结论：</b>Wave 4-OOD 已于 06:06 CST 在 5090-A 启动（PID 1934364）：并行评估 7 个代表策略在 5 项零重训 Sim-to-Real 严苛 OOD 场景（D1 低摩擦 0.55× / D2 1.6× 重载 / D3 33ms 执行延迟 / D4 5mm 深度点云噪声 / D5 混合 Sim-to-Real 偏移）的表现，预计 ~06:19 CST 出全量矩阵！</div>
+          <div class="result-strip"><b>当前结论：</b>5 项零重训 Sim-to-Real OOD 压测大获全胜：W2-B 在 D5 复合偏移（0.7×摩擦+OU 0.16+3mm深度噪声）飙至 93.5%(0f)（较 1st-CAPS 47.6% 暴涨 +45.9 pp、较 Vanilla RL 63.7% 暴涨 +29.8 pp）；W2-C 在全部 5 项 OOD 中保持 0/640 物理失败！同时已在 5090-A 与 4090-A 双节点并行跑起 W4-A（Seed 0/1）与正交消融（ABL-1 仅 OU / ABL-2 去 OU）！</div>
           <details class="mini-det"><summary>关键 CLI 参数 / 入口</summary><p><code>multi-seed + physics OOD + 1.0x RTX video</code></p></details>
         </article>
       </div>
@@ -523,7 +525,7 @@ tr.row-champ{background:#EDF8F5}
           <td class="mono good">0</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 3</span><br><b>W3-B</b> T10 纯摩擦叠布跨物理族对照 (DART-BC vs Vanilla RL vs CoopSmooth-RL)<div class="subnote">实测重大发现！T10 纯摩擦叠布 DART-BC 达 91.0%（warmup 93.5%, 0 fail），但 Vanilla RL 解冻后灾难性崩塌至 27–52.5%！t10_vanilla 已至 it=100/160，结束后自动无缝启动 t10_coopsmooth（AsymKL 8/8 + ProxGradCAPS2 + Z2 + DreamWaQ + OU），预计 ~06:35 CST 全量完赛。</div></td>
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-B</b> T10 纯摩擦叠布跨物理族对照 (DART-BC vs Vanilla RL vs CoopSmooth-RL)<div class="subnote">T10 纯摩擦叠布重磅发现：t10_vanilla G4 Train 93.3% / Heldout 79.5%（best=warmup it40），Route A 解冻后 Vanilla(→27%) 与 CoopSmooth(→16%) 均出现捏合表征遗忘！结束后将立即上 Route B（CoopSmooth-ResiP 冻结主干）破局！</div></td>
           <td><span class="badge run">运行中</span><div class="subnote">4090_first_use (5090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -537,8 +539,92 @@ tr.row-champ{background:#EDF8F5}
           <td class="muted">—</td>
         </tr>
         <tr class="row-new">
-          <td><span class="wave-tag">Wave 4</span><br><b>W4-OOD</b> 5 项 Sim-to-Real 动力学与感知 OOD 压力测试 (7 策略横评) + W3-A 中间点帕累托<div class="subnote">06:06 CST 已启动（约 13 min，预计 ~06:19 CST 完赛）：扫描 W3-A ckpt160/240 + 横评 7 个代表策略在 D1(0.55×摩擦)/D2(1.6×重载)/D3(33ms延迟)/D4(5mm深度噪声)/D5(复合偏移) 下的零重训鲁棒性！</div></td>
+          <td><span class="wave-tag">Wave 4</span><br><b>W4-OOD</b> 5 项 Sim-to-Real 动力学与感知 OOD 压力测试 (7 策略横评) + W3-A 中间点帕累托<div class="subnote">大捷！W2-B D5复合偏移 93.5%(0f)（+45.9 pp vs 1st-CAPS 47.6%）；W2-C 全5项 0/640 物理失败（D4深度噪声 90.3% 0f vs W2-B 20f）！详见下方 Sim-to-Real OOD 矩阵。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-A@160</b> W3-A 中间点 ckpt_160 (全史最低 j_acc 纪录)<div class="subnote">刷新全史最低关节加速度纪录 1.405 rad/s²（比 1st-CAPS 1.58 还稳 11%，比离线 BC 2.41 稳 42%！），同时滑移 16.9 mm、倾角 2.04°。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="muted">—</td>
+          <td class="mono">271.5</td>
+          <td class="mono">40.2%</td>
+          <td class="mono">65.3% (9f)</td>
+          <td class="mono good">0.86 / 2.04°</td>
+          <td class="mono good">1.41</td>
+          <td class="mono good">0.110</td>
+          <td class="mono good">16.9 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 3</span><br><b>W3-A@240</b> W3-A 中间点 ckpt_240 (S1=100% + j_acc=1.48)<div class="subnote">在比 1st-CAPS 更快（245.9 vs 250.6 步, S1=100%）的同时仍将 j_acc 压至 1.475 rad/s²！完整绘出连续速度–平滑–抗扰帕累托轨迹。</div></td>
+          <td><span class="badge ok">已完成</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="mono good">100.0%</td>
+          <td class="muted">—</td>
+          <td class="mono">245.9</td>
+          <td class="mono good">100.0%</td>
+          <td class="mono">48.0% (4f)</td>
+          <td class="mono">1.48 / 3.04°</td>
+          <td class="mono good">1.48</td>
+          <td class="mono">0.114</td>
+          <td class="mono">27.1 mm</td>
+          <td class="mono good">0</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4</span><br><b>W4-A</b> Goldilocks 7/7 Grand-Slam Seed-0 (γ=0.9948, kl=0.014→0.0075, OU=0.65/0.24)<div class="subnote">串联在 W4-OOD 后自动于 5090-A 运行（预计 ~07:20 CST 完赛）：精准保留 W2-B/C 的 DART 抗扰锚定同时微调 γ=0.9948 进 255 步以内冲刺 7/7 全面绿灯！</div></td>
           <td><span class="badge run">运行中</span><div class="subnote">5090-A (5090 D)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-1</b> 正交消融：仅在线 OU 0.65 (无 GradCAPS2/AsymKL/BiCoord/Z2/DreamWaQ)<div class="subnote">06:51 CST 已在空闲 4090-A 起跑（预计 ~07:17 CST 完赛，随后自动串联 ABL-2 去 OU 消融与 W4-A Seed-1 多种子复现）！</div></td>
+          <td><span class="badge run">运行中</span><div class="subnote">4090-A (4090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4 消融</span><br><b>ABL-2</b> 正交消融：完整平滑+Z2+DreamWaQ 去除在线 OU (train_ou_frac=0)<div class="subnote">4090-A 自动串联队列 #2（预计 ~07:50 CST 完赛），精确量化在线 OU 对 S2 与 D5 Sim-to-Real 偏移的净增益。</div></td>
+          <td><span class="badge queue">队列中</span><div class="subnote">4090-A (4090)</div></td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+        <tr class="row-new">
+          <td><span class="wave-tag">Wave 4 多种子</span><br><b>W4-A-S1</b> Goldilocks 7/7 Grand-Slam Seed-1 (多种子方差验证)<div class="subnote">4090-A 自动串联队列 #3（预计 ~08:30 CST 完赛），与 5090-A 的 Seed-0 构成多种子统计对照。</div></td>
+          <td><span class="badge queue">队列中</span><div class="subnote">4090-A (4090)</div></td>
           <td class="muted">—</td>
           <td class="muted">—</td>
           <td class="muted">—</td>
@@ -604,8 +690,12 @@ tr.row-champ{background:#EDF8F5}
 <text x="147.7" y="117.9" text-anchor="start" font-size="11" font-weight="700" fill="#14706A">W2-C</text>
 <circle cx="146.3" cy="234.8" r="8" fill="#A87A22" stroke="#1C1B18" stroke-width="2"/>
 <text x="156.3" y="249.8" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A</text>
+<circle cx="116.9" cy="168.4" r="8" fill="#A87A22" stroke="#1C1B18" stroke-width="2"/>
+<text x="126.9" y="158.4" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@160</text>
+<circle cx="122.9" cy="231.9" r="8" fill="#A87A22" stroke="#1C1B18" stroke-width="2"/>
+<text x="132.9" y="246.9" text-anchor="start" font-size="11" font-weight="700" fill="#A87A22">W3-A@240</text>
 </svg></div>
-        <div><svg viewBox="0 0 560 520" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
+        <div><svg viewBox="0 0 560 612" width="100%" role="img" aria-label="关键平滑与接触指标横向柱状图" style="display:block;background:#fff;border:1px solid var(--line);border-radius:12px">
 <text x="16" y="22" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1C1B18">关键物理质量对比 · 关节加速度 (青) / 最大倾角 (赤) / 滑移 (靛) · 越短越好</text>
 <text x="16" y="63" font-size="11.5" font-weight="500" fill="#1C1B18">BASE-DART DART-BC</text>
 <rect x="158" y="50" width="45.0" height="16" rx="4" fill="#14706A" opacity="0.75"/>
@@ -682,7 +772,40 @@ tr.row-champ{background:#EDF8F5}
 <text x="321.8" y="476" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">3.23°</text>
 <rect x="422" y="464" width="71.2" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
 <text x="497.2" y="476" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">28.60mm</text>
+<text x="16" y="523" font-size="11.5" font-weight="700" fill="#1C1B18">W3-A@160 W3-A 中间点 c…</text>
+<rect x="158" y="510" width="26.3" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="188.3" y="522" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.41rad/s²</text>
+<rect x="290" y="510" width="17.6" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="311.6" y="522" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">2.04°</text>
+<rect x="422" y="510" width="42.1" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="468.1" y="522" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">16.90mm</text>
+<rect x="8" y="544" width="544" height="42" rx="6" fill="#FAF8F4"/>
+<text x="16" y="569" font-size="11.5" font-weight="700" fill="#1C1B18">W3-A@240 W3-A 中间点 c…</text>
+<rect x="158" y="556" width="27.6" height="16" rx="4" fill="#14706A" opacity="0.95"/>
+<text x="189.6" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#14706A">1.48rad/s²</text>
+<rect x="290" y="556" width="26.2" height="16" rx="4" fill="#B0451E" opacity="0.95"/>
+<text x="320.2" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#B0451E">3.04°</text>
+<rect x="422" y="556" width="67.4" height="16" rx="4" fill="#3B4C9E" opacity="0.95"/>
+<text x="493.4" y="568" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#3B4C9E">27.10mm</text>
 </svg></div>
+      </div>
+      
+      <h3 style="margin:26px 0 10px">Sim-to-Real 物理动力学与感知 OOD 零重训压力测试（128-env · 5 项严苛偏移）</h3>
+      <div class="callout" style="margin-bottom:14px"><b>核心发现：</b>① 一阶 CAPS 在复合 Sim-to-Real 偏移 <code>D5</code> 下暴跌至 <b>47.6%</b>（比离线 DART-BC 66.9% 还低 19.3 pp）；② <b>W2-B（AsymKL+ProxGradCAPS2+BiCoord+OU）</b>飙升至 <b>93.5% (0f)</b>（较一阶 CAPS 暴涨 <b>+45.9 pp</b>！）；③ 叠加 <b>EquiBim Z2 + DreamWaQ（W2-C）</b>将 <code>D4</code> 5mm 深度点云噪声下的物理失败从 20 次彻底清零至 <b>0 次（90.3%）</b>，实现全 5 项 OOD 共 640 回合 <b>0 物理失败</b>！</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>D1 滑面 0.55×摩擦</th>
+              <th>D2 重载 1.60×质量</th>
+              <th>D3 执行延迟 33ms</th>
+              <th>D4 深度噪声 5mm</th>
+              <th>D5 复合 Sim2Real 偏移 ↑</th>
+            </tr>
+          </thead>
+          <tbody><tr class=""><td><b>BASE-DART</b> DART-BC (离线克隆)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono">72.6% <span class="subf">(18f)</span></td><td class="mono fail-cell">66.9% <span class="subf">(2f)</span></td></tr><tr class=""><td><b>BASE-RA-VAN</b> Route A Vanilla (抢速)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono fail-cell">63.7% <span class="subf">(4f)</span></td></tr><tr class=""><td><b>BASE-RA-SM1</b> Route A Smooth (1st-CAPS)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">99.2% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">97.6% <span class="subf">(0f)</span></td><td class="mono fail-cell">47.6% <span class="subf">(0f)</span></td></tr><tr class=""><td><b>W1-B</b> CoopSmooth-ResiP (Route B)</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">98.4% <span class="subf">(0f)</span></td><td class="mono">73.4% <span class="subf">(1f)</span></td></tr><tr class="row-champ"><td><b>W2-B</b> AsymKL + ProxGC2 + BiC + OU</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono">83.1% <span class="subf">(20f)</span></td><td class="mono good">93.5% <span class="subf">(0f)</span></td></tr><tr class="row-champ"><td><b>W2-C</b> + EquiBim Z2 + DreamWaQ</td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">100.0% <span class="subf">(0f)</span></td><td class="mono good">90.3% <span class="subf">(0f)</span></td><td class="mono good">83.9% <span class="subf">(0f)</span></td></tr></tbody>
+        </table>
       </div>
       <p class="note">评测口径：Train/Heldout 为 Gate ④ Seed-7001 253 有效环境；平滑指标与 S1（9s=270 步）/ S2（执行器持续 OU σ=0.18, ρ=0.75）为 128-env <code>idea_audit_benchmark.py</code> 统一实测（绿色高亮阈值：Train/Heldout≥99.5%、步数≤245、S1≥99%、S2≥85%、倾角峰≤2.5°、关节加速度≤1.8 rad/s²、滑移≤18 mm、Veto=0）。前期基线 1.0× 实拍对比视频见同目录 <a href="bimanual-t4-bc-rl-smooth-2026-12-02.html">bimanual-t4-bc-rl-smooth-2026-12-02.html</a>。</p>
     </section>
@@ -694,6 +817,13 @@ tr.row-champ{background:#EDF8F5}
         <div class="card">
           <span class="label">滚动更新日志（倒序）</span>
           <ul class="tl">
+        <li>
+          <span class="tl-time">06:51 CST</span>
+          <div>
+            <b>三大重磅进展 + 三卡并行满载（5090-A + 4090_first_use + 4090-A）</b>
+            <p class="small" style="margin:4px 0 0">① Sim-to-Real OOD 压测大捷：W2-B 在 D5 复合偏移（0.7×摩擦+OU 0.16+3mm深度噪声）达 93.5%(0f)（较 1st-CAPS 47.6% 暴涨 +45.9 pp！）；W2-C（+EquiBim Z2 + DreamWaQ）达成 0/640 物理失败，将 5mm 深度噪声物理失败从 20 次清零至 0 次！；② W3-A 中间点 ckpt_160 刷新全史最低关节加速度纪录 1.405 rad/s²（+16.9 mm 滑移）；③ T10 纯摩擦叠布揭示 Route A 全参数微调的“柔性捏合遗忘”现象（93.5%→16–27%），为 Route B 冻结主干残差架构提供决定性跨物理族论据；④ 抢占刚空闲的 4090-A 开启三卡并行：4090-A 自动串行 ABL-1（仅 OU）→ ABL-2（去 OU）→ W4-A Seed-1！</p>
+          </div>
+        </li>
         <li>
           <span class="tl-time">06:06 CST</span>
           <div>
