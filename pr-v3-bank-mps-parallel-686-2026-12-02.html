@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>v3 起点库第 4/5 步 MPS 并发加速 · a2r Issue #685 / PR #686</title>
+<title>v3 起点库全链路建库加速与 RTX 4090 实测 · a2r Issue #685 / PR #686</title>
 <style>
 :root{
   --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#6F695F;
   --line:#E4DED3;--line2:#CEC6B8;
   --p1:#B0451E;--p1-soft:#F5E5DC;--p2:#14706A;--p2-soft:#DDEEEA;--p3:#3B4C9E;--p3-soft:#E2E5F4;
-  --gold:#A87A22;--gold-soft:#F3EAD6;--base:#8A8376;--bad:#B0451E;
+  --gold:#A87A22;--gold-soft:#F3EAD6;--base:#8A8376;--new:#14706A;--bad:#B0451E;
   --accent:var(--ink);--soft:#EEEAE2;
   --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
@@ -22,105 +22,109 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;margin:0}
-h1{font-size:50px;line-height:1.22}
-h2{font-size:35px;line-height:1.26;margin-bottom:14px}
-h3{font-size:19.5px;line-height:1.35;margin-bottom:8px}
-p,li{font-size:17px;line-height:1.56;color:var(--ink2)}
-p{margin:0 0 10px}
+h1{font-size:48px;line-height:1.22}
+h2{font-size:33px;line-height:1.24;margin-bottom:12px}
+h3{font-size:19px;line-height:1.35;margin-bottom:6px}
+p,li{font-size:16px;line-height:1.52;color:var(--ink2)}
+p{margin:0 0 8px}
 a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-code{font:.85em var(--mono);background:#EFEBE3;padding:1px 6px;border-radius:4px;color:var(--ink)}
+code{font:.85em var(--mono);background:#EFEBE3;padding:1px 5px;border-radius:4px;color:var(--ink)}
 button{font:inherit;cursor:pointer;color:inherit}
 button:disabled{cursor:default;opacity:.38}
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 
 .deck{position:relative;max-width:1180px;margin:auto}
 .slide{padding:72px 56px;scroll-margin-top:80px;border-bottom:1px solid var(--line)}
-.kicker,.label{font:600 13px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
-.kicker{margin-bottom:10px}
-.label{display:block;margin-bottom:6px}
+.kicker,.label{font:600 12.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.kicker{margin-bottom:8px}
+.label{display:block;margin-bottom:5px}
 
-.chrome{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
-.brand{font:600 13px var(--mono);letter-spacing:.1em;white-space:nowrap;color:var(--muted);text-decoration:none}
+.chrome{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:14px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font:600 12.5px var(--mono);letter-spacing:.09em;white-space:nowrap;color:var(--muted);text-decoration:none}
 .parts{display:flex;justify-content:center;gap:6px;flex:1}
-.parts a{text-decoration:none;font-size:15px;white-space:nowrap;padding:6px 14px;border-radius:999px;color:var(--muted)}
+.parts a{text-decoration:none;font-size:14.5px;white-space:nowrap;padding:5px 13px;border-radius:999px;color:var(--muted)}
 .parts a.on{color:#fff;background:var(--accent)}
 .parts a:hover{background:var(--soft);color:var(--accent)}
-.mode{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.mode{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:5px 13px;font-size:13.5px;white-space:nowrap}
 .js-control{display:none}.js .js-control{display:flex;align-items:center}
-.nav{display:none;position:absolute;bottom:18px;right:44px;gap:10px;z-index:20;align-items:center}
-.nav button{border:1px solid var(--line2);background:var(--paper);border-radius:8px;padding:5px 12px;font-size:17px}
-.pageno{font:600 14px var(--mono);color:var(--muted);margin-right:6px}
+.nav{display:none;position:absolute;bottom:16px;right:44px;gap:10px;z-index:20;align-items:center}
+.nav button{border:1px solid var(--line2);background:var(--paper);border-radius:8px;padding:4px 11px;font-size:16px}
+.pageno{font:600 13.5px var(--mono);color:var(--muted);margin-right:6px}
 .progress{display:none;position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .2s}
 
 /* Cover */
-.cover{display:flex;flex-direction:column;justify-content:space-between;gap:38px}
-.cover-main:before{content:"";display:block;width:56px;height:5px;background:var(--p1);border-radius:2px;margin-bottom:24px}
+.cover{display:flex;flex-direction:column;justify-content:space-between;gap:34px}
+.cover-main:before{content:"";display:block;width:56px;height:5px;background:var(--p1);border-radius:2px;margin-bottom:22px}
 .cover .kicker{color:var(--p1)}
-.tldr{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin-top:22px;align-items:baseline}
+.tldr{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin-top:20px;align-items:baseline}
 .tldr .label{color:var(--p1)}
-.tldr p{font-family:var(--serif);font-size:25px;line-height:1.48;color:var(--ink);margin:0}
-.cover-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px}
-.metric{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--p2);border-radius:12px;padding:16px 18px}
+.tldr p{font-family:var(--serif);font-size:23.5px;line-height:1.48;color:var(--ink);margin:0}
+.cover-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.metric{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--p2);border-radius:12px;padding:15px 17px}
 .metric.m1{border-top-color:var(--p1)}.metric.m3{border-top-color:var(--p3)}.metric.m4{border-top-color:var(--gold)}
-.metric b{display:block;font:700 25px/1.18 var(--mono);color:var(--ink);margin-bottom:5px}
-.metric span{font-size:13.8px;color:var(--muted);line-height:1.42;display:block}
+.metric b{display:block;font:700 24px/1.18 var(--mono);color:var(--ink);margin-bottom:5px}
+.metric span{font-size:13.4px;color:var(--muted);line-height:1.42;display:block}
 .agenda{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
-.agenda a{display:block;text-decoration:none;padding:20px 26px 6px;border-top:4px solid var(--accent)}
+.agenda a{display:block;text-decoration:none;padding:18px 24px 6px;border-top:4px solid var(--accent)}
 .agenda a:first-child{padding-left:0}.agenda a+a{border-left:1px solid var(--line)}
 .agenda a:hover{background:var(--soft)}
-.agenda h3{font-size:22px;color:var(--ink);margin-bottom:4px}
-.agenda p{font-size:14.8px;color:var(--muted);margin:0}
+.agenda h3{font-size:21px;color:var(--ink);margin-bottom:4px}
+.agenda p{font-size:14.4px;color:var(--muted);margin:0}
 
 /* Shared Content */
-.answer{background:var(--soft);border-left:5px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 22px;font-size:18.5px;line-height:1.48;color:var(--ink);margin-bottom:16px}
+.answer{background:var(--soft);border-left:5px solid var(--accent);border-radius:0 12px 12px 0;padding:10px 20px;font-size:17px;line-height:1.45;color:var(--ink);margin-bottom:13px}
 .answer b{color:var(--accent)}
-.view{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.view{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:12px}
 .view svg{width:100%;height:auto;display:block}
-.g2{display:grid;grid-template-columns:1.05fr 0.95fr;gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 17px}
+.g2{display:grid;grid-template-columns:1.06fr 0.94fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 16px}
 .card.t1{border-top:4px solid var(--p1)}.card.t2{border-top:4px solid var(--p2)}.card.t3{border-top:4px solid var(--p3)}
 .card.warn{border-top:4px solid var(--gold);background:#FCF9F2}
 .card ul{margin:2px 0 0;padding-left:18px}
-.card li{font-size:13.8px;line-height:1.44;margin-bottom:4px;color:var(--ink2)}
+.card li{font-size:13.2px;line-height:1.42;margin-bottom:4px;color:var(--ink2)}
 .card li:last-child{margin-bottom:0}
-.badge{display:inline-block;font:600 11.5px var(--mono);padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-bottom:5px}
+.badge{display:inline-block;font:600 11.2px var(--mono);padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-bottom:5px}
 .badge.b1{background:var(--p1-soft);color:var(--p1)}.badge.b2{background:var(--p2-soft);color:var(--p2)}.badge.b3{background:var(--p3-soft);color:var(--p3)}.badge.bg{background:var(--gold-soft);color:#795816}
-.mini-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.mstep{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p2);border-radius:0 10px 10px 0;padding:10px 14px}
+.mini-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mstep{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p2);border-radius:0 10px 10px 0;padding:9px 13px}
 .mstep.s1{border-left-color:var(--p1)}.mstep.s3{border-left-color:var(--p3)}
-.mstep b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
-.mstep span{display:block;font-size:13.6px;line-height:1.44;color:var(--muted)}
-.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:4px}
-.fitem{background:#F7F4EE;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
-.fitem > code{background:transparent;padding:0;font-weight:600;font-size:12px;color:var(--p3);display:block;margin-bottom:1px}
-.fitem span{font-size:12.2px;line-height:1.32;color:var(--ink2);display:block}
-.fitem span code{display:inline;font-size:11.4px;background:#EFEBE3;padding:0 4px;color:var(--ink)}
-.tbl{width:100%;border-collapse:collapse;font-size:13.4px;margin-top:2px}
-.tbl th,.tbl td{padding:5.5px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.38}
-.tbl th{font:600 11.5px var(--mono);color:var(--p2);letter-spacing:.06em;padding-top:2px}
+.mstep b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:3px}
+.mstep span{display:block;font-size:13px;line-height:1.42;color:var(--muted)}
+.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 9px;margin-top:4px}
+.fitem{background:#F7F4EE;border:1px solid var(--line);border-radius:7px;padding:4.5px 8px}
+.fitem > code{background:transparent;padding:0;font-weight:600;font-size:11.6px;color:var(--p3);display:block;margin-bottom:1px}
+.fitem span{font-size:11.8px;line-height:1.3;color:var(--ink2);display:block}
+.fitem span code{display:inline;font-size:11px;background:#EFEBE3;padding:0 3px;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.9px;margin-top:2px}
+.tbl th,.tbl td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.36}
+.tbl th{font:600 11.2px var(--mono);color:var(--accent);letter-spacing:.05em;padding-top:1px}
 .tbl tr:last-child td{border-bottom:0}
-.pill{display:inline-block;font:600 11.2px var(--mono);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.tbl .num{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.tbl .hi{color:var(--p2);font-weight:700}
+.tbl .hi3{color:var(--p3);font-weight:700}
+.pill{display:inline-block;font:600 11px var(--mono);padding:1px 7px;border-radius:999px;white-space:nowrap}
 .pill.ok{background:var(--p2-soft);color:var(--p2)}
+.pill.info{background:var(--p3-soft);color:var(--p3)}
 .pill.warn{background:var(--gold-soft);color:#795816}
 .stack{display:flex;flex-direction:column;gap:10px}
-.foot{font-size:13.2px;line-height:1.44;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:auto;padding-right:180px}
+.foot{font-size:12.6px;line-height:1.4;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:auto;padding-right:175px}
 
 /* Deck Mode (1600x900) */
 body[data-mode="deck"]{height:100vh;overflow:hidden;background:#24221E}
 body[data-mode="deck"] .deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;max-width:none;margin:0;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--paper);box-shadow:0 30px 80px #0005;overflow:hidden}
-body[data-mode="deck"] .chrome{position:absolute;left:0;right:0;top:0;height:56px;padding:0 88px;background:transparent;gap:28px}
-body[data-mode="deck"] .slide{position:absolute;inset:0;padding:80px 88px 48px;border:0;display:none}
+body[data-mode="deck"] .chrome{position:absolute;left:0;right:0;top:0;height:54px;padding:0 82px;background:transparent;gap:24px}
+body[data-mode="deck"] .slide{position:absolute;inset:0;padding:74px 82px 42px;border:0;display:none}
 body[data-mode="deck"] .slide.active{display:flex;flex-direction:column}
-body[data-mode="deck"] .slide.active.cover{justify-content:space-between;padding-top:94px;padding-bottom:58px}
+body[data-mode="deck"] .slide.active.cover{justify-content:space-between;padding-top:88px;padding-bottom:54px}
 body[data-mode="deck"] .nav{display:flex}
 body[data-mode="deck"] .progress{display:block}
 body[data-mode="read"] .nav,body[data-mode="read"] .progress{display:none}
-body[data-mode="read"] .foot{margin-top:18px}
+body[data-mode="read"] .foot{margin-top:16px}
 
 @media(max-width:899px),(max-height:599px){
   .chrome{flex-wrap:wrap;gap:8px;padding:12px 16px}.parts{order:3;width:100%;flex-basis:100%;justify-content:flex-start;overflow-x:auto}.mode{margin-left:auto}
-  .slide{padding:36px 20px}h1{font-size:32px}h2{font-size:25px}
-  .tldr{display:block}.tldr p{font-size:21px}
+  .slide{padding:36px 20px}h1{font-size:30px}h2{font-size:24px}
+  .tldr{display:block}.tldr p{font-size:20px}
   .cover-metrics,.agenda,.g2,.mini-steps,.file-grid{grid-template-columns:1fr}
   .agenda a,.agenda a:first-child{padding:14px 0;border-left:0}
 }
@@ -138,11 +142,12 @@ body[data-mode="read"] .foot{margin-top:18px}
 <body data-mode="read">
 <div class="deck" id="deck" data-part="0">
   <header class="chrome">
-    <a class="brand" href="#cover">A2R · V3 建库 MPS 加速 · ISSUE #685 / PR #686</a>
+    <a class="brand" href="#cover">A2R · V3 建库全链路加速 · ISSUE #685 / PR #686</a>
     <nav class="parts" aria-label="章节">
       <a href="#cover" data-part="0">封面</a>
-      <a href="#arch" data-part="1">I · 第 4/5 步瓶颈与 MPS 改造</a>
-      <a href="#verify" data-part="2">II · 数值边界、清单与验证</a>
+      <a href="#arch" data-part="1">I · 全链路加速架构</a>
+      <a href="#bench" data-part="2">II · RTX 4090 实测加速比</a>
+      <a href="#verify" data-part="3">III · 数值一致性与交付清单</a>
     </nav>
     <button class="mode js-control" id="mode" type="button">切换阅读模式</button>
   </header>
@@ -151,244 +156,379 @@ body[data-mode="read"] .foot{margin-top:18px}
     <!-- SLIDE 1: 封面 -->
     <section class="slide cover active" id="cover" data-part="0" aria-labelledby="t1">
       <div class="cover-main">
-        <div class="kicker">E-10 v3 起点库建库加速 · a2r Issue #685 / PR #686 · perf/v3-bank-mps-parallel @ 4c9aa7884 · 2026-12-02 · CPU 7/7 通过 / GPU A/B 待实测</div>
-        <h1 id="t1">v3 起点库建库第 4 / 5 步：<br>MPS 多进程并发与融合重放加速</h1>
+        <div class="kicker">E-10 v3 起点库全链路建库加速 · a2r Issue #685 / PR #686 · perf/v3-bank-mps-parallel @ 4e5f97d26 · 2026-12-03 · 11/11 单测 + RTX 4090 空载实测全绿</div>
+        <h1 id="t1">v3 起点库建库全链路加速：<br>攒批满载、热路径减同步与 MPS 并发</h1>
         <div class="tldr">
           <span class="label">核心结论</span>
-          <p><code>main</code> 此前仅把 <code>#590</code> 的 CUDA MPS 并发接进了验证阶梯，未覆盖建库后半段；PR #686 将 MPS 整轨迹/轮次分片、单趟融合重放与非搬运帧过滤接入 <code>e10_v3_bank.sh</code>，不换计算库、不降精度、非 MPS 机零回归自动回退。</p>
+          <p>PR #686 从单进程内核瘦身与 CUDA MPS 并发两层打通 v3 建库全 5 阶段：在 <code>4090-B</code> 空载配对实测中，<b>第 1 步快 3.13×、第 4 步同 RNG 单进程快 5.97× 且 6,400 行 3 路 MPS 再快 2.05×（分段综合 ~12.2×）、第 5 步快 2.89× 并省盘 50.1×</b>；不换计算库、不降精度、全量 <code>A11=PASS</code>。</p>
         </div>
-        <div class="cover-metrics" aria-label="关键指标">
-          <div class="metric m1"><b>第 4 步 · 3 刀</b><span>单趟融合 <code>carry_slip</code> + 跳 60–75% 非搬运帧 + W 路 MPS 整轨迹分片</span></div>
-          <div class="metric"><b>第 5 步 · 3 刀</b><span>W 路轮次分片 + <code>--home_only_shards</code> 省中间帧 + <code>home-check</code> 同波并行</span></div>
-          <div class="metric m3"><b>7 / 7 PASS</b><span>纯 stdlib 单测验证 4 分片合并与单进程 <code>cache.pt</code> / <code>entries.jsonl</code> 逐字节等价</span></div>
-          <div class="metric m4"><b>GPU A/B 待补</b><span>提交时全池 Isaac Sim 卡均在忙，合入前补跑单进程 vs 4 路 MPS 配对实测</span></div>
+        <div class="cover-metrics" aria-label="关键实测指标">
+          <div class="metric m1"><b>5.97× → ~12.2×</b><span>第 4 步 <code>full_held_rows</code>：同 RNG 单进程 331→55.5 s（5.97×），6,400 行 3 路 MPS 再提 2.05×</span></div>
+          <div class="metric"><b>3.13× / 2.89×</b><span>第 1 步 256-env 提速 3.13×（161→51.5 s）；第 5 步 MPS3+128-env 提速 2.89×，盘占降 50.1×</span></div>
+          <div class="metric m3"><b>95.3% 满载</b><span>派生行攒批将 427 行压成 7 批（均 61.0/64 槽，原 &lt;10%），并提前跳过 53.8% 非搬运帧</span></div>
+          <div class="metric m4"><b>11/11 · A11 0 错</b><span>CPU 单测全绿；同 RNG 22/22 派生行 100% 吻合，位姿最大差 ≤0.12 mm / 0.19°</span></div>
         </div>
       </div>
       <div class="agenda" aria-label="阅读路线">
-        <a href="#arch" data-part="1"><span class="label">01 · 原来 vs 现在</span><h3>为什么慢 &amp; 怎么拆成 MPS 并发</h3><p>一图看清第 4 步双遍重放/稀疏陪跑、第 5 步串行写废帧的改造方式。</p></a>
-        <a href="#verify" data-part="2"><span class="label">02 · 数值一致性</span><h3>严格等价项与待测浮点边界</h3><p>不换库不降精度；逐项标清逐位等价项、<code>per_row</code> 种子与分片首轮物理边界。</p></a>
-        <a href="#verify" data-part="2"><span class="label">03 · 落地与验收</span><h3>10 文件清单、一键开关与下一步</h3><p>查看所有改动位置、<code>TASK.env</code> 并发开关与空闲卡配对实测计划。</p></a>
+        <a href="#arch" data-part="1"><span class="label">01 · 全链路改造</span><h3>为什么慢 &amp; 两层正交加速怎么搭</h3><p>一图对照原 <code>main</code> 5 处空转浪费与 PR #686 单进程瘦身 + MPS 分片并发。</p></a>
+        <a href="#bench" data-part="2"><span class="label">02 · RTX 4090 实测</span><h3>5 阶段配对 A/B、消融与 MPS 扩展</h3><p>给出同机空载真实秒数、倍率柱状图、攒批满载率与 <code>eval_rate=0.1</code> 实测洞见。</p></a>
+        <a href="#verify" data-part="3"><span class="label">03 · 数值边界与交付</span><h3>浮点误差拆解、13 文件与一键开关</h3><p>透明量化位姿/速度/RNG 差异、11 项回归单测、改动清单与 <code>TASK.env</code> 开关。</p></a>
       </div>
     </section>
 
-    <!-- SLIDE 2: 原来 vs 现在 机制对比 -->
+    <!-- SLIDE 2: PART I 全链路架构对比 -->
     <section class="slide" id="arch" data-part="1" aria-labelledby="t2">
-      <div class="kicker">PART I · 瓶颈剖析与 MPS 并发迁移</div>
-      <h2 id="t2">第 4 步去重 + 整轨迹分片，第 5 步轮次分片 + 跨步同波并发</h2>
-      <div class="answer"><b>消除结构性空转并吃满单卡算力。</b>复刻 <code>#590</code> 的 <code>reservations: true</code> + <code>CUDA_MPS_*</code> 共享预留门禁：各分片各自过 A11 日志检查、支持按片断点续跑，跑完后由零 Isaac 依赖的 <code>bank_merge.py</code> 秒级合回标准库，下游 <code>e10_v3_single.py</code> 零改动。</div>
+      <div class="kicker">PART I · 全链路瓶颈剖析与两层正交加速</div>
+      <h2 id="t2">先挤干单进程 90% 空转，再用 CUDA MPS 吃满单卡并发</h2>
+      <div class="answer"><b>单进程与多路并发双线受益。</b>不改计算库或求解精度：先消除非搬运陪跑、稀疏回放、双遍重放、IK 同步与 H2D 拷贝，再把第 4/5 步按整轨迹与轮次拆成 <code>W</code> 路 MPS 并发，由零 Isaac 依赖的 <code>bank_merge.py</code> 秒级合回标准库，下游训练零改动。</div>
 
       <div class="view">
-        <svg viewBox="0 0 1400 412" role="img" aria-label="左右架构对比：左边是原来 main 的串行瓶颈，右边是 PR #686 的 MPS 分片与融合重放">
-          <rect x="0" y="0" width="1400" height="412" fill="#FFFFFF"/>
+        <svg viewBox="0 0 1400 398" role="img" aria-label="左右架构对比：左边是原来 main 的串行与空转瓶颈，右边是 PR #686 的单进程内核加速与 MPS 并发">
+          <rect x="0" y="0" width="1400" height="398" fill="#FFFFFF"/>
 
           <!-- Left Header -->
-          <rect x="24" y="16" width="644" height="38" rx="8" fill="#F2EFE8"/>
-          <text x="42" y="41" font-size="17.5" font-weight="700" fill="#6F695F" font-family="Noto Serif SC,Songti SC,serif">原来 main（dc7bcf36b）：单进程串行 + 重复模拟 + 稀疏陪跑</text>
+          <rect x="22" y="14" width="646" height="36" rx="8" fill="#F2EFE8"/>
+          <text x="38" y="38" font-size="16.5" font-weight="700" fill="#6F695F" font-family="Noto Serif SC,Songti SC,serif">原来 main（dc7bcf36b）：串行执行 + 稀疏陪跑 + 热点同步浪费</text>
+
+          <!-- Left Stage 0b/1/2 -->
+          <rect x="22" y="60" width="646" height="82" rx="9" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.4"/>
+          <rect x="36" y="72" width="166" height="22" rx="11" fill="#E8E3D9"/>
+          <text x="119" y="87" font-size="11.8" font-weight="700" text-anchor="middle" fill="#5A554C" font-family="JetBrains Mono,Consolas,monospace">STAGE 0b · 1 · 2</text>
+          <text x="214" y="87" font-size="14.5" font-weight="700" fill="#3B3832">前置采源与构库固定 64-env + 冗余扫描</text>
+          <text x="38" y="114" font-size="12.6" fill="#5A554C">• <tspan font-weight="700">Stage 0b</tspan> 每批对固定晃动位姿重跑 2×80 步 IK；<tspan font-weight="700">Stage 1</tspan> 锁死 64×64 轮且不复用 <tspan font-family="JetBrains Mono,Consolas,monospace">wide</tspan></text>
+          <text x="38" y="132" font-size="12.6" fill="#5A554C">• <tspan font-weight="700">Stage 2</tspan> <tspan font-family="JetBrains Mono,Consolas,monospace">full_build</tspan> 逐条轨迹全表 <tspan font-family="JetBrains Mono,Consolas,monospace">==</tspan> 扫描，大库呈 O(T·N) 复杂度</text>
 
           <!-- Left Stage 4 -->
-          <rect x="24" y="68" width="644" height="174" rx="10" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.5"/>
-          <rect x="40" y="82" width="118" height="24" rx="12" fill="#E8E3D9"/>
-          <text x="99" y="99" font-size="12.5" font-weight="700" text-anchor="middle" fill="#5A554C" font-family="JetBrains Mono,Consolas,monospace">STAGE 4 · train</text>
-          <text x="172" y="99" font-size="15.5" font-weight="700" fill="#3B3832">单进程 64 env 顺序扫 20,000 行（4090 仅用 ~4–5 GiB 显存）</text>
+          <rect x="22" y="152" width="646" height="142" rx="9" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.4"/>
+          <rect x="36" y="164" width="134" height="22" rx="11" fill="#E8E3D9"/>
+          <text x="103" y="179" font-size="11.8" font-weight="700" text-anchor="middle" fill="#5A554C" font-family="JetBrains Mono,Consolas,monospace">STAGE 4 · train</text>
+          <text x="182" y="179" font-size="14.5" font-weight="700" fill="#3B3832">单进程 64-env 顺序扫 20,000 行（4090 仅占 ~5 GiB 显存）</text>
 
-          <rect x="40" y="118" width="186" height="52" rx="8" fill="#EFEBE3" stroke="#C7BFB2"/>
-          <text x="133" y="140" font-size="13.5" font-weight="700" text-anchor="middle" fill="#3B3832">60–75% 非搬运帧</text>
-          <text x="133" y="159" font-size="12.5" text-anchor="middle" fill="#70695F">仍全量 GPU restore 后丢弃</text>
+          <rect x="36" y="196" width="194" height="48" rx="7" fill="#EFEBE3" stroke="#C7BFB2"/>
+          <text x="133" y="216" font-size="12.8" font-weight="700" text-anchor="middle" fill="#3B3832">54–75% 非搬运帧</text>
+          <text x="133" y="234" font-size="11.8" text-anchor="middle" fill="#70695F">仍全量 GPU restore 后丢弃</text>
 
-          <text x="239" y="149" font-size="18" text-anchor="middle" fill="#8A8376">→</text>
+          <text x="242" y="224" font-size="16" text-anchor="middle" fill="#8A8376">→</text>
 
-          <rect x="252" y="118" width="188" height="52" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
-          <text x="346" y="140" font-size="13.5" font-weight="700" text-anchor="middle" fill="#B0451E">两趟重复重放</text>
-          <text x="346" y="159" font-size="12.5" text-anchor="middle" fill="#70695F">carry_slip 后再 restore 跑 outcome</text>
+          <rect x="254" y="196" width="196" height="48" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
+          <text x="352" y="216" font-size="12.8" font-weight="700" text-anchor="middle" fill="#B0451E">稀疏回放 + 双遍重放</text>
+          <text x="352" y="234" font-size="11.8" text-anchor="middle" fill="#70695F">每批仅 ~4 派生行且跑两趟</text>
 
-          <text x="453" y="149" font-size="18" text-anchor="middle" fill="#8A8376">→</text>
+          <text x="462" y="224" font-size="16" text-anchor="middle" fill="#8A8376">→</text>
 
-          <rect x="466" y="118" width="186" height="52" rx="8" fill="#EFEBE3" stroke="#C7BFB2"/>
-          <text x="559" y="140" font-size="13.5" font-weight="700" text-anchor="middle" fill="#3B3832">全局顺序 RNG</text>
-          <text x="559" y="159" font-size="12.5" text-anchor="middle" fill="#70695F">不能拆片，单进程硬跑 3–6 h</text>
+          <rect x="474" y="196" width="180" height="48" rx="7" fill="#EFEBE3" stroke="#C7BFB2"/>
+          <text x="564" y="216" font-size="12.8" font-weight="700" text-anchor="middle" fill="#3B3832">IK 同步 + 顺序 RNG</text>
+          <text x="564" y="234" font-size="11.8" text-anchor="middle" fill="#70695F">720 次 GPU→CPU + 无法拆片</text>
 
-          <rect x="40" y="182" width="612" height="44" rx="8" fill="#F5EFE6"/>
-          <text x="54" y="209" font-size="13.5" fill="#5A554C">实测痛点：10,430 行仅 574 衍生行 → 平均每 64-env 批仅 <tspan font-weight="700" fill="#B0451E">~3.5 有效 / 60.5 陪跑</tspan>（94.5% 空转）</text>
+          <rect x="36" y="252" width="618" height="30" rx="6" fill="#F5EFE6"/>
+          <text x="48" y="272" font-size="12.6" fill="#5A554C">真机痛点：每批 64 槽里 <tspan font-weight="700" fill="#B0451E">60 槽陪跑空转</tspan>，叠加每步 H2D 拷贝与双遍回放，20k 库耗 3–6 小时</text>
 
           <!-- Left Stage 5 -->
-          <rect x="24" y="256" width="644" height="140" rx="10" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.5"/>
-          <rect x="40" y="270" width="186" height="24" rx="12" fill="#E8E3D9"/>
-          <text x="133" y="287" font-size="12.5" font-weight="700" text-anchor="middle" fill="#5A554C" font-family="JetBrains Mono,Consolas,monospace">STAGE 5 · home -> fixed200</text>
-          <text x="238" y="287" font-size="15.5" font-weight="700" fill="#3B3832">4 个子步严格串行（约 40 分钟）</text>
+          <rect x="22" y="304" width="646" height="80" rx="9" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.4"/>
+          <rect x="36" y="315" width="176" height="22" rx="11" fill="#E8E3D9"/>
+          <text x="124" y="330" font-size="11.8" font-weight="700" text-anchor="middle" fill="#5A554C" font-family="JetBrains Mono,Consolas,monospace">STAGE 5 · home -> 200</text>
+          <text x="224" y="330" font-size="14.5" font-weight="700" fill="#3B3832">4 子步严格串行 + 写盘废弃中间帧</text>
+          <text x="38" y="357" font-size="12.6" fill="#5A554C">• <tspan font-family="JetBrains Mono,Consolas,monospace">home-sources</tspan> 写全量轨迹帧（<tspan font-family="JetBrains Mono,Consolas,monospace">full_build --home_only</tspan> 直接丢弃）；<tspan font-family="JetBrains Mono,Consolas,monospace">home-check</tspan> 独立却空等</text>
+          <text x="38" y="375" font-size="12.2" fill="#70695F">• 另含 3 处裸 <tspan font-family="JetBrains Mono,Consolas,monospace">python3</tspan> 调用，在无系统 python3 的 AutoDL 非登录 SSH 下会直接中断</text>
 
-          <rect x="40" y="306" width="248" height="44" rx="7" fill="#EFEBE3" stroke="#C7BFB2"/>
-          <text x="164" y="325" font-size="13" font-weight="700" text-anchor="middle" fill="#3B3832">home-sources 硬编码 64×16 轮</text>
-          <text x="164" y="342" font-size="12" text-anchor="middle" fill="#70695F">每步拷贝并写盘废弃中间帧</text>
-          <text x="301" y="333" font-size="16" text-anchor="middle" fill="#8A8376">→</text>
-          <rect x="314" y="306" width="94" height="44" rx="7" fill="#EFEBE3" stroke="#C7BFB2"/>
-          <text x="361" y="333" font-size="13" font-weight="700" text-anchor="middle" fill="#3B3832">home</text>
-          <text x="421" y="333" font-size="16" text-anchor="middle" fill="#8A8376">→</text>
-          <rect x="434" y="306" width="118" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
-          <text x="493" y="325" font-size="13" font-weight="700" text-anchor="middle" fill="#B0451E">home-check</text>
-          <text x="493" y="342" font-size="11.5" text-anchor="middle" fill="#70695F">独立却傻等</text>
-          <text x="564" y="333" font-size="16" text-anchor="middle" fill="#8A8376">→</text>
-          <rect x="576" y="306" width="76" height="44" rx="7" fill="#EFEBE3" stroke="#C7BFB2"/>
-          <text x="614" y="333" font-size="12.5" font-weight="700" text-anchor="middle" fill="#3B3832">fixed200</text>
-          <text x="42" y="381" font-size="13" fill="#70695F">另外：原脚本 3 处裸写 <tspan font-family="JetBrains Mono,Consolas,monospace">python3</tspan>，在无系统 python3 的 AutoDL 非登录 SSH 下会直接失败。</text>
-
-          <!-- Center Divider Arrow -->
-          <line x1="700" y1="18" x2="700" y2="394" stroke="#E4DED3" stroke-width="2"/>
-          <circle cx="700" cy="206" r="20" fill="#14706A"/>
-          <text x="700" y="213" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">→</text>
+          <!-- Center Arrow -->
+          <line x1="700" y1="16" x2="700" y2="384" stroke="#E4DED3" stroke-width="2"/>
+          <circle cx="700" cy="200" r="19" fill="#14706A"/>
+          <text x="700" y="207" font-size="19" font-weight="700" text-anchor="middle" fill="#FFFFFF">→</text>
 
           <!-- Right Header -->
-          <rect x="732" y="16" width="644" height="38" rx="8" fill="#DDEEEA"/>
-          <text x="750" y="41" font-size="17.5" font-weight="700" fill="#14706A" font-family="Noto Serif SC,Songti SC,serif">现在 PR #686：去重融合 + CUDA MPS W 路并发 + 纯 CPU 秒合</text>
+          <rect x="732" y="14" width="646" height="36" rx="8" fill="#DDEEEA"/>
+          <text x="748" y="38" font-size="16.5" font-weight="700" fill="#14706A" font-family="Noto Serif SC,Songti SC,serif">现在 PR #686：单进程热路径瘦身 × CUDA MPS W 路分片并发</text>
+
+          <!-- Right Stage 0b/1/2 -->
+          <rect x="732" y="60" width="646" height="82" rx="9" fill="#FFFFFF" stroke="#14706A" stroke-width="1.4"/>
+          <rect x="746" y="72" width="166" height="22" rx="11" fill="#DDEEEA"/>
+          <text x="829" y="87" font-size="11.8" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">STAGE 0b · 1 · 2</text>
+          <text x="924" y="87" font-size="14.5" font-weight="700" fill="#14706A">复用求解 + 高并发采源 + O(N log N) 构库</text>
+          <text x="748" y="114" font-size="12.6" fill="#3B3832">• <tspan font-weight="700" fill="#14706A">Stage 0b</tspan> 复用常量 <tspan font-family="JetBrains Mono,Consolas,monospace">shake_q</tspan> 与 <tspan font-family="JetBrains Mono,Consolas,monospace">active</tspan> 掩码；<tspan font-weight="700" fill="#14706A">Stage 1</tspan> 开放 <tspan font-family="JetBrains Mono,Consolas,monospace">128/256 env</tspan>（实测 3.13×）+ 复用 <tspan font-family="JetBrains Mono,Consolas,monospace">wide</tspan></text>
+          <text x="748" y="132" font-size="12.6" fill="#3B3832">• <tspan font-weight="700" fill="#14706A">Stage 2</tspan> 复合排序 + <tspan font-family="JetBrains Mono,Consolas,monospace">unique_consecutive</tspan> 切片，SHA-256 逐字节一致</text>
 
           <!-- Right Stage 4 -->
-          <rect x="732" y="68" width="644" height="174" rx="10" fill="#FFFFFF" stroke="#14706A" stroke-width="1.6"/>
-          <rect x="748" y="82" width="142" height="24" rx="12" fill="#DDEEEA"/>
-          <text x="819" y="99" font-size="12.5" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">STAGE 4 · W 路 MPS</text>
-          <text x="904" y="99" font-size="15.5" font-weight="700" fill="#14706A">整轨迹分片并发 + CPU 预过滤 + 单趟融合重放</text>
+          <rect x="732" y="152" width="646" height="142" rx="9" fill="#FFFFFF" stroke="#14706A" stroke-width="1.6"/>
+          <rect x="746" y="164" width="152" height="22" rx="11" fill="#DDEEEA"/>
+          <text x="822" y="179" font-size="11.8" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">STAGE 4 · 两层提速</text>
+          <text x="910" y="179" font-size="14.5" font-weight="700" fill="#14706A">攒批满载 95.3% + 减同步 + W 路整轨迹 MPS 分片</text>
 
-          <!-- W Shards stack -->
-          <rect x="748" y="116" width="144" height="26" rx="6" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="820" y="133" font-size="11.8" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">shard 0 [r0..r1)</text>
-          <rect x="748" y="146" width="144" height="26" rx="6" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="820" y="163" font-size="11.8" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">shard 1 [r1..r2)</text>
-          <rect x="748" y="176" width="144" height="26" rx="6" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="820" y="193" font-size="11.8" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">shard 2..W-1</text>
-          <text x="820" y="222" font-size="11.5" text-anchor="middle" fill="#6F695F">每片过 A11 + 可续跑</text>
+          <rect x="746" y="194" width="136" height="25" rx="5" fill="#DDEEEA" stroke="#14706A"/>
+          <text x="814" y="211" font-size="11.4" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">shard 0 [r0..r1)</text>
+          <rect x="746" y="223" width="136" height="25" rx="5" fill="#DDEEEA" stroke="#14706A"/>
+          <text x="814" y="240" font-size="11.4" font-weight="700" text-anchor="middle" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">shard 1..W-1</text>
+          <text x="814" y="271" font-size="11.2" text-anchor="middle" fill="#6F695F">每片过 A11 · 可续跑</text>
 
-          <text x="905" y="166" font-size="18" text-anchor="middle" fill="#14706A">→</text>
+          <text x="894" y="236" font-size="16" text-anchor="middle" fill="#14706A">→</text>
 
-          <rect x="918" y="116" width="248" height="106" rx="8" fill="#F4FAF8" stroke="#14706A" stroke-dasharray="4 3"/>
-          <text x="1042" y="137" font-size="13.5" font-weight="700" text-anchor="middle" fill="#14706A">每个 Worker 内部双重加速</text>
-          <text x="930" y="159" font-size="12.2" fill="#3B3832">• CPU 按 expert/index 跳过非搬运帧</text>
-          <text x="930" y="178" font-size="12.2" fill="#3B3832">• 搬运行紧凑装满 batch 降空转</text>
-          <text x="930" y="197" font-size="12.2" fill="#3B3832">• 单趟 carry_slip_and_outcome</text>
-          <text x="930" y="214" font-size="11.8" fill="#6F695F">• per_row 确定性种子免顺序耦合</text>
+          <rect x="906" y="193" width="276" height="90" rx="7" fill="#F4FAF8" stroke="#14706A" stroke-dasharray="4 3"/>
+          <text x="1044" y="211" font-size="12.8" font-weight="700" text-anchor="middle" fill="#14706A">单 Worker 内部 4 刀（同 RNG 5.97×）</text>
+          <text x="916" y="229" font-size="11.8" fill="#3B3832">• CPU 预跳 53.8% 非搬运帧 + 紧凑装载</text>
+          <text x="916" y="246" font-size="11.8" fill="#3B3832">• <tspan font-weight="700" fill="#B0451E">派生行攒批凑满 64 槽</tspan> + 单趟融合回放</text>
+          <text x="916" y="263" font-size="11.8" fill="#3B3832">• <tspan font-family="JetBrains Mono,Consolas,monospace">solve_ik</tspan> 减同步早停 + <tspan font-family="JetBrains Mono,Consolas,monospace">Workspace</tspan> GPU 缓存</text>
+          <text x="916" y="278" font-size="11.2" fill="#6F695F">• 空槽 <tspan font-family="JetBrains Mono,Consolas,monospace">q_pre</tspan> 预初始化防小分片崩溃</text>
 
-          <text x="1179" y="166" font-size="18" text-anchor="middle" fill="#14706A">→</text>
+          <text x="1194" y="236" font-size="16" text-anchor="middle" fill="#14706A">→</text>
 
-          <rect x="1192" y="116" width="168" height="106" rx="8" fill="#E2E5F4" stroke="#3B4C9E"/>
-          <text x="1276" y="140" font-size="13.2" font-weight="700" text-anchor="middle" fill="#3B4C9E">bank_merge held</text>
-          <text x="1276" y="160" font-size="12" text-anchor="middle" fill="#3B3832">纯 CPU · 零 Isaac (&lt;2s)</text>
-          <text x="1276" y="179" font-size="12" text-anchor="middle" fill="#3B3832">精确模拟 replay_stop</text>
-          <text x="1276" y="198" font-size="12" text-anchor="middle" fill="#3B3832">校验 SHA 写标准 train/</text>
+          <rect x="1206" y="193" width="158" height="90" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
+          <text x="1285" y="215" font-size="12.6" font-weight="700" text-anchor="middle" fill="#3B4C9E">bank_merge held</text>
+          <text x="1285" y="234" font-size="11.6" text-anchor="middle" fill="#3B3832">纯 CPU · 零 Isaac (&lt;2s)</text>
+          <text x="1285" y="252" font-size="11.6" text-anchor="middle" fill="#3B3832">模拟 <tspan font-family="JetBrains Mono,Consolas,monospace">replay_stop</tspan></text>
+          <text x="1285" y="270" font-size="11.6" text-anchor="middle" fill="#3B3832">验 SHA 写标准 <tspan font-family="JetBrains Mono,Consolas,monospace">train/</tspan></text>
 
           <!-- Right Stage 5 -->
-          <rect x="732" y="256" width="644" height="140" rx="10" fill="#FFFFFF" stroke="#3B4C9E" stroke-width="1.6"/>
-          <rect x="748" y="270" width="192" height="24" rx="12" fill="#E2E5F4"/>
-          <text x="844" y="287" font-size="12.5" font-weight="700" text-anchor="middle" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">STAGE 5 · 同波 MPS 并发</text>
-          <text x="954" y="287" font-size="15.5" font-weight="700" fill="#3B4C9E">home-sources 分片 + home-check seed 1 同跑</text>
-
-          <rect x="748" y="304" width="236" height="40" rx="7" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="866" y="321" font-size="12.5" font-weight="700" text-anchor="middle" fill="#14706A">home-sources 轮次分片 × W 路</text>
-          <text x="866" y="337" font-size="11.6" text-anchor="middle" fill="#3B3832">--round_start/end + --home_only_shards</text>
-
-          <rect x="748" y="350" width="236" height="34" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
-          <text x="866" y="372" font-size="12.5" font-weight="700" text-anchor="middle" fill="#3B4C9E">并行：home-check seed 1（同波起跑）</text>
-
-          <text x="998" y="346" font-size="18" text-anchor="middle" fill="#3B4C9E">→</text>
-
-          <rect x="1012" y="304" width="164" height="80" rx="7" fill="#F4F5FB" stroke="#3B4C9E"/>
-          <text x="1094" y="328" font-size="12.8" font-weight="700" text-anchor="middle" fill="#3B4C9E">bank_merge sources</text>
-          <text x="1094" y="348" font-size="12" text-anchor="middle" fill="#3B3832">核验逐轮 SHA-256</text>
-          <text x="1094" y="366" font-size="12" text-anchor="middle" fill="#3B3832">→ home（纯 CPU）</text>
-
-          <text x="1190" y="346" font-size="18" text-anchor="middle" fill="#3B4C9E">→</text>
-
-          <rect x="1204" y="304" width="156" height="80" rx="7" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="1282" y="332" font-size="13.5" font-weight="700" text-anchor="middle" fill="#14706A">fixed200</text>
-          <text x="1282" y="352" font-size="12" text-anchor="middle" fill="#3B3832">seed 1 ≥40 直接过</text>
-          <text x="1282" y="370" font-size="11.8" text-anchor="middle" fill="#6F695F">不足按需补 seed 2..4</text>
+          <rect x="732" y="304" width="646" height="80" rx="9" fill="#FFFFFF" stroke="#3B4C9E" stroke-width="1.5"/>
+          <rect x="746" y="315" width="178" height="22" rx="11" fill="#E2E5F4"/>
+          <text x="835" y="330" font-size="11.8" font-weight="700" text-anchor="middle" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">STAGE 5 · 同波 MPS</text>
+          <text x="936" y="330" font-size="14.5" font-weight="700" fill="#3B4C9E">轮次分片 + 省废弃帧（50.1×）+ home-check 同跑</text>
+          <text x="748" y="357" font-size="12.6" fill="#3B3832">• <tspan font-family="JetBrains Mono,Consolas,monospace">home-sources</tspan> 按轮拆 <tspan font-family="JetBrains Mono,Consolas,monospace">W</tspan> 路并开 <tspan font-family="JetBrains Mono,Consolas,monospace">--home_only_shards</tspan>，同波并行跑 <tspan font-family="JetBrains Mono,Consolas,monospace">home-check seed 1</tspan></text>
+          <text x="748" y="375" font-size="12.2" fill="#6F695F">• 纯 CPU <tspan font-family="JetBrains Mono,Consolas,monospace">bank_merge sources</tspan> 逐轮验 SHA 汇总；并修复脚本内 3 处裸 <tspan font-family="JetBrains Mono,Consolas,monospace">python3</tspan></text>
         </svg>
       </div>
 
       <div class="mini-steps">
-        <div class="mstep s1"><b>为什么第 4 步现在可以拆片？</b><span>改用逐行独立种子 <code>SeedSequence([seed, parent_row])</code>，抽抓姿与诊断掩码彻底与分片数 <code>W</code> 解耦；按 <code>trajectory_id</code> 记统计，合并时按原 <code>replay_stop</code> 规则精确截断，与单进程 <code>per_row</code> 逐字节一致。</span></div>
-        <div class="mstep"><b>为什么第 5 步可以省中间帧又同波并发？</b><span><code>full_build --home_only</code> 原来就跳过 <code>rows</code>；<code>--home_only_shards</code> 仍跑完专家拿完整 <code>home_funnel</code>，仅省每步拷贝与废盘（加防呆禁用于训练库）；<code>home-check</code> 本就不依赖 <code>home-sources</code>。</span></div>
-        <div class="mstep s3"><b>如何保障安全与老机零回归？</b><span><code>bank_mps_workers=auto</code> 仅在 <code>E10_V3_MACHINE</code> 同时配了 <code>reservations: true</code> 与 <code>CUDA_MPS_*</code> 时启用（上限 <code>min(max_gpu_jobs, 4)</code>），否则自动回退 <code>1</code>；脚本专家自动按核数切分 <code>--plan_workers</code> 防 CPU 超发。</span></div>
+        <div class="mstep s1"><b>派生行攒批为什么最立竿见影？</b><span>把过筛的稀疏派生行按 <code>(mover, instance)</code> 缓存，凑满整批 64 槽再统一跑一次 <code>carry_slip_and_outcome</code>；6,400 行仅跑 7 批（均 61.0/64 满载），末位按 <code>(nominal_row, grasp_mover)</code> 确定性排序。</span></div>
+        <div class="mstep"><b>真机实测抓到的边界 Bug 如何根治？</b><span>当分片或预过滤使某片搬运帧少于 <code>num_envs</code>，未恢复过的尾部空槽 <code>q_pre</code> 为 NaN，导致向量化 <code>expert_action()</code> 报错；新增 <code>_prime_uninitialized_slots()</code> 预填合法行并锁定回归单测。</span></div>
+        <div class="mstep s3"><b>如何保障安全与非 MPS 机零回归？</b><span><code>bank_mps_workers=auto</code> 仅在机配含 <code>reservations: true</code> 与 <code>CUDA_MPS_*</code> 时启用多路（上限 <code>min(max_gpu_jobs, 4)</code>），否则自动回退 <code>W=1</code>，但仍完整享受单进程内核加速。</span></div>
       </div>
 
-      <div class="foot">注：本页只阐述实现机制与单测验证；真实 GPU 加速倍率取决于各题自由搬运行占比与节点配置，待空闲 Isaac Sim GPU 补跑配对实测后回填实测值。</div>
+      <div class="foot">通用性：全部 13 个文件均在共享建库框架内，0 行 <code>SPEC_SOURCES</code> 改动、0 下游训练脚本改动，适用于所有单臂关键帧与脚本专家 v3 建库任务。</div>
     </section>
 
-    <!-- SLIDE 3: 数值一致性、改动清单与验证边界 -->
-    <section class="slide" id="verify" data-part="2" aria-labelledby="t3">
-      <div class="kicker">PART II · 数值一致性边界、改动清单与验证现状</div>
-      <h2 id="t3">不换库不降精度，逐项交代等价边界与 7/7 单测结果</h2>
-      <div class="answer"><b>合入前状态清晰透明。</b>全部逻辑与防篡改/合并等价性已在 CPU-only 跑通 <code>7/7</code> 单测；受当前全池 Isaac Sim GPU 占用影响，尚未执行真实 GPU 配对测速，PR #686 中已如实注明待补项。</div>
+    <!-- SLIDE 3: PART II RTX 4090 实测加速比例 -->
+    <section class="slide" id="bench" data-part="2" aria-labelledby="t3">
+      <div class="kicker">PART II · RTX 4090 空载配对 A/B 实测加速比例</div>
+      <h2 id="t3">实测提速：第 1 步 3.13×、第 4 步单进程 5.97× × MPS 2.05×、第 5 步 2.89×</h2>
+      <div class="answer"><b>全量真机跑出硬数据。</b>在 <code>4090-B</code> 空载（0–4% 占用、零抢卡）针对 <code>spec:insert/plug_in_charger (d7)</code> 完成全部 5 阶段配对 A/B、300 行同 RNG 五路消融与 6,400 行中大规模 MPS 扩展，全量 <code>A11=PASS</code>。</div>
+
+      <div class="view">
+        <svg viewBox="0 0 1400 256" role="img" aria-label="RTX 4090 实测柱状图：左图为 Stage 1、Stage 4、Stage 5 墙钟秒数对比（越短越好），右图为 6,400 行 MPS 扩展与三项核心效率指标">
+          <rect x="0" y="0" width="1400" height="256" fill="#FFFFFF"/>
+
+          <!-- Left Panel: Wall Time Bars -->
+          <text x="24" y="26" font-size="14.5" font-weight="700" fill="#1C1B18" font-family="Noto Serif SC,Songti SC,serif">单阶段墙钟耗时对比 · 秒 (s) · 越短越好</text>
+          <!-- Legend -->
+          <rect x="404" y="14" width="11" height="11" rx="2" fill="#8A8376"/>
+          <text x="420" y="24" font-size="11.5" fill="#6F695F">原 main</text>
+          <rect x="480" y="14" width="11" height="11" rx="2" fill="#14706A"/>
+          <text x="496" y="24" font-size="11.5" fill="#14706A">PR #686 单进程/标准</text>
+          <rect x="616" y="14" width="11" height="11" rx="2" fill="#3B4C9E"/>
+          <text x="632" y="24" font-size="11.5" fill="#3B4C9E">高并发 / MPS</text>
+
+          <!-- Group 1: Stage 1 (max 340s scale -> 430px) -->
+          <text x="24" y="52" font-size="12" font-weight="700" fill="#3B3832">Stage 1 · train-sources（256 提案）</text>
+          <text x="150" y="70" font-size="11.5" text-anchor="end" fill="#6F695F">main 64×4</text>
+          <rect x="160" y="59" width="204" height="13" rx="3" fill="#8A8376"/>
+          <text x="371" y="70" font-size="11.5" font-weight="700" fill="#6F695F" font-family="JetBrains Mono,Consolas,monospace">161.4s (1.00×)</text>
+
+          <text x="150" y="88" font-size="11.5" text-anchor="end" fill="#14706A">opt 128×2</text>
+          <rect x="160" y="77" width="112" height="13" rx="3" fill="#14706A"/>
+          <text x="279" y="88" font-size="11.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">88.6s (1.82×)</text>
+
+          <text x="150" y="106" font-size="11.5" text-anchor="end" fill="#3B4C9E">opt 256×1</text>
+          <rect x="160" y="95" width="65" height="13" rx="3" fill="#3B4C9E"/>
+          <text x="232" y="106" font-size="11.5" font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">51.5s (3.13×)</text>
+
+          <!-- Group 2: Stage 4 300-row ablation -->
+          <text x="24" y="131" font-size="12" font-weight="700" fill="#3B3832">Stage 4 · 300 行五路消融（64-env）</text>
+          <text x="150" y="149" font-size="11.5" text-anchor="end" fill="#6F695F">main (22 派生)</text>
+          <rect x="160" y="138" width="419" height="13" rx="3" fill="#8A8376"/>
+          <text x="586" y="149" font-size="11.5" font-weight="700" fill="#6F695F" font-family="JetBrains Mono,Consolas,monospace">331.4s (1.00×)</text>
+
+          <text x="150" y="167" font-size="11.5" text-anchor="end" fill="#528F89">无攒批 (per_row)</text>
+          <rect x="160" y="156" width="117" height="13" rx="3" fill="#68A8A1"/>
+          <text x="284" y="167" font-size="11.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">92.4s (3.59×)</text>
+
+          <text x="150" y="185" font-size="11.5" text-anchor="end" fill="#14706A">同RNG+攒批(22)</text>
+          <rect x="160" y="174" width="70" height="13" rx="3" fill="#14706A"/>
+          <text x="237" y="185" font-size="11.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">55.5s (5.97× 同工作量严格口径)</text>
+
+          <text x="150" y="203" font-size="11.5" text-anchor="end" fill="#3B4C9E">per_row+攒批(12)</text>
+          <rect x="160" y="192" width="59" height="13" rx="3" fill="#3B4C9E"/>
+          <text x="226" y="203" font-size="11.5" font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">46.8s (7.08× · 攒批单独再提 1.97×)</text>
+
+          <!-- Divider -->
+          <line x1="720" y1="14" x2="720" y2="207" stroke="#E4DED3" stroke-width="1.5"/>
+
+          <!-- Right Panel Top: 6400-row MPS scaling -->
+          <text x="744" y="26" font-size="14.5" font-weight="700" fill="#1C1B18" font-family="Noto Serif SC,Songti SC,serif">中大规模 MPS 扩展 &amp; Stage 5 墙钟对比 · 秒 (s)</text>
+
+          <text x="744" y="52" font-size="12" font-weight="700" fill="#3B3832">Stage 4 · 6,400 行（64 轨迹 · 64-env）</text>
+          <text x="876" y="70" font-size="11.5" text-anchor="end" fill="#14706A">opt1_pack (W=1)</text>
+          <rect x="886" y="59" width="338" height="13" rx="3" fill="#14706A"/>
+          <text x="1232" y="70" font-size="11.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">326.5s (1.00×)</text>
+
+          <text x="876" y="88" font-size="11.5" text-anchor="end" fill="#3B4C9E">mps3 (W=3, 1.0)</text>
+          <rect x="886" y="77" width="165" height="13" rx="3" fill="#3B4C9E"/>
+          <text x="1059" y="88" font-size="11.5" font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">159.6s (MPS 再提 2.05×)</text>
+
+          <text x="876" y="106" font-size="11.5" text-anchor="end" fill="#5D6AB3">mps3 (W=3, 0.1)</text>
+          <rect x="886" y="95" width="164" height="13" rx="3" fill="#6F7DC2"/>
+          <text x="1058" y="106" font-size="11.5" font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">159.2s (非诊断列 0.0 差)</text>
+
+          <!-- Right Panel Bottom: Stage 5 -->
+          <text x="744" y="131" font-size="12" font-weight="700" fill="#3B3832">Stage 5 · home-sources + home-check（256 提案）</text>
+          <text x="876" y="149" font-size="11.5" text-anchor="end" fill="#6F695F">main 串行</text>
+          <rect x="886" y="138" width="290" height="13" rx="3" fill="#8A8376"/>
+          <text x="1184" y="149" font-size="11.5" font-weight="700" fill="#6F695F" font-family="JetBrains Mono,Consolas,monospace">180.7s (1.00× · 16.53 MB)</text>
+
+          <text x="876" y="167" font-size="11.5" text-anchor="end" fill="#14706A">MPS3 × 64-env</text>
+          <rect x="886" y="156" width="129" height="13" rx="3" fill="#14706A"/>
+          <text x="1023" y="167" font-size="11.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">80.5s (2.24× · 0.33 MB)</text>
+
+          <text x="876" y="185" font-size="11.5" text-anchor="end" fill="#3B4C9E">MPS3 × 128-env</text>
+          <rect x="886" y="174" width="100" height="13" rx="3" fill="#3B4C9E"/>
+          <text x="994" y="185" font-size="11.5" font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">62.5s (2.89× · 0.30 MB)</text>
+
+          <!-- Bottom Full-Width Efficiency Strip -->
+          <rect x="22" y="214" width="1356" height="34" rx="8" fill="#FAF8F4" stroke="#E4DED3"/>
+          <text x="40" y="236" font-size="12.4" fill="#3B3832"><tspan font-weight="700" fill="#B0451E">关键内部实测效率：</tspan></text>
+          <text x="180" y="236" font-size="12.4" fill="#3B3832">Stage 4 综合 <tspan font-weight="700" fill="#B0451E" font-family="JetBrains Mono,Consolas,monospace">5.97× × 2.05× ≈ 12.2×</tspan></text>
+          <text x="478" y="236" font-size="12.4" fill="#3B3832">· 非搬运预跳过 <tspan font-weight="700" fill="#14706A" font-family="JetBrains Mono,Consolas,monospace">53.8%</tspan>（2,960/6,400）</text>
+          <text x="790" y="236" font-size="12.4" fill="#3B3832">· 攒批满载 <tspan font-weight="700" fill="#B0451E" font-family="JetBrains Mono,Consolas,monospace">95.3%</tspan>（427 行压 7 批）</text>
+          <text x="1096" y="236" font-size="12.4" fill="#3B3832">· Stage 5 盘占降 <tspan font-weight="700" fill="#3B4C9E" font-family="JetBrains Mono,Consolas,monospace">50.1×</tspan></text>
+        </svg>
+      </div>
+
+      <div class="card t2" style="padding:9px 15px">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:23%">建库阶段与测例</th>
+              <th style="width:14%">原 main 基线</th>
+              <th style="width:21%">PR #686 实测</th>
+              <th style="width:11%">实测倍率</th>
+              <th>关键实测发现（全部 A11=PASS，不夸大口径）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Stage 0b</b> · <code>grasp_screen</code><br><span style="color:var(--muted);font-size:11.6px">per_region=64，80 候选</span></td>
+              <td class="num">31.94 s<br><span style="color:var(--muted);font-weight:400">纯算 28.2 s</span></td>
+              <td class="num">32.26 s<br><span style="color:var(--muted);font-weight:400">纯算 29.5 s</span></td>
+              <td class="num">0.99×</td>
+              <td>仅 1–2 批小测试由冷启动与物理晃动主导，多实例大候选集才显 <code>shake_q</code> 复用收益；<code>ok=44/44</code>、<code>reason</code> 100% 吻合。</td>
+            </tr>
+            <tr>
+              <td><b>Stage 1</b> · <code>train-sources</code><br><span style="color:var(--muted);font-size:11.6px">256 提案（64×4 vs 128/256）</span></td>
+              <td class="num">161.41 s<br><span style="color:var(--muted);font-weight:400">64×4 固定</span></td>
+              <td class="num">88.58 s <span style="color:var(--muted);font-weight:400">(128×2)</span><br>51.54 s <span style="color:var(--muted);font-weight:400">(256×1)</span></td>
+              <td class="num hi">1.82×<br><span class="hi3">3.13×</span></td>
+              <td><code>64×4</code> 同分布漏斗 <code>67/64</code> 完全一致（158.7 s）；<code>128/256 env</code> 按显存通过 <code>TASK.env</code> 选配，另支持复用 <code>validate/wide</code>。</td>
+            </tr>
+            <tr>
+              <td><b>Stage 2</b> · <code>full_build</code><br><span style="color:var(--muted);font-size:11.6px">6,400 行纯 CPU 构库</span></td>
+              <td class="num">0.97 s</td>
+              <td class="num">1.02 s</td>
+              <td class="num">~1.0×</td>
+              <td>6.4k 规模本身 &lt;1s，在 20k+ 大库上消除 O(T·N) 扫描；产物 <code>cache.pt</code> <b>SHA-256 100% 逐字节一致</b>。</td>
+            </tr>
+            <tr>
+              <td><b>Stage 4</b> · <code>full_held_rows</code><br><span style="color:var(--muted);font-size:11.6px">300 行消融 + 6,400 行 MPS</span></td>
+              <td class="num">331.36 s<br><span style="color:var(--muted);font-weight:400">300 行 22 派生</span></td>
+              <td class="num">55.53 s <span style="color:var(--muted);font-weight:400">(同RNG 22)</span><br>326.5 → 159.6 s <span style="color:var(--muted);font-weight:400">(6.4k W=3)</span></td>
+              <td class="num hi">5.97×<br><span class="hi3">×2.05 MPS</span></td>
+              <td>单进程攒批单独再提 <b>1.97×</b>；300 行 3 路 MPS 受 35s 冷启动限制（50.7s），6.4k 行摊薄后实测 <b>2.05×</b>；满载 61 槽下 <code>eval=0.1</code> 仍大概率命中 ≥1 条故耗时同 <code>1.0</code>（需跳诊断请设 <code>0.0</code>）。</td>
+            </tr>
+            <tr>
+              <td><b>Stage 5</b> · <code>home → check</code><br><span style="color:var(--muted);font-size:11.6px">4×64=256 Home + Check</span></td>
+              <td class="num">180.68 s<br><span style="color:var(--muted);font-weight:400">盘占 16.53 MB</span></td>
+              <td class="num">80.52 s <span style="color:var(--muted);font-weight:400">(MPS3×64)</span><br>62.48 s <span style="color:var(--muted);font-weight:400">(MPS3×128)</span></td>
+              <td class="num hi">2.24×<br><span class="hi3">2.89×</span></td>
+              <td><code>--home_only_shards</code> 压盘 <b>50.1×</b>（16.53→0.33 MB）；<code>MPS3×64</code> 与基线 <code>home_funnel</code>（256/209/58/57 及全部拒因）<b>100% 相等</b>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="foot">实测条件：<code>4090-B</code>（RTX 4090 24GB，Isaac Sim 5.1，个人 <code>qll/mps W=3</code>，空载 0–4%，28–40°C）· 任务 <code>spec:insert/plug_in_charger (d7)</code> · 6,400 行未跑原版 <code>main</code>（按 300 行外推约 1.8h），综合 ~12.2× 为 5.97× 与 2.05× 分段乘积口径，20k 生产库冷启动摊薄后 MPS 倍率可进一步上升。</div>
+    </section>
+
+    <!-- SLIDE 4: PART III 数值一致性、改动清单与开关 -->
+    <section class="slide" id="verify" data-part="3" aria-labelledby="t4">
+      <div class="kicker">PART III · 数值一致性实测、13 文件清单与开关</div>
+      <h2 id="t4">严控浮点差异：实测误差透明拆解，11/11 单测与零侵入接入</h2>
+      <div class="answer"><b>不换计算库、不降精度、每一处差异都实测见底。</b>除逐字节一致项外，所有由 PhysX 槽位历史或 <code>solve_ik</code> 全局随机流引发的微小数值波动均已逐维量化，确认无逻辑退化与覆盖缺失。</div>
 
       <div class="g2">
         <div class="stack">
           <article class="card t2">
-            <span class="badge b2">数值与浮点一致性核对（严控漂移）</span>
+            <span class="badge b2">实测数值与浮点一致性核对（不隐瞒任何差值）</span>
             <table class="tbl">
-              <thead><tr><th>优化项</th><th>口径</th><th>说明</th></tr></thead>
+              <thead><tr><th style="width:29%">对照项</th><th style="width:18%">实测等级</th><th>量化拆解与根因说明</th></tr></thead>
               <tbody>
                 <tr>
-                  <td><code>carry_slip_and_outcome</code> 单趟融合</td>
-                  <td><span class="pill ok">逐行等价</span></td>
-                  <td>同一 <code>restore</code> 一次推演，每步动作/步数/判据与原两趟一致；未抽中且未滑移早停。</td>
+                  <td>Stage 2 <code>full_build</code> (6.4k)</td>
+                  <td><span class="pill ok">逐字节一致</span></td>
+                  <td><code>cache.pt</code> SHA-256 100% 相同，复合排序切片与原扫表完全等价。</td>
                 </tr>
                 <tr>
-                  <td><code>--home_only_shards</code> &amp; 同波 <code>home-check</code></td>
-                  <td><span class="pill ok">逐位等价</span></td>
-                  <td>跳过废弃中间帧不改物理；<code>home-check</code> 本即独立进程（<code>#590</code> 已证 MPS 逐 env 0 差）。</td>
+                  <td>Stage 4 同 RNG (<code>base</code> vs <code>opt_seq</code>)</td>
+                  <td><span class="pill ok">22/22 全吻合</span></td>
+                  <td>提案漏斗 <code>142/141/91/28/22</code> 与各候选计数 100% 相等；<code>obj/mover</code> 差 <b>0.12 mm / 0.19°</b>、<code>joint_pos 1.6e-5 rad</code>、<code>q_pre 0.0</code>（仅单行瞬时角速度微振致诊断结局 13→14）。</td>
                 </tr>
                 <tr>
-                  <td>第 4 步 <code>W=1 (per_row)</code> vs <code>W=4</code> 合并</td>
-                  <td><span class="pill ok">逐字节等价</span></td>
-                  <td>单测覆盖 <code>eval_rate</code>=0/0.35/1.0：<code>cache.pt</code> 逐张量、<code>entries.jsonl</code> 逐字节、<code>manifest</code> 全等价。</td>
+                  <td>Stage 4 攒批 &amp; MPS3 (300/6.4k)</td>
+                  <td><span class="pill info">99.8% 吻合</span></td>
+                  <td>300 行 <code>pack/nopack/mps3</code> 亲本与结局 100% 一致（位姿差 <b>0.09 mm / 0.18°</b>）；6.4k 行 <code>427 vs 426</code> 差 1 条边界候选（<code>solve_ik</code> 无固定 <code>generator</code>），共同行 <code>pos p99=0.019 mm</code>、结局吻合 <b>98.6%</b>。</td>
                 </tr>
                 <tr>
-                  <td>旧 <code>sequential</code> → 分片 <code>per_row</code> RNG</td>
-                  <td><span class="pill warn">同分布换序</span></td>
-                  <td>单行抽到的 G2 候选号不同但抽样分布 100% 相同；单进程默认仍保旧 <code>sequential</code>。</td>
+                  <td>Stage 4 <code>eval=0.1</code> vs <code>1.0</code></td>
+                  <td><span class="pill ok">非诊断 0.0 差</span></td>
+                  <td>独立 RNG 保证留存的物理状态与轨迹列最大浮点差严格为 <b>0.0</b>。</td>
                 </tr>
                 <tr>
-                  <td>第 5 步轮次分片首轮 / 紧凑打包</td>
-                  <td><span class="pill warn">待 GPU 实测</span></td>
-                  <td>子进程首轮无前轮 PhysX 残留历史（物理更独立），细微浮点差幅待实机配对量化。</td>
+                  <td>Stage 5 <code>MPS3×64</code> vs 基线</td>
+                  <td><span class="pill ok">漏斗 100%</span></td>
+                  <td><code>256/209/58/57</code> 与全部拒因完全一致；<code>cache.pt</code> 仅 <code>extra/q_pre</code> 差 <b>3.76e-6 rad</b>（分片首轮无前轮 PhysX 历史）。</td>
+                </tr>
+                <tr>
+                  <td>Stage 0b <code>grasp_screen</code></td>
+                  <td><span class="pill warn">reason 100%</span></td>
+                  <td><code>ok 44=44</code>、首批 64 候选 margin 差 <b>0.0</b>；后 16 候选因跳过冗余 <code>shake_q</code> IK 改变全局 <code>torch.rand</code> 偏移致择优 margin 波动（≤0.38 rad），通过判定零变化。</td>
                 </tr>
               </tbody>
             </table>
           </article>
 
           <article class="card warn">
-            <span class="badge bg">验证现状与下一步</span>
+            <span class="badge bg">11 / 11 纯 CPU 单测全绿（3.14 s · 零回归验证）</span>
             <ul>
-              <li><b>已完成（7/7 PASS，3.24 s）</b>：全部文件 <code>py_compile</code> + <code>bash -n</code> + <code>git diff --check</code> 绿灯；远端 <code>sim311</code> CPU-only 跑通 <code>tests/test_v3_bank_mps_parallel.py</code>（分片边界、<code>replay_stop</code> 模拟、4 片合并逐字节等价、篡改拒绝、融合推演、<code>e10_v3_bank.sh</code> MPS 与串行双路径 stub）。</li>
-              <li><b>待补项（合入前必测）</b>：待任一 Isaac Sim 卡空闲后，补跑 1 题真实任务 <code>W=1</code> vs <code>W=4</code> MPS 配对 A/B：实测第 4 / 5 步墙钟加速比、核验 <code>A11=pass</code> 与数值一致性。</li>
+              <li>在 <code>4090-B</code> 仿真 Python（<code>py311</code>）跑通 <code>tests/test_v3_bank_mps_parallel.py</code> 全部 11 项：整轨迹切分、<code>replay_stop</code> 模拟、4 分片合并逐字节等价、篡改拒收、单趟融合、攒批与排序、<code>full_trajectory.build</code>、<code>Workspace</code> 缓存、小分片空槽 <code>q_pre</code> 预初始化回归及 <code>e10_v3_bank.sh</code> MPS/串行双路径。</li>
             </ul>
           </article>
         </div>
 
         <div class="stack">
           <article class="card t3">
-            <span class="badge b3">10 个改动文件（+2,077 / -187 · 0 SPEC_SOURCES 改动）</span>
+            <span class="badge b3">13 个改动文件（+2,826 / -317 · 0 SPEC_SOURCES 改动）</span>
             <div class="file-grid">
-              <div class="fitem"><code>omnireset/bank_merge.py</code><span>新增零 Isaac 依赖纯 CPU 合并（<code>held</code> / <code>sources</code>）与共享审计逻辑</span></div>
-              <div class="fitem"><code>omnireset/transport_grasp.py</code><span>单趟 <code>carry_slip_and_outcome</code>、非搬运预跳过、<code>per_row</code> 种子与分片写出</span></div>
-              <div class="fitem"><code>omnireset/trajectory_budget.py</code><span>新增 <code>trajectory_shards</code> 整轨迹切分与 <code>simulated_replay_prefix</code></span></div>
-              <div class="fitem"><code>omnireset/full_trajectory.py</code><span><code>collect_sources</code> 支持 <code>--round_start/end</code> 与 <code>--home_only_shards</code> + 防呆</span></div>
-              <div class="fitem"><code>harness/bank.py</code><span>脚本专家通路同步支持轮次分片与 <code>--home_only_shards</code></span></div>
-              <div class="fitem"><code>omnireset/run.py</code><span>透传分片、<code>--rng_scheme</code> 与 <code>--home_only_shards</code> CLI 参数</span></div>
-              <div class="fitem"><code>scripts/e10_v3_bank.sh</code><span>接入 MPS 并发（第 4/5 步）、按片续跑、修复 3 处裸 <code>python3</code></span></div>
-              <div class="fitem"><code>v3_bank/example.env &amp; docs</code><span>补充并发开关说明与 <code>docs/build-reset-bank.md</code> 更新</span></div>
-              <div class="fitem" style="grid-column:1/-1"><code>tests/test_v3_bank_mps_parallel.py</code><span>7 项纯 stdlib 单元测试（覆盖分片合并 bit-exact、融合推演、篡改校验与 bash 驱动双路径）</span></div>
+              <div class="fitem"><code>omnireset/transport_grasp.py</code><span>单趟融合、非搬运跳过、<b>派生行攒批</b>、<code>per_row</code> 种子与空槽 <code>q_pre</code> 预初始化</span></div>
+              <div class="fitem"><code>omnireset/bank_merge.py</code><span>新增零 Isaac 纯 CPU 合并（<code>held</code> / <code>sources</code>）与共享审计校验</span></div>
+              <div class="fitem"><code>contact_rl/staging.py</code><span><code>solve_ik</code> 活跃掩码、预分配缓冲、去同步与 1e-6 收敛早停</span></div>
+              <div class="fitem"><code>omnireset/workspace.py</code><span>惰性 GPU 缓存 <code>bases/parts/ids</code>，消除单实例每步 H2D 与 <code>nonzero()</code></span></div>
+              <div class="fitem"><code>omnireset/grasp_screen.py</code><span>复用常量 <code>shake_q</code>、传 <code>active</code> 掩码并复用动作缓冲</span></div>
+              <div class="fitem"><code>omnireset/full_trajectory.py</code><span><code>collect_sources</code> 轮次分片/省帧 + <code>build()</code> O(N log N) 排序切片</span></div>
+              <div class="fitem"><code>omnireset/trajectory_budget.py</code><span><code>trajectory_shards</code> 整轨迹切分与 <code>simulated_replay_prefix</code></span></div>
+              <div class="fitem"><code>harness/bank.py &amp; run.py</code><span>脚本专家同步轮次分片/省帧 + CLI 透传 <code>--no_pack_derived</code> 等参数</span></div>
+              <div class="fitem"><code>scripts/e10_v3_bank.sh</code><span>第 1 步高 env/复用 <code>wide</code>、第 4/5 步 MPS 并发续跑与修 3 处裸 <code>python3</code></span></div>
+              <div class="fitem"><code>tests/ &amp; example.env &amp; docs</code><span>11 项 stdlib 单测、配置模板开关说明与 <code>docs/build-reset-bank.md</code></span></div>
             </div>
           </article>
 
           <article class="card t1">
-            <span class="badge b1">TASK.env 新增可选开关（默认全自动安全启用）</span>
+            <span class="badge b1">TASK.env 与 CLI 开关（默认安全自动启用）</span>
             <ul>
-              <li><code>bank_mps_workers=auto</code>：机配含 <code>reservations: true</code> + <code>CUDA_MPS_*</code> 时自动取 <code>min(max_gpu_jobs, 4)</code>，否则回退 <code>1</code>；设为 <code>1</code> 强制旧串行。</li>
-              <li><code>home_source_num_envs=64</code>（可设 <code>128/256</code>）、<code>home_only_shards=1</code>、<code>derived_expert_eval_rate=1.0</code>（可透传 <code>#388</code> 抽样率）。</li>
-              <li>在线安全提示：<code>4090_youxian1</code> 上正在跑的 <code>insert_atb1_connector</code> 第 4 步建议继续跑完；后续新题或第 5 步可直接切换本分支加速。</li>
+              <li><code>bank_mps_workers=auto</code>：机配含 <code>reservations: true</code> + <code>CUDA_MPS_*</code> 时取 <code>min(max_gpu_jobs, 4)</code>，否则自动回退 <code>1</code>；设为 <code>1</code> 强制单进程。</li>
+              <li><code>train_source_num_envs=64</code>（可设 <code>128/256</code> 自动算轮数）与 <code>train_seed_sources</code>（复用同条件 <code>validate/wide</code>）。</li>
+              <li><code>home_source_num_envs=64</code>（可设 <code>128/256</code>）、<code>home_only_shards=1</code>、<code>derived_expert_eval_rate=1.0</code>（仅需跳诊断时设 <code>0.0</code>）、<code>--no_pack_derived</code>（对照回退）。</li>
             </ul>
           </article>
         </div>
       </div>
 
-      <div class="foot">仓库：<code>Shiki42/a2r</code> · Issue <a href="https://github.com/Shiki42/a2r/issues/685">#685</a> · PR <a href="https://github.com/Shiki42/a2r/pull/686">#686</a> · 分支 <code>perf/v3-bank-mps-parallel @ 4c9aa7884</code>（基于 <code>main @ dc7bcf36b</code>）· 桌面默认翻页（←/→），右上角可切阅读模式。</div>
+      <div class="foot">仓库：<code>Shiki42/a2r</code> · Issue <a href="https://github.com/Shiki42/a2r/issues/685">#685</a> · PR <a href="https://github.com/Shiki42/a2r/pull/686">#686</a> · 分支 <code>perf/v3-bank-mps-parallel @ 4e5f97d26</code>（基于 <code>main @ dc7bcf36b</code>）· 桌面默认 1600×900 翻页（←/→），右上角可切阅读模式。</div>
     </section>
   </main>
 
