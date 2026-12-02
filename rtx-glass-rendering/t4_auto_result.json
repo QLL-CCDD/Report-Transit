@@ -1,0 +1,73 @@
+{
+  "case": "t4_auto",
+  "spec_ref": "carry/bimanual_carry_loaded_tray",
+  "scan_ms": 476.85,
+  "auto_info": {
+    "mode": "auto",
+    "effective_mode": "realtime",
+    "detected_glass": true,
+    "matched_shaders": [
+      {
+        "prim": "/World/envs/env_1/load/visual/Geometry/glassTumbler_01_obj_00/VisualMaterials/m_trans__glass__yellow_a01/OmniGlass_Shader",
+        "reason": "mdl:omniglass.mdl"
+      },
+      {
+        "prim": "/World/envs/env_1/load/visual/Geometry/glassTumbler_01_obj_00/VisualMaterials/m_trans__glass__yellow_a01/Principled_BSDF",
+        "reason": "UsdPreviewSurface:opacity=0.319"
+      }
+    ],
+    "pt_spp": null,
+    "applied": {
+      "/rtx/translucency/enabled": true,
+      "/rtx/translucency/maxRefractionBounces": 2,
+      "/rtx/translucency/reflectAtAllBounce": false,
+      "/rtx/translucency/virtualDepth": false,
+      "/rtx/reflections/enabled": true,
+      "/rtx/reflections/maxReflectionBounces": 1,
+      "/rtx/raytracing/fractionalCutoutOpacity": true,
+      "/rtx/pathtracing/fractionalCutoutOpacity": true
+    },
+    "skipped": []
+  },
+  "sampled_frames": 20,
+  "pass_times_s": {
+    "off": [
+      13.262,
+      12.93,
+      12.686
+    ],
+    "realtime_v2_b2r1": [
+      14.521,
+      14.985,
+      12.888
+    ],
+    "old_full_b8r4": [
+      15.172,
+      15.414,
+      13.192
+    ]
+  },
+  "median_s": {
+    "off": 12.93,
+    "realtime_v2_b2r1": 14.521,
+    "old_full_b8r4": 15.172
+  },
+  "min_s": {
+    "off": 12.686,
+    "realtime_v2_b2r1": 12.888,
+    "old_full_b8r4": 13.192
+  },
+  "overhead_median_pct": {
+    "off": 0.0,
+    "realtime_v2_b2r1": 12.3,
+    "old_full_b8r4": 17.3
+  },
+  "overhead_min_pct": {
+    "off": 0.0,
+    "realtime_v2_b2r1": 1.6,
+    "old_full_b8r4": 4.0
+  },
+  "v2_changed_px_gt20": 4951,
+  "old_changed_px_gt20": 4877,
+  "png": "/root/autodl-tmp/tmp/glass_v2.dU77SL/out/t4_auto_v2_ablation.png"
+}
