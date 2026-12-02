@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新题约束 C13：初始状态充分随机化 · a2r PR #683</title>
+<style>
+:root{
+  --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#6F695F;
+  --line:#E4DED3;--line2:#CEC6B8;
+  --p1:#B0451E;--p1-soft:#F5E5DC;--p2:#14706A;--p2-soft:#DDEEEA;--p3:#3B4C9E;--p3-soft:#E2E5F4;
+  --gold:#A87A22;--gold-soft:#F3EAD6;--base:#8A8376;--bad:#B0451E;
+  --accent:var(--ink);--soft:#EEEAE2;
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+[data-part="1"]{--accent:var(--p1);--soft:var(--p1-soft)}
+[data-part="2"]{--accent:var(--p2);--soft:var(--p2-soft)}
+[data-part="3"]{--accent:var(--p3);--soft:var(--p3-soft)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;margin:0}
+h1{font-size:52px;line-height:1.22}
+h2{font-size:36px;line-height:1.26;margin-bottom:14px}
+h3{font-size:20px;line-height:1.35;margin-bottom:8px}
+p,li{font-size:17.5px;line-height:1.58;color:var(--ink2)}
+p{margin:0 0 10px}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+code{font:.86em var(--mono);background:#EFEBE3;padding:1px 6px;border-radius:4px;color:var(--ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled{cursor:default;opacity:.38}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+.deck{position:relative;max-width:1180px;margin:auto}
+.slide{padding:72px 56px;scroll-margin-top:80px;border-bottom:1px solid var(--line)}
+.kicker,.label{font:600 13px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.kicker{margin-bottom:10px}
+.label{display:block;margin-bottom:6px}
+
+.chrome{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font:600 13px var(--mono);letter-spacing:.1em;white-space:nowrap;color:var(--muted);text-decoration:none}
+.parts{display:flex;justify-content:center;gap:6px;flex:1}
+.parts a{text-decoration:none;font-size:15px;white-space:nowrap;padding:6px 14px;border-radius:999px;color:var(--muted)}
+.parts a.on{color:#fff;background:var(--accent)}
+.parts a:hover{background:var(--soft);color:var(--accent)}
+.mode{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.js-control{display:none}.js .js-control{display:flex;align-items:center}
+.nav{display:none;position:absolute;bottom:18px;right:44px;gap:10px;z-index:20;align-items:center}
+.nav button{border:1px solid var(--line2);background:var(--paper);border-radius:8px;padding:5px 12px;font-size:17px}
+.pageno{font:600 14px var(--mono);color:var(--muted);margin-right:6px}
+.progress{display:none;position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .2s}
+
+/* Cover */
+.cover{display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.cover-main:before{content:"";display:block;width:56px;height:5px;background:var(--p1);border-radius:2px;margin-bottom:26px}
+.cover .kicker{color:var(--p1)}
+.tldr{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin-top:24px;align-items:baseline}
+.tldr .label{color:var(--p1)}
+.tldr p{font-family:var(--serif);font-size:26px;line-height:1.48;color:var(--ink);margin:0}
+.cover-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+.metric{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--p2);border-radius:12px;padding:16px 20px}
+.metric.m1{border-top-color:var(--p1)}.metric.m3{border-top-color:var(--p3)}.metric.m4{border-top-color:var(--gold)}
+.metric b{display:block;font:700 28px/1.15 var(--mono);color:var(--ink);margin-bottom:4px}
+.metric span{font-size:14px;color:var(--muted);line-height:1.4;display:block}
+.agenda{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.agenda a{display:block;text-decoration:none;padding:20px 26px 6px;border-top:4px solid var(--accent)}
+.agenda a:first-child{padding-left:0}.agenda a+a{border-left:1px solid var(--line)}
+.agenda a:hover{background:var(--soft)}
+.agenda h3{font-size:23px;color:var(--ink);margin-bottom:4px}
+.agenda p{font-size:15px;color:var(--muted);margin:0}
+
+/* Shared Content */
+.answer{background:var(--soft);border-left:5px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 22px;font-size:19px;line-height:1.5;color:var(--ink);margin-bottom:18px}
+.answer b{color:var(--accent)}
+.view{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.view svg{width:100%;height:auto;display:block}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:1.02fr 0.98fr;gap:18px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.card.t1{border-top:4px solid var(--p1)}.card.t2{border-top:4px solid var(--p2)}.card.t3{border-top:4px solid var(--p3)}
+.card.warn{border-top:4px solid var(--gold);background:#FCF9F2}
+.card ul{margin:4px 0 0;padding-left:18px}
+.card li{font-size:15px;line-height:1.5;margin-bottom:5px;color:var(--ink2)}
+.card li:last-child{margin-bottom:0}
+.badge{display:inline-block;font:600 12px var(--mono);padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-bottom:6px}
+.badge.b1{background:var(--p1-soft);color:var(--p1)}.badge.b2{background:var(--p2-soft);color:var(--p2)}.badge.b3{background:var(--p3-soft);color:var(--p3)}
+.mini-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mstep{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p2);border-radius:0 10px 10px 0;padding:11px 15px}
+.mstep.s1{border-left-color:var(--p1)}.mstep.s3{border-left-color:var(--p3)}
+.mstep b{display:block;font-size:15.5px;color:var(--ink);margin-bottom:2px}
+.mstep span{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
+.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px}
+.fitem{background:#F7F4EE;border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.fitem > code{background:transparent;padding:0;font-weight:600;font-size:13px;color:var(--p3);display:block;margin-bottom:2px}
+.fitem span code{display:inline;font-size:12.5px;background:#EFEBE3;padding:0 4px;color:var(--ink)}
+.fitem span{font-size:13.5px;line-height:1.4;color:var(--ink2);display:block}
+.foot{font-size:14px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+
+/* Deck Mode (1600x900) */
+body[data-mode="deck"]{height:100vh;overflow:hidden;background:#24221E}
+body[data-mode="deck"] .deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;max-width:none;margin:0;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--paper);box-shadow:0 30px 80px #0005;overflow:hidden}
+body[data-mode="deck"] .chrome{position:absolute;left:0;right:0;top:0;height:56px;padding:0 88px;background:transparent;gap:28px}
+body[data-mode="deck"] .slide{position:absolute;inset:0;padding:82px 88px 52px;border:0;display:none}
+body[data-mode="deck"] .slide.active{display:flex;flex-direction:column}
+body[data-mode="deck"] .slide.active.cover{justify-content:space-between;padding-top:96px;padding-bottom:62px}
+body[data-mode="deck"] .nav{display:flex}
+body[data-mode="deck"] .progress{display:block}
+body[data-mode="read"] .nav,body[data-mode="read"] .progress{display:none}
+body[data-mode="read"] .foot{margin-top:18px}
+
+@media(max-width:899px),(max-height:599px){
+  .chrome{flex-wrap:wrap;gap:8px;padding:12px 16px}.parts{order:3;width:100%;flex-basis:100%;justify-content:flex-start;overflow-x:auto}.mode{margin-left:auto}
+  .slide{padding:36px 20px}h1{font-size:32px}h2{font-size:26px}
+  .tldr{display:block}.tldr p{font-size:21px}
+  .cover-metrics,.agenda,.g3,.g2,.mini-steps,.file-grid{grid-template-columns:1fr}
+  .agenda a,.agenda a:first-child{padding:14px 0;border-left:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body,body[data-mode="deck"]{height:auto;overflow:visible;background:#fff}
+  .deck,body[data-mode="deck"] .deck{position:static;width:auto;height:auto;max-width:none;transform:none;box-shadow:none;background:#fff}
+  .chrome,.nav,.progress{display:none!important}
+  .slide,body[data-mode="deck"] .slide,body[data-mode="deck"] .slide.active{position:static;display:flex!important;flex-direction:column;padding:12mm 10mm;break-after:page;overflow:visible}
+  .slide:last-of-type{break-after:auto}
+}
+</style>
+</head>
+<body data-mode="read">
+<div class="deck" id="deck" data-part="0">
+  <header class="chrome">
+    <a class="brand" href="#cover">A2R · 新题约束 C13 · PR #683</a>
+    <nav class="parts" aria-label="章节">
+      <a href="#cover" data-part="0">封面</a>
+      <a href="#rules" data-part="1">I · 三项随机化要求</a>
+      <a href="#gates" data-part="2">II · SOP 检查与边界</a>
+    </nav>
+    <button class="mode js-control" id="mode" type="button">切换阅读模式</button>
+  </header>
+
+  <main>
+    <!-- SLIDE 1: 封面 -->
+    <section class="slide cover active" id="cover" data-part="0" aria-labelledby="t1">
+      <div class="cover-main">
+        <div class="kicker">E-10 / E-20 任务 SOP 规范更新 · a2r PR #683 · 2026-12-02 · 待审阅合入</div>
+        <h1 id="t1">新题约束 C13：<br>初始状态充分随机化与 SOP 检查</h1>
+        <div class="tldr">
+          <span class="label">一句话总结</span>
+          <p>把“可抓取物体多摆放位姿、相对交互物体位置随机、机械臂合理抓取范围相对随机”三项要求正式写入主干 SOP 与人工审核关卡，堵住单一摆法和整景假随机漏洞。</p>
+        </div>
+        <div class="cover-metrics" aria-label="核心数字">
+          <div class="metric m1"><b>C1 → C13</b><span>基于最新 <code>main @ dc7bcf36b</code> 新增约束 C13</span></div>
+          <div class="metric"><b>3 大维度</b><span>物体全位姿 · 相对交互物位置 · 机械臂抓取范围</span></div>
+          <div class="metric m3"><b>6 份文档</b><span><code>+26 / -12</code> 行，同步 SOP / 关卡 / AGENTS</span></div>
+          <div class="metric m4"><b>0 代码破坏</b><span>纯规范 PR，不动仿真代码与既有库哈希</span></div>
+        </div>
+      </div>
+      <div class="agenda" aria-label="阅读路线">
+        <a href="#rules" data-part="1"><span class="label">01 · 新规要点</span><h3>三项随机化要求</h3><p>对比原来的“假随机”盲区，一图看懂 C13 查哪三件事。</p></a>
+        <a href="#gates" data-part="2"><span class="label">02 · 审核落地</span><h3>SOP 三道停点</h3><p>开工分诊前置核对 + 关卡 ②/④ 验收与打回条件。</p></a>
+        <a href="#gates" data-part="2"><span class="label">03 · 诚实边界</span><h3>改动清单与代码现状</h3><p>6 个改动文件、当前 v3 Home 限制与后续代码补齐点。</p></a>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: 原来 vs 现在 C13 三项要求 -->
+    <section class="slide" id="rules" data-part="1" aria-labelledby="t2">
+      <div class="kicker">PART I · 问题与新规（C13）</div>
+      <h2 id="t2">堵住“整景平移 + 单一摆法”的假随机，三项覆盖同时核查</h2>
+      <div class="answer"><b>要求明确、可逐项核验。</b>以前仅检查锚点单轴跨度（<code>A4</code>），容易出现摆法单一或相对位置锁死；C13 要求初始状态同时满足以下三项随机化覆盖。</div>
+
+      <div class="view">
+        <svg viewBox="0 0 1400 410" role="img" aria-label="左右对比图：左边是原来容易出现的假随机，右边是 C13 三项随机化要求">
+          <rect x="0" y="0" width="1400" height="410" fill="#FFFFFF"/>
+          <!-- Left Header -->
+          <rect x="26" y="18" width="644" height="40" rx="8" fill="#F2EFE8"/>
+          <text x="44" y="44" font-size="18" font-weight="700" fill="#6F695F" font-family="Noto Serif SC,Songti SC,serif">原来常见盲区：看似有范围，实际覆盖窄</text>
+
+          <!-- Left Row 1 -->
+          <rect x="26" y="72" width="644" height="96" rx="10" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.5"/>
+          <g transform="translate(50,92)">
+            <rect x="14" y="14" width="36" height="44" rx="4" fill="#E8E3D9" stroke="#8A8376" stroke-width="2"/>
+            <line x1="32" y1="14" x2="32" y2="2" stroke="#8A8376" stroke-width="2"/>
+            <polygon points="32,0 27,8 37,8" fill="#8A8376"/>
+            <text x="32" y="70" font-size="11.5" text-anchor="middle" fill="#8A8376">仅正立单一姿态</text>
+          </g>
+          <text x="150" y="106" font-size="17" font-weight="700" fill="#3B3832">1. 可抓取物体只摆一种最好抓的姿态</text>
+          <text x="150" y="132" font-size="14.5" fill="#6F695F">只留正立或窄偏航（如 ±30°）；一换成平放、侧躺或</text>
+          <text x="150" y="153" font-size="14.5" fill="#6F695F">大转角，专家和策略就抓不起来。</text>
+
+          <!-- Left Row 2 -->
+          <rect x="26" y="182" width="644" height="96" rx="10" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.5"/>
+          <g transform="translate(42,198)">
+            <rect x="6" y="14" width="30" height="30" rx="4" fill="#DDD7CC" stroke="#8A8376" stroke-width="2"/>
+            <circle cx="72" cy="29" r="13" fill="#E8E3D9" stroke="#8A8376" stroke-width="2"/>
+            <line x1="38" y1="29" x2="57" y2="29" stroke="#B0451E" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="48" y="64" font-size="11.5" text-anchor="middle" fill="#8A8376">相对距离固定</text>
+          </g>
+          <text x="150" y="216" font-size="17" font-weight="700" fill="#3B3832">2. 只用 scene_se2 整景平移，物体间锁死</text>
+          <text x="150" y="242" font-size="14.5" fill="#6F695F">整场景刚体移动或用固定 relative_to 单点摆物体，</text>
+          <text x="150" y="263" font-size="14.5" fill="#6F695F">被抓物到目标的相对位移几乎不变。</text>
+
+          <!-- Left Row 3 -->
+          <rect x="26" y="292" width="644" height="96" rx="10" fill="#FAF8F4" stroke="#DED7CB" stroke-width="1.5"/>
+          <g transform="translate(44,308)">
+            <circle cx="14" cy="48" r="7" fill="#8A8376"/>
+            <line x1="14" y1="48" x2="46" y2="22" stroke="#8A8376" stroke-width="4" stroke-linecap="round"/>
+            <line x1="46" y1="22" x2="74" y2="34" stroke="#8A8376" stroke-width="3" stroke-linecap="round"/>
+            <rect x="74" y="34" width="16" height="16" rx="2" fill="#E8E3D9" stroke="#8A8376" stroke-width="1.8"/>
+            <text x="46" y="66" font-size="11.5" text-anchor="middle" fill="#8A8376">固定起手点</text>
+          </g>
+          <text x="150" y="326" font-size="17" font-weight="700" fill="#3B3832">3. 机械臂相对物体局限在单一固定关系</text>
+          <text x="150" y="352" font-size="14.5" fill="#6F695F">物体只放在正前方窄带，且机械臂起始位姿固定，</text>
+          <text x="150" y="373" font-size="14.5" fill="#6F695F">策略过拟合单一构型和固定接近方向。</text>
+
+          <!-- Center Divider Arrow -->
+          <line x1="700" y1="20" x2="700" y2="390" stroke="#E4DED3" stroke-width="2"/>
+          <circle cx="700" cy="205" r="20" fill="#14706A"/>
+          <text x="700" y="212" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">→</text>
+
+          <!-- Right Header -->
+          <rect x="730" y="18" width="644" height="40" rx="8" fill="#DDEEEA"/>
+          <text x="748" y="44" font-size="18" font-weight="700" fill="#14706A" font-family="Noto Serif SC,Songti SC,serif">现在 C13 要求：三类初始随机化全部到位</text>
+
+          <!-- Right Row 1 -->
+          <rect x="730" y="72" width="644" height="96" rx="10" fill="#FFFFFF" stroke="#14706A" stroke-width="1.6"/>
+          <g transform="translate(744,88)">
+            <rect x="4" y="16" width="22" height="32" rx="3" fill="#DDEEEA" stroke="#14706A" stroke-width="1.8"/>
+            <rect x="34" y="28" width="32" height="20" rx="3" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8"/>
+            <rect x="74" y="16" width="22" height="32" rx="3" fill="#E2E5F4" stroke="#3B4C9E" stroke-width="1.8" transform="rotate(180 85 32)"/>
+            <path d="M 10,8 A 40,12 0 0 1 90,8" fill="none" stroke="#14706A" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <text x="50" y="68" font-size="11.5" text-anchor="middle" fill="#14706A">360° + 多稳态</text>
+          </g>
+          <text x="862" y="106" font-size="17" font-weight="700" fill="#14706A">① 可抓取物体：各个合理摆放位姿都要有</text>
+          <text x="862" y="132" font-size="14.5" fill="#3B3832">水平偏航覆盖完整对称周期（无对称性 360°），并覆盖</text>
+          <text x="862" y="153" font-size="14.5" fill="#3B3832">正放、平放、侧躺、倒扣等物理可稳定静置的多种姿态。</text>
+
+          <!-- Right Row 2 -->
+          <rect x="730" y="182" width="644" height="96" rx="10" fill="#FFFFFF" stroke="#14706A" stroke-width="1.6"/>
+          <g transform="translate(744,194)">
+            <rect x="36" y="22" width="26" height="26" rx="4" fill="#3B4C9E" opacity="0.2" stroke="#3B4C9E" stroke-width="2"/>
+            <circle cx="14" cy="14" r="7" fill="#14706A"/>
+            <circle cx="84" cy="12" r="7" fill="#14706A" opacity="0.75"/>
+            <circle cx="86" cy="52" r="7" fill="#14706A" opacity="0.55"/>
+            <circle cx="18" cy="54" r="7" fill="#14706A" opacity="0.4"/>
+            <line x1="21" y1="19" x2="36" y2="28" stroke="#14706A" stroke-width="1.5"/>
+            <line x1="77" y1="16" x2="62" y2="28" stroke="#14706A" stroke-width="1.5"/>
+            <line x1="79" y1="48" x2="62" y2="41" stroke="#14706A" stroke-width="1.5"/>
+            <text x="50" y="72" font-size="11.5" text-anchor="middle" fill="#14706A">多方位独立分布</text>
+          </g>
+          <text x="862" y="216" font-size="17" font-weight="700" fill="#14706A">② 相对交互物体：相对位置随机化完善</text>
+          <text x="862" y="242" font-size="14.5" fill="#3B3832">被拿动物体相对目标独立随机距离、方位/XY 与相对朝向，</text>
+          <text x="862" y="263" font-size="14.5" fill="#3B3832">明确禁止拿 <tspan font-family="JetBrains Mono,Consolas,monospace" font-size="13.5" fill="#1C1B18">scene_se2</tspan> 整景移动代替物体间相对随机化。</text>
+
+          <!-- Right Row 3 -->
+          <rect x="730" y="292" width="644" height="96" rx="10" fill="#FFFFFF" stroke="#14706A" stroke-width="1.6"/>
+          <g transform="translate(744,302)">
+            <path d="M 14,58 L 28,12 A 54,54 0 0 1 92,38 Z" fill="#DDEEEA" stroke="#14706A" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="14" cy="58" r="6" fill="#14706A"/>
+            <circle cx="48" cy="24" r="5" fill="#B0451E"/>
+            <circle cx="68" cy="36" r="5" fill="#B0451E"/>
+            <circle cx="52" cy="46" r="5" fill="#B0451E"/>
+            <line x1="14" y1="58" x2="48" y2="24" stroke="#14706A" stroke-width="2"/>
+            <line x1="14" y1="58" x2="68" y2="36" stroke="#14706A" stroke-width="1.6" opacity="0.55"/>
+            <text x="50" y="74" font-size="11.5" text-anchor="middle" fill="#14706A">可达抓取域随机</text>
+          </g>
+          <text x="862" y="326" font-size="17" font-weight="700" fill="#14706A">③ 机械臂：合理抓取范围内相对物体随机</text>
+          <text x="862" y="352" font-size="14.5" fill="#3B3832">既铺满机械臂合理可达的抓取工作区，又要求机械臂起始</text>
+          <text x="862" y="373" font-size="14.5" fill="#3B3832">相对位姿（末端/关节）在抓取合理范围内具备随机化。</text>
+        </svg>
+      </div>
+
+      <div class="mini-steps">
+        <div class="mstep s1"><b>允许合理收窄，但必须留证</b><span>如盛液敞口杯不能倒扣、或子任务承接上一步固定态：在规格 <code>notes</code> 写明物理/任务理由并交人审。</span></div>
+        <div class="mstep"><b>与原有 A4 的分工</b><span><code>A4</code> 仅自动检查锚点单轴最小跨度（0.10 m / 0.5 rad）；<code>C13</code> 补齐多姿态、物体间相对位置与机械臂相对覆盖三项审核。</span></div>
+        <div class="mstep s3"><b>适用所有新题与修旧题</b><span>与 C1–C12 同级生效；不破坏现有已验收任务哈希，新题开题设计前即按 C13 规划。</span></div>
+      </div>
+
+      <div class="foot">依据：<code>docs/new-task.md</code>（新题约束 C13 与 §3 初始化规范）、<code>docs/new-task-sop.html</code>（关卡 ② / ④）；提交 <code>0796fd98e</code>。</div>
+    </section>
+
+    <!-- SLIDE 3: SOP 检查停点、改动清单与诚实边界 -->
+    <section class="slide" id="gates" data-part="2" aria-labelledby="t3">
+      <div class="kicker">PART II · 任务检查落地、改动文件与诚实边界</div>
+      <h2 id="t3">写进 SOP 三道停点，同时诚实标清现有代码实现边界</h2>
+      <div class="answer"><b>立刻可用于审核。</b>开工前先自查，关卡 ②/④ 直接按三项核对和打回；代码尚未原生支持的部分在文档里如实注明，不夸大覆盖。</div>
+
+      <div class="g3">
+        <article class="card t1">
+          <span class="badge b1">停点 1 · 写专家之前</span>
+          <h3>§3a 开工分诊新增第 7 项</h3>
+          <ul>
+            <li>逐项核对规格 <code>init</code> / <code>placement</code> / <code>omnireset</code> 与 <code>placement</code> 插件是否覆盖 C13 三大维度。</li>
+            <li>写专家前就把随机化补齐，避免写完专家才返工重写初始化。</li>
+          </ul>
+        </article>
+        <article class="card t2">
+          <span class="badge b2">停点 2 · 人工审核关卡 ②</span>
+          <h3>专家视频与覆盖：明确打回线</h3>
+          <ul>
+            <li><b>核查</b>：物体多稳态位姿、相对交互物位置随机化、机械臂抓取范围相对随机化。</li>
+            <li><b>直接打回</b>：只摆单一姿态、仅做整景 <code>scene_se2</code> 或缺相对随机且无合理说明。</li>
+            <li><b>上报负责人</b>：因物理/任务限制需缩减某项范围。</li>
+          </ul>
+        </article>
+        <article class="card t3">
+          <span class="badge b3">停点 3 · 人工审核关卡 ④</span>
+          <h3>RL 策略覆盖与验收报告</h3>
+          <ul>
+            <li>核对 RL 策略在不同摆放位姿、相对位置及机械臂抓取范围内有无退化或盲区。</li>
+            <li>第 7 节验收报告模板提示：一并汇报 C13 随机化覆盖与受限理由。</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <span class="label" style="color:var(--p3)">本次 PR #683 同步更新的 6 份文件（零代码改动）</span>
+          <div class="file-grid">
+            <div class="fitem"><code>docs/new-task.md</code><span>新增 C13、§3 细则（原 1–9 编号不变）、§3a 分诊 #7、§8 覆盖核查</span></div>
+            <div class="fitem"><code>docs/new-task-sop.html</code><span>同步第 1 / 3 节、关卡 ② / ④ 核查与打回项、第 6 节常见坑、第 7 节模板</span></div>
+            <div class="fitem"><code>AGENTS.md</code><span>关键约定新增 C13 条目；仿真专家脚本更新为 C1–C13</span></div>
+            <div class="fitem"><code>docs/expert-playbook.md</code><span>顶部约束引用同步更新为 C1–C13</span></div>
+            <div class="fitem"><code>docs/build-reset-bank.md</code><span>v3 Home 小节补充 C13 引用与现行代码边界注记</span></div>
+            <div class="fitem"><code>configs/tasks/AGENTS.md</code><span>规格目录规则补充 C13 初始随机化与 <code>notes</code> 说明要求</span></div>
+          </div>
+        </div>
+
+        <div class="card warn">
+          <span class="label" style="color:var(--gold)">诚实边界（当前主干代码现状 &amp; 后续可选跟进）</span>
+          <ul>
+            <li><b>v3 Home 机械臂仍为固定默认关节</b>：主干 <code>full_trajectory.py:_home</code> 与 <code>harness/session.py:reset_home</code> 目前仍从固定 <code>default_joint_pos</code> 起步，在接入机械臂初始位姿随机化前，验收须如实注明，不得假称已完成。</li>
+            <li><b>多稳态离散姿态暂未内置列表键</b>：<code>omnireset.resting</code> 目前仅支持单一 <code>rest_rotation</code>；多姿态抽样当前需通过 <code>placement</code> 插件实现或待初始化层扩展。</li>
+            <li><b>暂不含自动机检</b>：本 PR 为纯文档规范（与 PR #602 C12 同口径）；后续可按需在 <code>authoring.py</code> / PR #643 <code>sop_guard.py</code> 补静态告警，并另开代码 PR 补齐仿真初始化能力。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="foot">GitHub PR：<a href="https://github.com/Shiki42/a2r/pull/683" target="_blank" rel="noopener">Shiki42/a2r#683</a> · 分支 <code>docs/init-randomization-sop @ 0796fd98e</code> · 已登记本地 PR 记录器 · 桌面 ← / → 翻页，右上角切换连续阅读。</div>
+    </section>
+  </main>
+
+  <div class="nav js-control" aria-label="翻页">
+    <span class="pageno" id="pageno" aria-live="polite"></span>
+    <button type="button" id="prev" aria-label="上一页">←</button>
+    <button type="button" id="next" aria-label="下一页">→</button>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const deck = document.getElementById('deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  const modeButton = document.getElementById('mode');
+  const compact = matchMedia('(max-width:899px), (max-height:599px)');
+  const parts = [...document.querySelectorAll('.parts a')];
+  let current = 0;
+  let preferredMode = 'deck';
+  const reading = () => document.body.dataset.mode === 'read';
+
+  function fit(){ deck.style.setProperty('--s', Math.min(innerWidth / 1600, innerHeight / 900) * 0.98); }
+  function update(){
+    const part = slides[current].dataset.part;
+    deck.dataset.part = part;
+    slides.forEach((s, i) => {
+      const hidden = !reading() && i !== current;
+      s.classList.toggle('active', i === current);
+      s.inert = hidden;
+      s.setAttribute('aria-hidden', String(hidden));
+    });
+    parts.forEach(a => {
+      const on = a.dataset.part === part;
+      a.classList.toggle('on', on);
+      if(on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    });
+    document.getElementById('pageno').textContent = `${String(current + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === slides.length - 1;
+    document.getElementById('progress').style.width = `${(current + 1) / slides.length * 100}%`;
+  }
+  function show(i, scroll = true, changeHash = true){
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    update();
+    if(changeHash){ try{ history.replaceState(null,'',`#${slides[current].id}`); }catch{} }
+    if(reading() && scroll) slides[current].scrollIntoView({block:'start'});
+  }
+  function applyMode(scroll = true){
+    document.body.dataset.mode = compact.matches ? 'read' : preferredMode;
+    modeButton.textContent = compact.matches ? '窄屏阅读' : reading() ? '切换演示模式' : '切换阅读模式';
+    modeButton.disabled = compact.matches;
+    fit(); update();
+    if(reading() && scroll) slides[current].scrollIntoView({block:'start'});
+  }
+  function indexForHash(){
+    const h = location.hash.slice(1);
+    if(/^\d+$/.test(h)) return Math.max(0, Math.min(slides.length - 1, parseInt(h, 10) - 1));
+    const target = h ? document.getElementById(h) : null;
+    const slide = target?.closest('.slide');
+    return slide ? slides.indexOf(slide) : 0;
+  }
+
+  document.body.classList.add('js');
+  current = indexForHash();
+  applyMode(false);
+
+  document.getElementById('prev').addEventListener('click', () => show(current - 1));
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
+  modeButton.addEventListener('click', () => { preferredMode = reading() ? 'deck' : 'read'; applyMode(); });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    const s = t?.closest('.slide');
+    if(!s) return;
+    e.preventDefault();
+    show(slides.indexOf(s));
+  }));
+  addEventListener('keydown', e => {
+    if(reading() || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if(e.target.closest('input,textarea,select,button,a,summary')) return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); show(current + 1); }
+    else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); show(current - 1); }
+    else if(e.key === 'Home'){ e.preventDefault(); show(0); }
+    else if(e.key === 'End'){ e.preventDefault(); show(slides.length - 1); }
+  });
+  addEventListener('hashchange', () => show(indexForHash(), true, false));
+  addEventListener('resize', fit);
+  compact.addEventListener('change', () => applyMode());
+  addEventListener('beforeprint', () => { slides.forEach(s => { s.inert = false; s.setAttribute('aria-hidden','false'); }); });
+  addEventListener('afterprint', () => update());
+})();
+</script>
+</body>
+</html>
