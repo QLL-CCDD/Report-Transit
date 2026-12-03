@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 起点库加速（路线 2）：20k 采样与减浪费优化 · Issue #713 / PR #696</title>
+<style>
+:root{
+  --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#6F695F;
+  --line:#E4DED3;--line2:#CEC6B8;
+  --p1:#B0451E;--p1-soft:#F5E5DC;--p2:#14706A;--p2-soft:#DDEEEA;--p3:#3B4C9E;--p3-soft:#E2E5F4;
+  --gold:#A87A22;--gold-soft:#F3EAD6;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --base:#8A8376;--new:#14706A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E9E4DA;overflow:hidden}
+body{color:var(--ink2);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);padding:46px 84px 52px;box-shadow:0 10px 40px rgba(40,30,10,.12)}
+.rule{width:56px;height:4px;background:var(--p1);border-radius:2px;margin-bottom:10px}
+.kicker{font:600 14.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+h1{font:700 37px/1.22 var(--serif);color:var(--ink);margin:6px 0 10px}
+.answer{background:var(--p2-soft);border-left:5px solid var(--p2);border-radius:0 12px 12px 0;padding:10px 22px;font-size:19.5px;line-height:1.45;color:var(--ink)}
+.answer b{color:var(--p2)}
+.cols{display:grid;grid-template-columns:960px 1fr;gap:32px;margin-top:16px}
+.view{background:var(--card);border:1px solid var(--line);border-radius:14px;height:310px;overflow:hidden}
+.view svg{width:100%;height:100%;display:block}
+.side{font-size:17px;line-height:1.5;display:flex;flex-direction:column;justify-content:space-between;padding:2px 0}
+.step{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--p2-soft);color:var(--p2);font:700 15px/30px var(--mono);text-align:center}
+.step.g .n{background:var(--p3-soft);color:var(--p3)}
+.step b{color:var(--ink)}
+code{font:.88em var(--mono);background:#EFEBE3;padding:1px 5px;border-radius:4px;color:var(--ink)}
+.charts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 20px 10px;display:flex;flex-direction:column}
+.card h3{font:700 18.5px var(--serif);color:var(--ink);margin:0 0 2px}
+.card .q{font-size:13.2px;color:var(--muted);margin:0 0 5px}
+.card.g{border-top:4px solid var(--p3)}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;margin:5.5px 0;font-size:14.5px}
+.row .lab{color:var(--muted);text-align:right;white-space:nowrap}
+.track{position:relative;height:24px;border-left:1px solid var(--line2)}
+.bar{position:absolute;left:0;top:3px;height:18px;border-radius:0 4px 4px 0}
+.val{position:absolute;top:2px;line-height:20px;font:600 14px var(--mono);color:var(--ink);white-space:nowrap}
+.subnote{margin-top:auto;padding-top:6px;font-size:12.6px;line-height:1.38;color:var(--muted);border-top:1px dashed var(--line)}
+.subnote b{color:var(--ink)}
+.foot{position:absolute;left:84px;right:84px;bottom:22px;font-size:13.4px;line-height:1.42;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
+@media (max-width:900px){
+  html,body{overflow:auto;height:auto}
+  #stage{position:static;width:auto;height:auto;transform:none!important}
+  .slide{position:relative;padding:28px 18px;box-shadow:none}
+  .cols,.charts{grid-template-columns:1fr}
+  .view{height:auto}.foot{position:static;margin-top:18px}
+  .side{gap:14px}
+}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{overflow:visible;height:auto;background:#fff}
+  #stage{position:static;transform:none!important}
+  .slide{position:relative;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide" aria-label="v3 20k 起点库采样与减浪费优化一页说明">
+  <div class="rule"></div>
+  <div class="kicker">E-10 · v3 起点库加速（路线 2 / 20k 采样与减浪费）· a2r Issue #713 · PR #696 · Ready 待合入</div>
+  <h1>砍掉四处“算完就扔”的超算：Home 采源快 22.6 倍，派生少算一半</h1>
+  <div class="answer"><b>有效。</b>守住 20,000 行仓库标准与 300 条成功轨下限，不缩减随机化覆盖：只把必被丢弃的无效计算砍干净，最终选入的 20,000 行与旧版全量重放 100% 逐位一致。</div>
+
+  <div class="cols">
+    <div class="view">
+      <svg viewBox="0 0 960 316" role="img" aria-label="四阶段减浪费对比图：灰色为原流程实际保留部分、红褐色虚线为算完就扔的超量浪费，青绿色为 PR #696 精准收口后的计算量">
+        <rect x="0" y="0" width="960" height="316" fill="#FFFFFF"/>
+
+        <!-- Header + Legend -->
+        <text x="24" y="34" font-size="17" font-weight="700" fill="#1C1B18" font-family="Noto Serif SC,Songti SC,serif">四处超量浪费（原来 vs 现在 PR #696）</text>
+        <rect x="556" y="21" width="12" height="12" rx="2" fill="#8A8376"/>
+        <text x="574" y="32" font-size="12.5" fill="#6F695F">旧版有用计算</text>
+        <rect x="668" y="21" width="12" height="12" rx="2" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="3 2"/>
+        <text x="686" y="32" font-size="12.5" fill="#B0451E">算完直接扔掉</text>
+        <rect x="782" y="21" width="12" height="12" rx="2" fill="#14706A"/>
+        <text x="800" y="32" font-size="12.5" fill="#14706A">PR #696 精准收口</text>
+
+        <line x1="24" y1="46" x2="936" y2="46" stroke="#E4DED3"/>
+
+        <!-- Row 1: Stage 5 home-sources (Biggest win first!) -->
+        <text x="24" y="75" font-size="14" font-weight="700" fill="#1C1B18">① Stage 5 Home 采源</text>
+        <text x="24" y="93" font-size="12.2" fill="#6F695F">评测只要 t=0 状态</text>
+        <!-- Old bar: tiny useful t=0 + huge wasted rollout -->
+        <rect x="196" y="60" width="24" height="18" rx="3" fill="#8A8376"/>
+        <rect x="222" y="60" width="510" height="18" rx="3" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="476" y="73" font-size="12" font-weight="600" fill="#B0451E" text-anchor="middle">对 1,024 提案跑完 ~86 min 专家 rollout 后全部丢弃</text>
+        <!-- New bar -->
+        <rect x="196" y="83" width="24" height="18" rx="3" fill="#14706A"/>
+        <text x="230" y="96" font-size="12.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,monospace">--home_only：摆位落定即存（快 22.6× · 盘占省 260×）</text>
+
+        <line x1="24" y1="112" x2="936" y2="112" stroke="#EFEAE2"/>
+
+        <!-- Row 2: Stage 4 replay_stop -->
+        <text x="24" y="140" font-size="14" font-weight="700" fill="#1C1B18">② Stage 4 派生重放</text>
+        <text x="24" y="158" font-size="12.2" fill="#6F695F">最终裁至 20,000 行</text>
+        <!-- Old bar: 10k-18k kept + 2k-10k discarded -->
+        <rect x="196" y="125" width="290" height="18" rx="3" fill="#8A8376"/>
+        <rect x="488" y="125" width="244" height="18" rx="3" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="610" y="138" font-size="12" font-weight="600" fill="#B0451E" text-anchor="middle">首窗写死 rate=1.0，多算 9–50% 再裁尾</text>
+        <!-- New bar -->
+        <rect x="196" y="148" width="290" height="18" rx="3" fill="#14706A"/>
+        <text x="496" y="161" font-size="12.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,monospace">首窗按上界 2.0，2–3 窗停在 20k 边界（结果 100% 逐位一致）</text>
+
+        <line x1="24" y1="177" x2="936" y2="177" stroke="#EFEAE2"/>
+
+        <!-- Row 3: Stage 2 full_build write -->
+        <text x="24" y="205" font-size="14" font-weight="700" fill="#1C1B18">③ Stage 2 名义写盘</text>
+        <text x="24" y="223" font-size="12.2" fill="#6F695F">nominal/cache.pt</text>
+        <rect x="196" y="190" width="220" height="18" rx="3" fill="#8A8376"/>
+        <rect x="418" y="190" width="314" height="18" rx="3" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="575" y="203" font-size="12" font-weight="600" fill="#B0451E" text-anchor="middle">全写 40k–60k 行候选，下游立刻裁掉 50–66% 尾部</text>
+        <rect x="196" y="213" width="220" height="18" rx="3" fill="#14706A"/>
+        <text x="426" y="226" font-size="12.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,monospace">仅落盘 20k 整轨前缀（省 50–66% 盘/存，drift 精准测入库行）</text>
+
+        <line x1="24" y1="242" x2="936" y2="242" stroke="#EFEAE2"/>
+
+        <!-- Row 4: Stage 1 train-sources -->
+        <text x="24" y="270" font-size="14" font-weight="700" fill="#1C1B18">④ Stage 1 采源停机</text>
+        <text x="24" y="288" font-size="12.2" fill="#6F695F">预算 v1 → v2</text>
+        <rect x="196" y="255" width="380" height="18" rx="3" fill="#8A8376"/>
+        <rect x="578" y="255" width="154" height="18" rx="3" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="655" y="268" font-size="12" font-weight="600" fill="#B0451E" text-anchor="middle">高成功率干等 5 轮空转</text>
+        <rect x="196" y="278" width="380" height="18" rx="3" fill="#14706A"/>
+        <text x="586" y="291" font-size="12.5" font-weight="700" fill="#14706A" font-family="JetBrains Mono,monospace">30k 名义行护航短轨 + 稳窗早停（省 14–29% 轮次）</text>
+      </svg>
+    </div>
+
+    <div class="side">
+      <div class="step"><div class="n">1</div><div><b>问题</b>：T9 名义筛取消后流水线仍在超算：Home 库只要 <code>t=0</code> 却跑完整专家轨迹；Stage 4 首窗写死 <code>rate=1.0</code> 重放满 20k 再裁尾；高成功率采源干等 5 轮空转。</div></div>
+      <div class="step"><div class="n">2</div><div><b>改动</b>：<code>home-sources</code> 默认 <code>--home_only</code> 跳 rollout；<code>replay_stop</code> 首窗按上界 <code>2.0</code> 逐窗收口；Stage 2 落盘 20k 前缀；Stage 1 用 <code>v2</code> 稳窗停机并加 30k 名义行护航短轨。</div></div>
+      <div class="step g"><div class="n">3</div><div><b>可推广与解耦</b>：纯 20k 采样/预算逻辑（10 文件 <code>+203/-45</code>，<b>不含 MPS 代码</b>），与路线 1（PR <code>#709</code>）完全正交；向下兼容历史 <code>v1</code> 库，需要旧 rollout 时一行配置即回退。</div></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card" id="c1">
+      <h3>Stage 5 Home 采源（2 轮 × 64）</h3>
+      <p class="q">墙钟秒数 · 越短越好（RTX 5090 真机）</p>
+      <div class="subnote"><b>单轮 ~49×（16 轮约 86.5→2 min）</b> · 磁盘 19.88→0.076 MB（省 260.6×）</div>
+    </div>
+    <div class="card" id="c2">
+      <h3>Stage 4 实际重放行数（终库 20,000 行）</h3>
+      <p class="q">重放名义行数 · 越短越好</p>
+      <div class="subnote"><b>选入的 20,000 行与旧版 100% 逐位一致</b>（<code>torch.equal</code> 全通过）</div>
+    </div>
+    <div class="card g" id="c3">
+      <h3>Stage 1 采源轮次（10:1 偏斜 5 种子）</h3>
+      <p class="q">64-提案轮次 · 越短越好（XY 格 0 损失）</p>
+      <div class="subnote"><b>90% 省 28.9%、50% 省 13.6%</b> · 60 步短轨补足池深，XY 熵反升 0.898→0.926</div>
+    </div>
+  </div>
+
+  <div class="foot">条件：左图为 RTX 5090 / Isaac Sim 5.1 配对 A/B 真机实测（<code>insert/insert_atb1_connector d7s480</code>，2 轮，Round 0 逐张量差 <code>0.000e+00</code>，A11 0 溢出）；中/右图为离线确定性重放对照与 5-seed 10:1 偏斜网格蒙特卡洛验证，尚未与 PR #709 合并后跑全量 20k 端到端真机计时；<code>e10_v3_single.py</code> 兼容 <code>v1/v2</code> 双版本。</div>
+</section>
+
+</div>
+<script>
+(() => {
+"use strict";
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900) * 0.96;
+  document.getElementById("stage").style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", fit);
+
+const COL = { b: "var(--base)", n: "var(--new)", f: "var(--p3)" };
+function bars(id, rows, max, fmt) {
+  const el = document.getElementById(id);
+  const sub = el.querySelector(".subnote");
+  for (const [k, name, v] of rows) {
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = `<div class="lab">${name}</div><div class="track"></div>`;
+    const t = r.lastChild, w = Math.max(v / max * 56, 1.8);
+    t.innerHTML = `<div class="bar" title="${name}：${fmt(v)}" style="width:${w}%;background:${COL[k]}"></div><span class="val" style="left:calc(${w}% + 8px)">${fmt(v)}</span>`;
+    el.insertBefore(r, sub);
+  }
+}
+bars("c1", [["b", "原完整rollout", 662.45], ["n", "--home_only", 29.32]], 680, v => v.toFixed(1) + " s" + (v < 50 ? " · ×22.6" : ""));
+bars("c2", [["b", "原全跑 20k", 20000], ["n", "30% 派生率", 15400], ["f", "100% 派生率", 10000]], 20500, v => v.toLocaleString("en-US") + (v === 15400 ? " (-23%)" : v === 10000 ? " (-50%)" : ""));
+bars("c3", [["b", "90%高成 v1", 9.0], ["n", "90%高成 v2", 6.4], ["f", "50%中成 v2", 10.2]], 12.2, v => v.toFixed(1) + " 轮" + (v === 6.4 ? " (-28.9%)" : v === 10.2 ? " (原11.8)" : ""));
+
+fit();
+})();
+</script>
+</body>
+</html>
