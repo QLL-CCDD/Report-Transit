@@ -136,8 +136,9 @@ details.fold summary{font-weight:700;font-size:14.2px;color:var(--ink);cursor:po
       <a href="#axis5" data-axis-theme="ax5">⑤ 做 Bench</a>
       <a href="#videos" data-axis-theme="ax1">对比视频</a>
       <a href="#ledger" data-axis-theme="ax3">完整数据表</a>
+      <a href="#wave7-real-physics" data-axis-theme="ax1">Wave 7 真物理</a>
     </nav>
-    <span class="ts-pill">36 组实测 · 2026-12-02 16:02</span>
+    <span class="ts-pill">含 Wave 7 · 2026-12-04</span>
   </header>
 
   <main>
@@ -887,6 +888,34 @@ details.fold summary{font-weight:700;font-size:14.2px;color:var(--ink);cursor:po
       </details>
       <p class="note">更新时间：2026-12-02 16:02 CST · 已收录最新完结的 W6-C2 审计数据与 T6 双端精插数据。</p>
     </section>
+
+<!-- WAVE7_IDEA_START -->
+    <section class="slide" id="wave7-real-physics" data-axis-theme="ax1">
+      <div class="kicker">2026-12-04 最新续篇 · 真实物理低摩擦（dc44a33f · 34.5 cm）对照 &amp; Draft PR #751</div>
+      <h2>Wave 7：切回 34.5 cm 真低摩擦基准后，BC+RL 与 Pure-RL 同场压测 &amp; 4 个顶会新 Idea</h2>
+      <div class="callout">
+        <b>完整图文、训练曲线、v1–v8 排错记录与跨机续跑 Prompt 已更新至专题页：</b>
+        <a href="bimanual-bc-rl-exploration-2026-12-03.html#stage5"><b>查看《BC+RL vs 纯 RL 探索专题 · 第五~七部分》→</b></a>
+        （对应实验分支 <code>Arcueid_expriment_bcrl</code> · GitHub Draft PR <a href="https://github.com/Shiki42/a2r/pull/751" target="_blank"><b>Shiki42/a2r#751</b></a>）
+      </div>
+      <div class="g3">
+        <div class="card">
+          <span class="label">1. 为什么切真物理后会卡死？</span>
+          <p class="small">① 原高摩擦遮住了动作慢与夹爪漏气问题，切回真实低摩擦（0.45/0.38）+ 34.5 cm 后，旧 Track A 被限速锁死在 563.8 步；② 专家 J6 翻转双模态使纯 BC 归零；③ 抓出框架 Bug：<code>evaluate_fixed_home_bank_inplace()</code> 漏恢复 <code>was_lifted</code> 引发 <b>156–199 例假死</b>（修后清零）。</p>
+        </div>
+        <div class="card">
+          <span class="label">2. Demo-Bridge + 门控 KL 首战告捷</span>
+          <p class="small">用 <b>7 分钟 2,250 行 Demo-Bridge</b> + <b>优势门控共/差模 KL（<code>kl_adv_gate_pos=0.10</code>）</b> 跑 350 轮（<code>v8 Phase 1</code>），达到 <b>Fixed-200 94.5% / Seed-7001 93.75%（352.6 步，提速 1.78×）</b>，且抖动 <b>0.17</b>（胜 Pure-RL 0.23）、紧夹 <b>15.4/14.3 mm</b>（胜左爪松张 21.8 mm）、悬空 <b>9.10 cm</b>（胜 6.94 cm）。</p>
+        </div>
+        <div class="card">
+          <span class="label">3. 尚未完成 &amp; 4 个空白论文 Idea</span>
+          <p class="small">① 眼前还差最后 ~50 步压缩到 ≤290 步（攻 S1 10s）及渐进 OU（攻 S2）；② 提炼 4 个现有顶会尚未解决的空白方向：<b>速度自适应流形锚定</b>、<b>锁存感知极简十分位桥</b>、<b>胜率门控渐进抗扰 + 8 帧手感记忆</b>、<b>安全–速度–恢复三维审计 Bench</b>。</p>
+        </div>
+      </div>
+      <p class="note">更新时间：2026-12-04 · 详细四维压测对比表、曲线图与跨机器续跑 Prompt 见 <a href="bimanual-bc-rl-exploration-2026-12-03.html#stage5">bimanual-bc-rl-exploration-2026-12-03.html</a>。</p>
+    </section>
+<!-- WAVE7_IDEA_END -->
+
   </main>
 </div>
 
