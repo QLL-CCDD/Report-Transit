@@ -1,0 +1,21 @@
+{
+  "track": "physx_fem",
+  "build_s": 3.18,
+  "total_steps": 295,
+  "pinch_width_mm": 78.46,
+  "pinch_compression_pct": 0.0,
+  "pinch_jaw_force_n": 0.0,
+  "lift_com_z_mm": 15.5,
+  "lift_success": false,
+  "wipe_board_force_mean_n": 0.0,
+  "wipe_board_force_peak_n": 0.0,
+  "wipe_bottom_contact_frac_mean": 0.667,
+  "wipe_tilt_mean_deg": 0.0,
+  "wipe_tilt_max_deg": 0.0,
+  "wiped_stain_fraction_final": 0.0,
+  "min_tet_J_episode": 1.0,
+  "post_release_width_mm": 75.33,
+  "post_release_min_z_rel_board_mm": -15.395,
+  "video_path": "demo_out/sponge_physx_fem.mp4",
+  "keyframes_path": "demo_out/keyframes_physx_fem.png"
+}
