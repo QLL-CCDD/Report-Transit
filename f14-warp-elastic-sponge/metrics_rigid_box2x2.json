@@ -1,0 +1,21 @@
+{
+  "track": "rigid_box2x2",
+  "build_s": 3.02,
+  "total_steps": 292,
+  "pinch_width_mm": 70.7,
+  "pinch_compression_pct": 0.0,
+  "pinch_jaw_force_n": 10.0,
+  "lift_com_z_mm": 62.2,
+  "lift_success": true,
+  "wipe_board_force_mean_n": 4.29,
+  "wipe_board_force_peak_n": 19.13,
+  "wipe_bottom_contact_frac_mean": 0.917,
+  "wipe_tilt_mean_deg": 0.21,
+  "wipe_tilt_max_deg": 0.47,
+  "wiped_stain_fraction_final": 0.6579,
+  "min_tet_J_episode": 1.0,
+  "post_release_width_mm": 70.7,
+  "post_release_min_z_rel_board_mm": -0.164,
+  "video_path": "demo_out/sponge_rigid_box2x2.mp4",
+  "keyframes_path": "demo_out/keyframes_rigid_box2x2.png"
+}
