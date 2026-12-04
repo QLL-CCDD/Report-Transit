@@ -1,0 +1,2624 @@
+{
+  "expert_kind": "keyframe",
+  "git": {
+    "commit": "39e0bc8e5d9e9a857d9e683175d6131d18f003f8",
+    "dirty": false
+  },
+  "robot_usd": {
+    "path": "/root/contact_rl/piperx_pads_camera075_box_v1/piperx_pads.usd",
+    "physics_layer_sha256": "0817eabaf9c1be7dd5a971b47eeb402efba09ff259580e6cc1789199fad61342"
+  },
+  "cfg_overrides": [],
+  "factory_contract": {
+    "version": 1,
+    "adapter_settings": {}
+  },
+  "render_layout": {
+    "version": 1,
+    "cycle_codes": [
+      0
+    ],
+    "min_num_envs": 1,
+    "source_env_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "source_num_envs": 128,
+    "instance_split": "train",
+    "custom_instances": null,
+    "slots": [
+      {
+        "name": "target",
+        "usd_paths": [
+          "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda"
+        ],
+        "instance_ids": [
+          "assets:kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda"
+        ],
+        "source_instances": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "args": {
+    "mode": "full_sources",
+    "task": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+    "output": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s0",
+    "split": "train",
+    "num_envs": 128,
+    "rounds": 8,
+    "seed": 27001,
+    "seeds": "",
+    "hold_only": false,
+    "save_build_failures": false,
+    "skip_hold": false,
+    "time_limit_s": 0.0,
+    "dex_json": "",
+    "resume": false,
+    "reuse_shards": "",
+    "reuse_log": "",
+    "build_json": "",
+    "source_mode": null,
+    "perturb_scheme": "gaussian",
+    "physics": "d7",
+    "cache": "",
+    "stage_groups": "",
+    "target_per_group": 3000,
+    "test_source": "",
+    "train_manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/manifest.json",
+    "redraw_max": 9,
+    "forces_N": "0,1,5,10,20,40,80,120,160,240",
+    "pulse_s": 0.1,
+    "recovery_s": 1.0,
+    "series": "",
+    "torques_Nm": "0,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5",
+    "flange_forces_N": "",
+    "flange_torques_Nm": "",
+    "pulse_steps": 3,
+    "scan_rounds": 1,
+    "relocation_mode": "reachable",
+    "map_resolution": "5,5,8",
+    "map_cache": "",
+    "parents": 16,
+    "target_per_type": 1000,
+    "perturb_only": false,
+    "parents_per_type": 0,
+    "augment_types": "",
+    "filter_types": "",
+    "hold_steps": 300,
+    "eval_types": "",
+    "trace_envs": 0,
+    "home_approach_probe": false,
+    "home_approach_path": false,
+    "home_placement": "spec",
+    "steps": 0,
+    "expert": "auto",
+    "plan_workers": -1,
+    "policies": "hold,expert",
+    "search": "",
+    "keyframes": "",
+    "placements": "",
+    "refs": 2,
+    "waypoints": 40,
+    "margin": 0.05,
+    "max_jump": 0.6,
+    "grid_step": 0.02,
+    "heights": "0.02,0.05,0.10,0.20",
+    "samples": 4000000,
+    "specs": "",
+    "stride": 10,
+    "workspace": "",
+    "sources": "",
+    "settle_steps": 30,
+    "coverage_reference": "",
+    "home_rollouts": 0,
+    "home_rows": "",
+    "min_complete_sources": 0,
+    "home_only": false,
+    "home_snapshots_only": false,
+    "points_per_group": 10,
+    "n_sources": 1000,
+    "home_xy_strata": false,
+    "bounded_train": false,
+    "seed_sources": "",
+    "round_start": 0,
+    "round_end": 2,
+    "home_only_shards": true,
+    "grasp_screen": "",
+    "grasp_labels": "",
+    "derived_expert_eval_rate": 1.0,
+    "shard_index": 0,
+    "shard_count": 1,
+    "rng_scheme": "auto",
+    "no_pack_derived": false,
+    "per_stage": 1000,
+    "eval_per_stage": 200,
+    "perturb_json": "",
+    "contact_unperturbed": false,
+    "displace_json": "",
+    "tau_step": 20,
+    "tiers": 16,
+    "per_cell": 400,
+    "eval_per_cell": 40,
+    "wide_fraction": 0.15,
+    "wide_scale": 2.0,
+    "near_steps": 60,
+    "source_kind": "",
+    "staged_sources": "",
+    "set": [],
+    "enable_cameras": false,
+    "xr": false,
+    "device": "cuda:0",
+    "cpu": false,
+    "verbose": false,
+    "info": false,
+    "rendering_mode": null,
+    "kit_args": "",
+    "anim_recording_enabled": false,
+    "anim_recording_start_time": 0,
+    "anim_recording_stop_time": 10,
+    "headless": true,
+    "hide_ui": true,
+    "create_new_stage": false,
+    "physics_gpu": 0,
+    "active_gpu": 0
+  },
+  "factory_task": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+  "factory_identity": {
+    "task": "wipe_cutting_board_with_elastic_sponge",
+    "spec_path": "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/a2r/benchmark/contact_rl/configs/tasks/kitchen/wipe_cutting_board_with_elastic_sponge.yaml",
+    "frozen_hash": "5fa23f4824a2519b59d31407ccffa1158994c8ffddb117a7740741ce6e0fe483",
+    "physics": "d7",
+    "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
+    "schema": "contact_task/v1",
+    "interfaces_version": 1,
+    "impl": "spec",
+    "view_digest": "0000704f6eeaa9de3b797edb4afd2c900e42b976e306d6dd5d639463e3dae135",
+    "collision_digest": "95f8279dc333cb892e358f96957a3981a585e557919851142e305b1e3d5e9730"
+  },
+  "collision": null,
+  "resolved_physics": {
+    "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
+    "separate_restore": true,
+    "object_solver_iterations": 32,
+    "gpu_buffers": {
+      "gpu_collision_stack_size": 268435456,
+      "gpu_found_lost_aggregate_pairs_capacity": 1048576,
+      "gpu_found_lost_pairs_capacity": 524288,
+      "gpu_heap_capacity": 33554432,
+      "gpu_max_num_partitions": 1,
+      "gpu_max_particle_contacts": 1048576,
+      "gpu_max_rigid_contact_count": 262144,
+      "gpu_max_rigid_patch_count": 131072,
+      "gpu_max_soft_body_contacts": 1048576,
+      "gpu_temp_buffer_capacity": 16777216,
+      "gpu_total_aggregate_pairs_capacity": 524288
+    },
+    "collision_stack_per_env": 0
+  },
+  "home_eligibility": "settled_in_workspace_spec_keyframes_and_pregrasp_reach_v2",
+  "format": "a2r.full-trajectory-source.v3",
+  "reset_scheme": {
+    "version": 3,
+    "name": "full_trajectory_deciles",
+    "groups": 1,
+    "selection": "t0",
+    "points_per_group": 1,
+    "max_points_per_trajectory": 1,
+    "short_group_policy": "all available distinct nonterminal frames; empty groups stay empty",
+    "group_assignment": "t0 only",
+    "perturbation": false
+  },
+  "source_origin": "home_open_gripper_natural_objects",
+  "stride": 1,
+  "seed": 27001,
+  "collection_round_seeds": [
+    2700181003,
+    2700181004,
+    2700181005,
+    2700181006,
+    2700181007,
+    2700181008,
+    2700181009,
+    2700181010
+  ],
+  "settle_steps": 30,
+  "control_dt": 0.03333333333333333,
+  "workspace_policy": {
+    "base_clearance_m": 0.15,
+    "front_half_angle_deg": 90,
+    "frame": "robot_root_positive_x",
+    "geometry": "conservative_body_aabb",
+    "geometry_selection": "physical_colliders_and_surface_meshes_v1"
+  },
+  "declared_reset_types": [
+    "pregrasp",
+    "p25",
+    "p50",
+    "p75"
+  ],
+  "split": "train",
+  "task": "wipe_cutting_board_with_elastic_sponge",
+  "train_manifest": {
+    "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/manifest.json",
+    "sha256": "aafe4f09fb0f2d0c2b65524e160c7e95d39647be37b03c29144215e46ed681c2",
+    "collection_round_seeds": [
+      1700151003,
+      1700151004,
+      1700151005,
+      1700151006,
+      1700151007,
+      1700151008
+    ]
+  },
+  "collection_complete": true,
+  "admission": "raw RL reset snapshots; no S3/S6 or dataset admission decision",
+  "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+  },
+  "home_workspace_override": null,
+  "home_only_shards": true,
+  "completed_rounds": 8,
+  "requested_rounds": 8,
+  "interrupted_by_time_limit": false,
+  "home_funnel": {
+    "proposals": 1024,
+    "physical_valid": 844,
+    "feasible": 656,
+    "success": 620,
+    "feasibility_fraction_of_physical": 0.7772511848341233,
+    "planner_rejections": {
+      "ik": 124,
+      "pregrasp_start_ik": 5,
+      "grasp_ik": 59
+    },
+    "invalid_unsettled": 0,
+    "invalid_workspace_after_settle": 180
+  },
+  "merged_shards": [
+    {
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s0",
+      "round_range": [
+        0,
+        2
+      ],
+      "provenance_sha256": "2381dfd5cf5d4ff04c63a111a27b0aa72efe7fdb66f2a4e082b444f58b386633"
+    },
+    {
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s1",
+      "round_range": [
+        2,
+        4
+      ],
+      "provenance_sha256": "5562c85e69fe2a2de8c88d6f84a50e4607d27bf70481e58b3582547cafb53bd3"
+    },
+    {
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s2",
+      "round_range": [
+        4,
+        6
+      ],
+      "provenance_sha256": "4a86bc1898fcedf89c9e72ffa3311e828dd5c572fcfa554480539114629d86fc"
+    },
+    {
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s3",
+      "round_range": [
+        6,
+        8
+      ],
+      "provenance_sha256": "36be914b340328012293e3e1c687a0e7310edf600e3157276eb1f687b56ffd32"
+    }
+  ],
+  "source_provenance_path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/full_sources_provenance.json",
+  "source_provenance_sha256": "ad4096e1f25cee0daae1771445404d351b63cc03aad020ab0ffd2996657ce913",
+  "source_files": [
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0000.pt",
+      "sha256": "aa1a02c84103e314bcab8faef78d6b036644f33e0947bd8b501cdc90b918a952",
+      "round_seed": 2700181003
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0001.pt",
+      "sha256": "2e2e2f8646012e7c00f1777ba2132c4608085d1367667d9509d5082b1ad517ee",
+      "round_seed": 2700181004
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0002.pt",
+      "sha256": "1be79d4baee911cecbc7e7ced7dc6beb66328b914624394787a37c5e7270403e",
+      "round_seed": 2700181005
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0003.pt",
+      "sha256": "f33198e937a74f2f675fda24490d08cbdf6ea661d69493c2963a30128a262ffd",
+      "round_seed": 2700181006
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0004.pt",
+      "sha256": "43bd7e173da050aaeaa2b093caa429f3a825aea219f0058bb961ba788e1c515f",
+      "round_seed": 2700181007
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0005.pt",
+      "sha256": "70678ff19c7af3ff80785b82f3081744a8082a408c682b9f49a118ba4e94135b",
+      "round_seed": 2700181008
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0006.pt",
+      "sha256": "14f8b8549cd209e349c8b818079c08dda89ed884ba3fd2d03ab715fbbbc06b2f",
+      "round_seed": 2700181009
+    },
+    {
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0007.pt",
+      "sha256": "443defbf12a82a005959a341eadd71cfef2667eec74d6273669764e22a97475f",
+      "round_seed": 2700181010
+    }
+  ],
+  "sources_selected": 0,
+  "entries": 656,
+  "source_mode": "full_home_evaluation",
+  "success_filter": false,
+  "per_type": {
+    "pregrasp": 656
+  },
+  "per_sgs_group": {
+    "0": 656
+  },
+  "per_instance_sgs_group": {
+    "0": {
+      "0": 656
+    }
+  },
+  "trajectory_group_counts": {
+    "0": [
+      1
+    ],
+    "4": [
+      1
+    ],
+    "5": [
+      1
+    ],
+    "7": [
+      1
+    ],
+    "8": [
+      1
+    ],
+    "10": [
+      1
+    ],
+    "11": [
+      1
+    ],
+    "12": [
+      1
+    ],
+    "14": [
+      1
+    ],
+    "16": [
+      1
+    ],
+    "17": [
+      1
+    ],
+    "19": [
+      1
+    ],
+    "20": [
+      1
+    ],
+    "21": [
+      1
+    ],
+    "22": [
+      1
+    ],
+    "24": [
+      1
+    ],
+    "25": [
+      1
+    ],
+    "27": [
+      1
+    ],
+    "28": [
+      1
+    ],
+    "29": [
+      1
+    ],
+    "31": [
+      1
+    ],
+    "32": [
+      1
+    ],
+    "34": [
+      1
+    ],
+    "35": [
+      1
+    ],
+    "36": [
+      1
+    ],
+    "38": [
+      1
+    ],
+    "39": [
+      1
+    ],
+    "40": [
+      1
+    ],
+    "42": [
+      1
+    ],
+    "43": [
+      1
+    ],
+    "45": [
+      1
+    ],
+    "46": [
+      1
+    ],
+    "49": [
+      1
+    ],
+    "51": [
+      1
+    ],
+    "52": [
+      1
+    ],
+    "53": [
+      1
+    ],
+    "55": [
+      1
+    ],
+    "56": [
+      1
+    ],
+    "57": [
+      1
+    ],
+    "60": [
+      1
+    ],
+    "61": [
+      1
+    ],
+    "62": [
+      1
+    ],
+    "64": [
+      1
+    ],
+    "65": [
+      1
+    ],
+    "66": [
+      1
+    ],
+    "67": [
+      1
+    ],
+    "68": [
+      1
+    ],
+    "69": [
+      1
+    ],
+    "72": [
+      1
+    ],
+    "74": [
+      1
+    ],
+    "75": [
+      1
+    ],
+    "76": [
+      1
+    ],
+    "77": [
+      1
+    ],
+    "78": [
+      1
+    ],
+    "80": [
+      1
+    ],
+    "81": [
+      1
+    ],
+    "82": [
+      1
+    ],
+    "83": [
+      1
+    ],
+    "84": [
+      1
+    ],
+    "86": [
+      1
+    ],
+    "87": [
+      1
+    ],
+    "88": [
+      1
+    ],
+    "89": [
+      1
+    ],
+    "92": [
+      1
+    ],
+    "97": [
+      1
+    ],
+    "98": [
+      1
+    ],
+    "99": [
+      1
+    ],
+    "100": [
+      1
+    ],
+    "102": [
+      1
+    ],
+    "106": [
+      1
+    ],
+    "107": [
+      1
+    ],
+    "108": [
+      1
+    ],
+    "109": [
+      1
+    ],
+    "111": [
+      1
+    ],
+    "112": [
+      1
+    ],
+    "115": [
+      1
+    ],
+    "116": [
+      1
+    ],
+    "117": [
+      1
+    ],
+    "118": [
+      1
+    ],
+    "119": [
+      1
+    ],
+    "121": [
+      1
+    ],
+    "123": [
+      1
+    ],
+    "124": [
+      1
+    ],
+    "125": [
+      1
+    ],
+    "127": [
+      1
+    ],
+    "131": [
+      1
+    ],
+    "132": [
+      1
+    ],
+    "133": [
+      1
+    ],
+    "134": [
+      1
+    ],
+    "136": [
+      1
+    ],
+    "137": [
+      1
+    ],
+    "138": [
+      1
+    ],
+    "139": [
+      1
+    ],
+    "140": [
+      1
+    ],
+    "141": [
+      1
+    ],
+    "143": [
+      1
+    ],
+    "144": [
+      1
+    ],
+    "146": [
+      1
+    ],
+    "148": [
+      1
+    ],
+    "150": [
+      1
+    ],
+    "151": [
+      1
+    ],
+    "153": [
+      1
+    ],
+    "154": [
+      1
+    ],
+    "155": [
+      1
+    ],
+    "160": [
+      1
+    ],
+    "162": [
+      1
+    ],
+    "163": [
+      1
+    ],
+    "164": [
+      1
+    ],
+    "166": [
+      1
+    ],
+    "167": [
+      1
+    ],
+    "168": [
+      1
+    ],
+    "169": [
+      1
+    ],
+    "172": [
+      1
+    ],
+    "174": [
+      1
+    ],
+    "175": [
+      1
+    ],
+    "176": [
+      1
+    ],
+    "177": [
+      1
+    ],
+    "179": [
+      1
+    ],
+    "183": [
+      1
+    ],
+    "184": [
+      1
+    ],
+    "186": [
+      1
+    ],
+    "189": [
+      1
+    ],
+    "190": [
+      1
+    ],
+    "191": [
+      1
+    ],
+    "192": [
+      1
+    ],
+    "195": [
+      1
+    ],
+    "196": [
+      1
+    ],
+    "197": [
+      1
+    ],
+    "198": [
+      1
+    ],
+    "200": [
+      1
+    ],
+    "201": [
+      1
+    ],
+    "202": [
+      1
+    ],
+    "203": [
+      1
+    ],
+    "204": [
+      1
+    ],
+    "205": [
+      1
+    ],
+    "206": [
+      1
+    ],
+    "207": [
+      1
+    ],
+    "208": [
+      1
+    ],
+    "209": [
+      1
+    ],
+    "210": [
+      1
+    ],
+    "211": [
+      1
+    ],
+    "214": [
+      1
+    ],
+    "215": [
+      1
+    ],
+    "216": [
+      1
+    ],
+    "217": [
+      1
+    ],
+    "218": [
+      1
+    ],
+    "219": [
+      1
+    ],
+    "221": [
+      1
+    ],
+    "223": [
+      1
+    ],
+    "225": [
+      1
+    ],
+    "226": [
+      1
+    ],
+    "227": [
+      1
+    ],
+    "229": [
+      1
+    ],
+    "230": [
+      1
+    ],
+    "231": [
+      1
+    ],
+    "232": [
+      1
+    ],
+    "236": [
+      1
+    ],
+    "239": [
+      1
+    ],
+    "240": [
+      1
+    ],
+    "241": [
+      1
+    ],
+    "243": [
+      1
+    ],
+    "246": [
+      1
+    ],
+    "247": [
+      1
+    ],
+    "248": [
+      1
+    ],
+    "249": [
+      1
+    ],
+    "250": [
+      1
+    ],
+    "253": [
+      1
+    ],
+    "254": [
+      1
+    ],
+    "255": [
+      1
+    ],
+    "256": [
+      1
+    ],
+    "258": [
+      1
+    ],
+    "259": [
+      1
+    ],
+    "260": [
+      1
+    ],
+    "262": [
+      1
+    ],
+    "263": [
+      1
+    ],
+    "267": [
+      1
+    ],
+    "268": [
+      1
+    ],
+    "269": [
+      1
+    ],
+    "270": [
+      1
+    ],
+    "271": [
+      1
+    ],
+    "272": [
+      1
+    ],
+    "273": [
+      1
+    ],
+    "275": [
+      1
+    ],
+    "278": [
+      1
+    ],
+    "280": [
+      1
+    ],
+    "281": [
+      1
+    ],
+    "282": [
+      1
+    ],
+    "283": [
+      1
+    ],
+    "284": [
+      1
+    ],
+    "285": [
+      1
+    ],
+    "286": [
+      1
+    ],
+    "287": [
+      1
+    ],
+    "288": [
+      1
+    ],
+    "291": [
+      1
+    ],
+    "292": [
+      1
+    ],
+    "293": [
+      1
+    ],
+    "294": [
+      1
+    ],
+    "295": [
+      1
+    ],
+    "297": [
+      1
+    ],
+    "298": [
+      1
+    ],
+    "299": [
+      1
+    ],
+    "300": [
+      1
+    ],
+    "301": [
+      1
+    ],
+    "303": [
+      1
+    ],
+    "304": [
+      1
+    ],
+    "309": [
+      1
+    ],
+    "310": [
+      1
+    ],
+    "312": [
+      1
+    ],
+    "313": [
+      1
+    ],
+    "314": [
+      1
+    ],
+    "315": [
+      1
+    ],
+    "317": [
+      1
+    ],
+    "318": [
+      1
+    ],
+    "319": [
+      1
+    ],
+    "321": [
+      1
+    ],
+    "322": [
+      1
+    ],
+    "324": [
+      1
+    ],
+    "325": [
+      1
+    ],
+    "329": [
+      1
+    ],
+    "332": [
+      1
+    ],
+    "333": [
+      1
+    ],
+    "334": [
+      1
+    ],
+    "335": [
+      1
+    ],
+    "340": [
+      1
+    ],
+    "341": [
+      1
+    ],
+    "342": [
+      1
+    ],
+    "343": [
+      1
+    ],
+    "347": [
+      1
+    ],
+    "348": [
+      1
+    ],
+    "349": [
+      1
+    ],
+    "350": [
+      1
+    ],
+    "351": [
+      1
+    ],
+    "352": [
+      1
+    ],
+    "354": [
+      1
+    ],
+    "355": [
+      1
+    ],
+    "356": [
+      1
+    ],
+    "360": [
+      1
+    ],
+    "361": [
+      1
+    ],
+    "364": [
+      1
+    ],
+    "366": [
+      1
+    ],
+    "367": [
+      1
+    ],
+    "369": [
+      1
+    ],
+    "370": [
+      1
+    ],
+    "371": [
+      1
+    ],
+    "372": [
+      1
+    ],
+    "373": [
+      1
+    ],
+    "374": [
+      1
+    ],
+    "376": [
+      1
+    ],
+    "377": [
+      1
+    ],
+    "380": [
+      1
+    ],
+    "385": [
+      1
+    ],
+    "386": [
+      1
+    ],
+    "388": [
+      1
+    ],
+    "389": [
+      1
+    ],
+    "391": [
+      1
+    ],
+    "392": [
+      1
+    ],
+    "393": [
+      1
+    ],
+    "395": [
+      1
+    ],
+    "396": [
+      1
+    ],
+    "397": [
+      1
+    ],
+    "399": [
+      1
+    ],
+    "401": [
+      1
+    ],
+    "404": [
+      1
+    ],
+    "406": [
+      1
+    ],
+    "407": [
+      1
+    ],
+    "412": [
+      1
+    ],
+    "413": [
+      1
+    ],
+    "416": [
+      1
+    ],
+    "417": [
+      1
+    ],
+    "418": [
+      1
+    ],
+    "419": [
+      1
+    ],
+    "420": [
+      1
+    ],
+    "421": [
+      1
+    ],
+    "422": [
+      1
+    ],
+    "423": [
+      1
+    ],
+    "425": [
+      1
+    ],
+    "427": [
+      1
+    ],
+    "428": [
+      1
+    ],
+    "429": [
+      1
+    ],
+    "430": [
+      1
+    ],
+    "432": [
+      1
+    ],
+    "434": [
+      1
+    ],
+    "435": [
+      1
+    ],
+    "437": [
+      1
+    ],
+    "438": [
+      1
+    ],
+    "440": [
+      1
+    ],
+    "441": [
+      1
+    ],
+    "443": [
+      1
+    ],
+    "444": [
+      1
+    ],
+    "448": [
+      1
+    ],
+    "449": [
+      1
+    ],
+    "451": [
+      1
+    ],
+    "453": [
+      1
+    ],
+    "455": [
+      1
+    ],
+    "456": [
+      1
+    ],
+    "457": [
+      1
+    ],
+    "460": [
+      1
+    ],
+    "464": [
+      1
+    ],
+    "465": [
+      1
+    ],
+    "466": [
+      1
+    ],
+    "468": [
+      1
+    ],
+    "469": [
+      1
+    ],
+    "471": [
+      1
+    ],
+    "473": [
+      1
+    ],
+    "475": [
+      1
+    ],
+    "476": [
+      1
+    ],
+    "478": [
+      1
+    ],
+    "484": [
+      1
+    ],
+    "485": [
+      1
+    ],
+    "486": [
+      1
+    ],
+    "487": [
+      1
+    ],
+    "489": [
+      1
+    ],
+    "491": [
+      1
+    ],
+    "492": [
+      1
+    ],
+    "496": [
+      1
+    ],
+    "500": [
+      1
+    ],
+    "502": [
+      1
+    ],
+    "503": [
+      1
+    ],
+    "511": [
+      1
+    ],
+    "512": [
+      1
+    ],
+    "513": [
+      1
+    ],
+    "514": [
+      1
+    ],
+    "515": [
+      1
+    ],
+    "516": [
+      1
+    ],
+    "517": [
+      1
+    ],
+    "518": [
+      1
+    ],
+    "520": [
+      1
+    ],
+    "521": [
+      1
+    ],
+    "522": [
+      1
+    ],
+    "523": [
+      1
+    ],
+    "525": [
+      1
+    ],
+    "527": [
+      1
+    ],
+    "530": [
+      1
+    ],
+    "531": [
+      1
+    ],
+    "532": [
+      1
+    ],
+    "536": [
+      1
+    ],
+    "538": [
+      1
+    ],
+    "540": [
+      1
+    ],
+    "541": [
+      1
+    ],
+    "542": [
+      1
+    ],
+    "543": [
+      1
+    ],
+    "547": [
+      1
+    ],
+    "549": [
+      1
+    ],
+    "552": [
+      1
+    ],
+    "553": [
+      1
+    ],
+    "555": [
+      1
+    ],
+    "556": [
+      1
+    ],
+    "558": [
+      1
+    ],
+    "559": [
+      1
+    ],
+    "560": [
+      1
+    ],
+    "561": [
+      1
+    ],
+    "562": [
+      1
+    ],
+    "563": [
+      1
+    ],
+    "565": [
+      1
+    ],
+    "566": [
+      1
+    ],
+    "567": [
+      1
+    ],
+    "568": [
+      1
+    ],
+    "569": [
+      1
+    ],
+    "571": [
+      1
+    ],
+    "572": [
+      1
+    ],
+    "573": [
+      1
+    ],
+    "574": [
+      1
+    ],
+    "577": [
+      1
+    ],
+    "578": [
+      1
+    ],
+    "580": [
+      1
+    ],
+    "583": [
+      1
+    ],
+    "584": [
+      1
+    ],
+    "585": [
+      1
+    ],
+    "586": [
+      1
+    ],
+    "587": [
+      1
+    ],
+    "588": [
+      1
+    ],
+    "589": [
+      1
+    ],
+    "590": [
+      1
+    ],
+    "593": [
+      1
+    ],
+    "594": [
+      1
+    ],
+    "596": [
+      1
+    ],
+    "597": [
+      1
+    ],
+    "598": [
+      1
+    ],
+    "601": [
+      1
+    ],
+    "603": [
+      1
+    ],
+    "604": [
+      1
+    ],
+    "605": [
+      1
+    ],
+    "606": [
+      1
+    ],
+    "607": [
+      1
+    ],
+    "608": [
+      1
+    ],
+    "609": [
+      1
+    ],
+    "610": [
+      1
+    ],
+    "613": [
+      1
+    ],
+    "615": [
+      1
+    ],
+    "616": [
+      1
+    ],
+    "620": [
+      1
+    ],
+    "621": [
+      1
+    ],
+    "622": [
+      1
+    ],
+    "624": [
+      1
+    ],
+    "626": [
+      1
+    ],
+    "628": [
+      1
+    ],
+    "629": [
+      1
+    ],
+    "632": [
+      1
+    ],
+    "633": [
+      1
+    ],
+    "634": [
+      1
+    ],
+    "635": [
+      1
+    ],
+    "637": [
+      1
+    ],
+    "639": [
+      1
+    ],
+    "641": [
+      1
+    ],
+    "645": [
+      1
+    ],
+    "647": [
+      1
+    ],
+    "650": [
+      1
+    ],
+    "651": [
+      1
+    ],
+    "653": [
+      1
+    ],
+    "655": [
+      1
+    ],
+    "656": [
+      1
+    ],
+    "660": [
+      1
+    ],
+    "661": [
+      1
+    ],
+    "662": [
+      1
+    ],
+    "665": [
+      1
+    ],
+    "666": [
+      1
+    ],
+    "667": [
+      1
+    ],
+    "668": [
+      1
+    ],
+    "670": [
+      1
+    ],
+    "671": [
+      1
+    ],
+    "672": [
+      1
+    ],
+    "674": [
+      1
+    ],
+    "676": [
+      1
+    ],
+    "678": [
+      1
+    ],
+    "679": [
+      1
+    ],
+    "680": [
+      1
+    ],
+    "681": [
+      1
+    ],
+    "682": [
+      1
+    ],
+    "683": [
+      1
+    ],
+    "685": [
+      1
+    ],
+    "686": [
+      1
+    ],
+    "687": [
+      1
+    ],
+    "688": [
+      1
+    ],
+    "692": [
+      1
+    ],
+    "693": [
+      1
+    ],
+    "694": [
+      1
+    ],
+    "695": [
+      1
+    ],
+    "696": [
+      1
+    ],
+    "697": [
+      1
+    ],
+    "698": [
+      1
+    ],
+    "700": [
+      1
+    ],
+    "701": [
+      1
+    ],
+    "702": [
+      1
+    ],
+    "704": [
+      1
+    ],
+    "706": [
+      1
+    ],
+    "707": [
+      1
+    ],
+    "710": [
+      1
+    ],
+    "711": [
+      1
+    ],
+    "712": [
+      1
+    ],
+    "713": [
+      1
+    ],
+    "714": [
+      1
+    ],
+    "715": [
+      1
+    ],
+    "716": [
+      1
+    ],
+    "717": [
+      1
+    ],
+    "718": [
+      1
+    ],
+    "722": [
+      1
+    ],
+    "724": [
+      1
+    ],
+    "726": [
+      1
+    ],
+    "727": [
+      1
+    ],
+    "728": [
+      1
+    ],
+    "731": [
+      1
+    ],
+    "736": [
+      1
+    ],
+    "739": [
+      1
+    ],
+    "740": [
+      1
+    ],
+    "741": [
+      1
+    ],
+    "743": [
+      1
+    ],
+    "744": [
+      1
+    ],
+    "745": [
+      1
+    ],
+    "746": [
+      1
+    ],
+    "747": [
+      1
+    ],
+    "748": [
+      1
+    ],
+    "749": [
+      1
+    ],
+    "751": [
+      1
+    ],
+    "752": [
+      1
+    ],
+    "754": [
+      1
+    ],
+    "755": [
+      1
+    ],
+    "757": [
+      1
+    ],
+    "758": [
+      1
+    ],
+    "759": [
+      1
+    ],
+    "760": [
+      1
+    ],
+    "761": [
+      1
+    ],
+    "762": [
+      1
+    ],
+    "763": [
+      1
+    ],
+    "766": [
+      1
+    ],
+    "767": [
+      1
+    ],
+    "768": [
+      1
+    ],
+    "770": [
+      1
+    ],
+    "771": [
+      1
+    ],
+    "773": [
+      1
+    ],
+    "775": [
+      1
+    ],
+    "777": [
+      1
+    ],
+    "778": [
+      1
+    ],
+    "779": [
+      1
+    ],
+    "780": [
+      1
+    ],
+    "781": [
+      1
+    ],
+    "782": [
+      1
+    ],
+    "784": [
+      1
+    ],
+    "785": [
+      1
+    ],
+    "787": [
+      1
+    ],
+    "790": [
+      1
+    ],
+    "793": [
+      1
+    ],
+    "794": [
+      1
+    ],
+    "795": [
+      1
+    ],
+    "796": [
+      1
+    ],
+    "800": [
+      1
+    ],
+    "801": [
+      1
+    ],
+    "802": [
+      1
+    ],
+    "803": [
+      1
+    ],
+    "805": [
+      1
+    ],
+    "809": [
+      1
+    ],
+    "811": [
+      1
+    ],
+    "813": [
+      1
+    ],
+    "814": [
+      1
+    ],
+    "816": [
+      1
+    ],
+    "817": [
+      1
+    ],
+    "820": [
+      1
+    ],
+    "821": [
+      1
+    ],
+    "823": [
+      1
+    ],
+    "824": [
+      1
+    ],
+    "826": [
+      1
+    ],
+    "827": [
+      1
+    ],
+    "830": [
+      1
+    ],
+    "831": [
+      1
+    ],
+    "832": [
+      1
+    ],
+    "833": [
+      1
+    ],
+    "834": [
+      1
+    ],
+    "835": [
+      1
+    ],
+    "838": [
+      1
+    ],
+    "840": [
+      1
+    ],
+    "842": [
+      1
+    ],
+    "843": [
+      1
+    ],
+    "846": [
+      1
+    ],
+    "847": [
+      1
+    ],
+    "848": [
+      1
+    ],
+    "849": [
+      1
+    ],
+    "850": [
+      1
+    ],
+    "851": [
+      1
+    ],
+    "853": [
+      1
+    ],
+    "854": [
+      1
+    ],
+    "855": [
+      1
+    ],
+    "856": [
+      1
+    ],
+    "858": [
+      1
+    ],
+    "861": [
+      1
+    ],
+    "862": [
+      1
+    ],
+    "863": [
+      1
+    ],
+    "864": [
+      1
+    ],
+    "865": [
+      1
+    ],
+    "866": [
+      1
+    ],
+    "868": [
+      1
+    ],
+    "869": [
+      1
+    ],
+    "870": [
+      1
+    ],
+    "872": [
+      1
+    ],
+    "873": [
+      1
+    ],
+    "874": [
+      1
+    ],
+    "875": [
+      1
+    ],
+    "876": [
+      1
+    ],
+    "878": [
+      1
+    ],
+    "880": [
+      1
+    ],
+    "881": [
+      1
+    ],
+    "885": [
+      1
+    ],
+    "887": [
+      1
+    ],
+    "888": [
+      1
+    ],
+    "889": [
+      1
+    ],
+    "890": [
+      1
+    ],
+    "891": [
+      1
+    ],
+    "892": [
+      1
+    ],
+    "893": [
+      1
+    ],
+    "894": [
+      1
+    ],
+    "897": [
+      1
+    ],
+    "898": [
+      1
+    ],
+    "899": [
+      1
+    ],
+    "900": [
+      1
+    ],
+    "901": [
+      1
+    ],
+    "903": [
+      1
+    ],
+    "905": [
+      1
+    ],
+    "906": [
+      1
+    ],
+    "907": [
+      1
+    ],
+    "908": [
+      1
+    ],
+    "909": [
+      1
+    ],
+    "910": [
+      1
+    ],
+    "911": [
+      1
+    ],
+    "912": [
+      1
+    ],
+    "913": [
+      1
+    ],
+    "915": [
+      1
+    ],
+    "916": [
+      1
+    ],
+    "918": [
+      1
+    ],
+    "919": [
+      1
+    ],
+    "920": [
+      1
+    ],
+    "921": [
+      1
+    ],
+    "922": [
+      1
+    ],
+    "923": [
+      1
+    ],
+    "924": [
+      1
+    ],
+    "925": [
+      1
+    ],
+    "927": [
+      1
+    ],
+    "930": [
+      1
+    ],
+    "932": [
+      1
+    ],
+    "933": [
+      1
+    ],
+    "935": [
+      1
+    ],
+    "937": [
+      1
+    ],
+    "938": [
+      1
+    ],
+    "941": [
+      1
+    ],
+    "942": [
+      1
+    ],
+    "943": [
+      1
+    ],
+    "944": [
+      1
+    ],
+    "945": [
+      1
+    ],
+    "946": [
+      1
+    ],
+    "947": [
+      1
+    ],
+    "948": [
+      1
+    ],
+    "950": [
+      1
+    ],
+    "951": [
+      1
+    ],
+    "952": [
+      1
+    ],
+    "953": [
+      1
+    ],
+    "954": [
+      1
+    ],
+    "956": [
+      1
+    ],
+    "958": [
+      1
+    ],
+    "960": [
+      1
+    ],
+    "961": [
+      1
+    ],
+    "962": [
+      1
+    ],
+    "963": [
+      1
+    ],
+    "965": [
+      1
+    ],
+    "970": [
+      1
+    ],
+    "972": [
+      1
+    ],
+    "974": [
+      1
+    ],
+    "975": [
+      1
+    ],
+    "977": [
+      1
+    ],
+    "978": [
+      1
+    ],
+    "979": [
+      1
+    ],
+    "980": [
+      1
+    ],
+    "981": [
+      1
+    ],
+    "982": [
+      1
+    ],
+    "983": [
+      1
+    ],
+    "984": [
+      1
+    ],
+    "985": [
+      1
+    ],
+    "988": [
+      1
+    ],
+    "992": [
+      1
+    ],
+    "994": [
+      1
+    ],
+    "995": [
+      1
+    ],
+    "996": [
+      1
+    ],
+    "997": [
+      1
+    ],
+    "998": [
+      1
+    ],
+    "1001": [
+      1
+    ],
+    "1002": [
+      1
+    ],
+    "1003": [
+      1
+    ],
+    "1004": [
+      1
+    ],
+    "1005": [
+      1
+    ],
+    "1006": [
+      1
+    ],
+    "1008": [
+      1
+    ],
+    "1009": [
+      1
+    ],
+    "1011": [
+      1
+    ],
+    "1012": [
+      1
+    ],
+    "1016": [
+      1
+    ],
+    "1017": [
+      1
+    ],
+    "1018": [
+      1
+    ],
+    "1021": [
+      1
+    ],
+    "1022": [
+      1
+    ],
+    "1023": [
+      1
+    ]
+  },
+  "trajectories_in_bank": 656,
+  "short_trajectory_groups": 0,
+  "partial_time_group_coverage": false,
+  "partial": false,
+  "warnings": [
+    "physical continuation replay and S3/S6 remain pending"
+  ],
+  "schema": "contact_reset_bank/v1",
+  "cache_sha256": "e45339d540843c591ea33a8163c901fcfa3f5a29e0dcdffd8cfdd0d97bbe6530",
+  "reset_types": [
+    "pregrasp"
+  ],
+  "instances": [
+    0
+  ],
+  "per_instance_type": {
+    "0": {
+      "pregrasp": 656
+    }
+  },
+  "missing_by_instance": {},
+  "partial_stage_coverage": false,
+  "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
+  "separate_restore": true,
+  "seed_scheme": "full_trajectory_rounds"
+}

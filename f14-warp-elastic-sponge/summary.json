@@ -1,0 +1,73 @@
+{
+  "run": "F14-V1",
+  "task": "wipe_cutting_board_with_elastic_sponge",
+  "spec": "kitchen/wipe_cutting_board_with_elastic_sponge",
+  "bank": "f2192017258faf07fbfe977b83765045a1f5a55ee3a2f6eb41aeeebeac0bf48d",
+  "n": 1024,
+  "slot_limit_mm": 5.0,
+  "unique_rows": 1011,
+  "separation": true,
+  "separate_types": [
+    "near",
+    "aligned",
+    "grasped_far",
+    "p25",
+    "p50",
+    "p75",
+    "p90",
+    "p95",
+    "final",
+    "pick_lift",
+    "pick_carried",
+    "pre_release",
+    "regrasp1"
+  ],
+  "sampled_types": {
+    "p25": 149,
+    "p50": 81,
+    "p75": 93,
+    "pregrasp": 701
+  },
+  "groups": {
+    "0": 99,
+    "1": 92,
+    "2": 100,
+    "3": 124,
+    "4": 102,
+    "5": 96,
+    "6": 103,
+    "7": 99,
+    "8": 107,
+    "9": 102
+  },
+  "pending_at_reset": 323,
+  "subjects": {
+    "target/scene": {
+      "exceed": 0,
+      "control_exceed": 0,
+      "from_first_exceed": 0,
+      "first_exceed": 0,
+      "max_mm": 0.00290055014193058,
+      "by_type": {
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "pregrasp": 0
+      }
+    },
+    "mover/scene": {
+      "exceed": 0,
+      "control_exceed": 0,
+      "from_first_exceed": 0,
+      "first_exceed": 0,
+      "max_mm": 1.3366930484771729,
+      "by_type": {
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "pregrasp": 0
+      }
+    }
+  },
+  "source": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/drift/native"
+}
