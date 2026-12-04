@@ -1,0 +1,266 @@
+{
+  "E120_F4.5": {
+    "E_kPa": 120.0,
+    "F_jaw_N": 4.5,
+    "lift_com_z_mm": 58.11,
+    "wiped_pct": 0.0,
+    "tilt_mean_deg": 0.88,
+    "tilt_max_deg": 2.11,
+    "min_J": 0.304,
+    "phases": {
+      "1.Descend": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.0,
+        "sp_ramp": 0.0,
+        "min_gw": 99.86,
+        "max_gw": 100.0,
+        "max_comp": 0.0,
+        "max_f": 0.0,
+        "end_w": 70.706,
+        "end_min_z_rel": -14.3
+      },
+      "2.Pinch": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.666,
+        "sp_ramp": 0.112,
+        "min_gw": 61.051,
+        "max_gw": 92.281,
+        "max_comp": 3.3,
+        "max_f": 4.343,
+        "end_w": 68.367,
+        "end_min_z_rel": -14.3
+      },
+      "3.Lift": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.971,
+        "sp_ramp": 0.0,
+        "min_gw": 56.05,
+        "max_gw": 60.933,
+        "max_comp": 4.985,
+        "max_f": 4.597,
+        "end_w": 67.175,
+        "end_min_z_rel": 24.574
+      },
+      "4.Carry": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.748,
+        "sp_ramp": 0.03,
+        "min_gw": 54.241,
+        "max_gw": 55.912,
+        "max_comp": 5.587,
+        "max_f": 5.539,
+        "end_w": 66.75,
+        "end_min_z_rel": 48.338
+      },
+      "5.Press": {
+        "vp_pad": 0.0,
+        "sp_pad": 1.382,
+        "sp_ramp": 0.074,
+        "min_gw": 53.943,
+        "max_gw": 54.251,
+        "max_comp": 5.698,
+        "max_f": 6.029,
+        "end_w": 66.739,
+        "end_min_z_rel": 7.01
+      },
+      "6.Wipe": {
+        "vp_pad": 0.0,
+        "sp_pad": 1.449,
+        "sp_ramp": 0.279,
+        "min_gw": 54.32,
+        "max_gw": 57.453,
+        "max_comp": 5.774,
+        "max_f": 6.354,
+        "end_w": 67.094,
+        "end_min_z_rel": -14.3
+      },
+      "7.Release": {
+        "vp_pad": 0.0,
+        "sp_pad": 1.174,
+        "sp_ramp": 0.0,
+        "min_gw": 55.218,
+        "max_gw": 100.0,
+        "max_comp": 5.33,
+        "max_f": 4.198,
+        "end_w": 70.685,
+        "end_min_z_rel": -14.3
+      }
+    }
+  },
+  "E150_F4.5": {
+    "E_kPa": 150.0,
+    "F_jaw_N": 4.5,
+    "lift_com_z_mm": 58.19,
+    "wiped_pct": 0.0,
+    "tilt_mean_deg": 0.65,
+    "tilt_max_deg": 1.99,
+    "min_J": 0.397,
+    "phases": {
+      "1.Descend": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.0,
+        "sp_ramp": 0.0,
+        "min_gw": 99.86,
+        "max_gw": 100.0,
+        "max_comp": 0.0,
+        "max_f": 0.0,
+        "end_w": 70.706,
+        "end_min_z_rel": -14.3
+      },
+      "2.Pinch": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.443,
+        "sp_ramp": 0.0,
+        "min_gw": 62.926,
+        "max_gw": 92.281,
+        "max_comp": 2.683,
+        "max_f": 4.572,
+        "end_w": 68.803,
+        "end_min_z_rel": -14.3
+      },
+      "3.Lift": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.675,
+        "sp_ramp": 0.0,
+        "min_gw": 58.369,
+        "max_gw": 62.977,
+        "max_comp": 4.21,
+        "max_f": 4.213,
+        "end_w": 67.723,
+        "end_min_z_rel": 25.028
+      },
+      "4.Carry": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.534,
+        "sp_ramp": 0.0,
+        "min_gw": 57.195,
+        "max_gw": 58.36,
+        "max_comp": 4.594,
+        "max_f": 5.91,
+        "end_w": 67.452,
+        "end_min_z_rel": 48.306
+      },
+      "5.Press": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.692,
+        "sp_ramp": 0.067,
+        "min_gw": 56.931,
+        "max_gw": 57.49,
+        "max_comp": 4.683,
+        "max_f": 5.154,
+        "end_w": 67.541,
+        "end_min_z_rel": 5.928
+      },
+      "6.Wipe": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.819,
+        "sp_ramp": 0.184,
+        "min_gw": 57.542,
+        "max_gw": 61.353,
+        "max_comp": 4.441,
+        "max_f": 6.161,
+        "end_w": 68.16,
+        "end_min_z_rel": -14.3
+      },
+      "7.Release": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.471,
+        "sp_ramp": 0.0,
+        "min_gw": 59.778,
+        "max_gw": 100.0,
+        "max_comp": 3.72,
+        "max_f": 5.153,
+        "end_w": 70.635,
+        "end_min_z_rel": -14.3
+      }
+    }
+  },
+  "E180_F4.5": {
+    "E_kPa": 180.0,
+    "F_jaw_N": 4.5,
+    "lift_com_z_mm": 58.44,
+    "wiped_pct": 0.0,
+    "tilt_mean_deg": 0.62,
+    "tilt_max_deg": 2.46,
+    "min_J": 0.461,
+    "phases": {
+      "1.Descend": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.0,
+        "sp_ramp": 0.0,
+        "min_gw": 99.86,
+        "max_gw": 100.0,
+        "max_comp": 0.0,
+        "max_f": 0.0,
+        "end_w": 70.707,
+        "end_min_z_rel": -14.3
+      },
+      "2.Pinch": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.439,
+        "sp_ramp": 0.0,
+        "min_gw": 63.39,
+        "max_gw": 92.281,
+        "max_comp": 2.511,
+        "max_f": 4.398,
+        "end_w": 68.925,
+        "end_min_z_rel": -14.301
+      },
+      "3.Lift": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.698,
+        "sp_ramp": 0.0,
+        "min_gw": 58.879,
+        "max_gw": 63.258,
+        "max_comp": 4.043,
+        "max_f": 5.822,
+        "end_w": 67.849,
+        "end_min_z_rel": 25.224
+      },
+      "4.Carry": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.769,
+        "sp_ramp": 0.0,
+        "min_gw": 58.867,
+        "max_gw": 59.468,
+        "max_comp": 4.035,
+        "max_f": 6.271,
+        "end_w": 67.992,
+        "end_min_z_rel": 48.734
+      },
+      "5.Press": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.589,
+        "sp_ramp": 0.0,
+        "min_gw": 59.466,
+        "max_gw": 59.998,
+        "max_comp": 3.841,
+        "max_f": 5.693,
+        "end_w": 68.118,
+        "end_min_z_rel": 5.72
+      },
+      "6.Wipe": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.652,
+        "sp_ramp": 0.148,
+        "min_gw": 59.887,
+        "max_gw": 62.862,
+        "max_comp": 3.714,
+        "max_f": 6.59,
+        "end_w": 68.422,
+        "end_min_z_rel": -14.3
+      },
+      "7.Release": {
+        "vp_pad": 0.0,
+        "sp_pad": 0.438,
+        "sp_ramp": 0.0,
+        "min_gw": 60.955,
+        "max_gw": 100.0,
+        "max_comp": 3.349,
+        "max_f": 5.096,
+        "end_w": 70.65,
+        "end_min_z_rel": -14.3
+      }
+    }
+  }
+}

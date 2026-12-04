@@ -1,0 +1,54 @@
+[
+  {
+    "episode": 1,
+    "trajectory_id": 2,
+    "steps": 268,
+    "seconds": 8.93,
+    "board_surface_xy": [
+      0.4034,
+      -0.0763
+    ],
+    "board_yaw_deg": -12.6,
+    "mp4": "expert_ep01_tid2.mp4",
+    "size_bytes": 1800573
+  },
+  {
+    "episode": 2,
+    "trajectory_id": 21,
+    "steps": 253,
+    "seconds": 8.43,
+    "board_surface_xy": [
+      0.4049,
+      -0.0255
+    ],
+    "board_yaw_deg": -2.1,
+    "mp4": "expert_ep02_tid21.mp4",
+    "size_bytes": 1746542
+  },
+  {
+    "episode": 3,
+    "trajectory_id": 51,
+    "steps": 328,
+    "seconds": 10.93,
+    "board_surface_xy": [
+      0.4002,
+      -0.0202
+    ],
+    "board_yaw_deg": 1.0,
+    "mp4": "expert_ep03_tid51.mp4",
+    "size_bytes": 2453412
+  },
+  {
+    "episode": 4,
+    "trajectory_id": 47,
+    "steps": 266,
+    "seconds": 8.87,
+    "board_surface_xy": [
+      0.3892,
+      0.0321
+    ],
+    "board_yaw_deg": 13.2,
+    "mp4": "expert_ep04_tid47.mp4",
+    "size_bytes": 1811907
+  }
+]
