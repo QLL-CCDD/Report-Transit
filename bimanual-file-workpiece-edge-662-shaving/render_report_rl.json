@@ -1,0 +1,51 @@
+{
+  "spec": "cooperative/bimanual_file_workpiece_edge",
+  "videos": [
+    {
+      "name": "rl_s7001_e0_r0.41_th+1deg",
+      "outcome": "success",
+      "frames": 99,
+      "mp4": "../render_gate4_v5_polish/rl_s7001_e0_r0.41_th+1deg_success.mp4",
+      "contact_strip": "../render_gate4_v5_polish/strip_rl_s7001_e0_r0.41_th+1deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "top_closeup": 26.618,
+        "front_closeup": 43.647,
+        "overhead": 17.543,
+        "main": 21.742
+      },
+      "per_camera_min_rgb_std": {
+        "top_closeup": 24.544,
+        "front_closeup": 43.108,
+        "overhead": 15.058,
+        "main": 19.923
+      },
+      "min_camera_rgb_std": 15.058,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e1_r0.40_th+11deg",
+      "outcome": "success",
+      "frames": 97,
+      "mp4": "../render_gate4_v5_polish/rl_s7001_e1_r0.40_th+11deg_success.mp4",
+      "contact_strip": "../render_gate4_v5_polish/strip_rl_s7001_e1_r0.40_th+11deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "top_closeup": 27.26,
+        "front_closeup": 43.649,
+        "overhead": 17.872,
+        "main": 21.771
+      },
+      "per_camera_min_rgb_std": {
+        "top_closeup": 25.041,
+        "front_closeup": 43.005,
+        "overhead": 15.32,
+        "main": 19.825
+      },
+      "min_camera_rgb_std": 15.32,
+      "threshold": 10.0,
+      "non_black_ok": true
+    }
+  ],
+  "min_camera_rgb_std": 15.058,
+  "non_black_ok": true
+}
