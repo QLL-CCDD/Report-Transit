@@ -4,10 +4,10 @@
     "isaacsim": "5.1.0.0"
   },
   "train": {
-    "manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/manifest.json",
-    "manifest_sha256": "aafe4f09fb0f2d0c2b65524e160c7e95d39647be37b03c29144215e46ed681c2",
-    "cache": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/cache.pt",
-    "cache_sha256": "e54b96aced40b5560ae20a2a30e97922d7c40d63a3e66096e7baa36e1274dd2c",
+    "manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/train/manifest.json",
+    "manifest_sha256": "af8715b9be3b4ddbaa5d25910e6f970b32d4b4419c6b8a6b7a651b6a6443e5da",
+    "cache": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/train/cache.pt",
+    "cache_sha256": "ed433902298192b2becfa76cba21fe7981da8266fe96b3b5792612bc6630814a",
     "entries": 20000,
     "grasp_coverage": {
       "proposed": 0,
@@ -73,10 +73,10 @@
     ]
   },
   "home": {
-    "manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home/manifest.json",
-    "manifest_sha256": "a974767162e1b940ba5185df7561ff2f2c4a74ce0595102a069280be3d881773",
-    "cache": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home/cache.pt",
-    "cache_sha256": "e45339d540843c591ea33a8163c901fcfa3f5a29e0dcdffd8cfdd0d97bbe6530",
+    "manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home/manifest.json",
+    "manifest_sha256": "5302c847ea606c5016b09d743a462ede97e0e61647773607dd7e88aa59273404",
+    "cache": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home/cache.pt",
+    "cache_sha256": "db30692b41cf37163807d1919e2d9ccabfea0faf52f18d1ae51ad8680f179f44",
     "entries": 656,
     "expected_reset_rows": [
       {
@@ -2093,15 +2093,15 @@
   },
   "home_checks": {
     "feasible": 227,
-    "success": 219,
+    "success": 224,
     "failed": 0,
-    "timeout": 8,
-    "p95_steps": 525,
+    "timeout": 3,
+    "p95_steps": 489,
     "round_count": 3,
     "reports": [
       {
-        "report": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v6/validate.json",
-        "sha256": "9800d74515e0845eb83b4c0d07ae3c523d8a7f5d27464b7b06b2d9660b759e8c",
+        "report": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/validate.json",
+        "sha256": "e14393622c11dca6c385c2e45a2274360e769e55416b00ed103771771fd2897a",
         "seeds": [
           100003,
           100004,
@@ -2111,12 +2111,12 @@
     ]
   },
   "home_eligibility": "settled_in_workspace_spec_keyframes_and_pregrasp_reach_v2",
-  "source_p95_steps": 518,
-  "check_p95_steps": 525,
-  "gamma": 0.998096,
-  "p95_home_steps": 525,
-  "mean_home_steps": 420.565,
-  "episode_length_s": 14.018833333333333,
+  "source_p95_steps": 485,
+  "check_p95_steps": 489,
+  "gamma": 0.997956,
+  "p95_home_steps": 489,
+  "mean_home_steps": 397.79,
+  "episode_length_s": 13.259666666666668,
   "ppo_recipe_sha256": "24ad0e806db9799a2015f8b2cfdacdff8ded022290d1c50da97fea6c6a704070",
   "home_acceptance": "successes > 100 / 200",
   "run_settings": [
@@ -2124,6 +2124,6 @@
   ],
   "coverage": {
     "confirmed": null,
-    "reason": "F14 3D elastic sponge v1 bank build after Gate 2 PASS (219/227=96.5% wide Home T12)"
+    "reason": "F14 3D elastic sponge v2 (7.0 N true wipe force, 5fc8d56) after Gate 2 PASS (224/227=98.68% wide Home T12)"
   }
 }

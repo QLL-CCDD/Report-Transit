@@ -1,7 +1,7 @@
 {
   "expert_kind": "keyframe",
   "git": {
-    "commit": "39e0bc8e5d9e9a857d9e683175d6131d18f003f8",
+    "commit": "5fc8d5634e3df0bf0d11823c057da430a1e91cc2",
     "dirty": false
   },
   "robot_usd": {
@@ -297,7 +297,7 @@
   "args": {
     "mode": "full_sources",
     "task": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
-    "output": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s0",
+    "output": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources-shards/s0",
     "split": "train",
     "num_envs": 128,
     "rounds": 8,
@@ -319,7 +319,7 @@
     "stage_groups": "",
     "target_per_group": 3000,
     "test_source": "",
-    "train_manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/manifest.json",
+    "train_manifest": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/train/manifest.json",
     "redraw_max": 9,
     "forces_N": "0,1,5,10,20,40,80,120,160,240",
     "pulse_s": 0.1,
@@ -376,7 +376,7 @@
     "bounded_train": false,
     "seed_sources": "",
     "round_start": 0,
-    "round_end": 2,
+    "round_end": 4,
     "home_only_shards": true,
     "grasp_screen": "",
     "grasp_labels": "",
@@ -421,7 +421,7 @@
   "factory_identity": {
     "task": "wipe_cutting_board_with_elastic_sponge",
     "spec_path": "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/a2r/benchmark/contact_rl/configs/tasks/kitchen/wipe_cutting_board_with_elastic_sponge.yaml",
-    "frozen_hash": "5fa23f4824a2519b59d31407ccffa1158994c8ffddb117a7740741ce6e0fe483",
+    "frozen_hash": "388cc05df9343059cc4badffc5095d004b64116ba9a634e19c4ba941b2c2cda5",
     "physics": "d7",
     "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
     "schema": "contact_task/v1",
@@ -494,8 +494,8 @@
   "split": "train",
   "task": "wipe_cutting_board_with_elastic_sponge",
   "train_manifest": {
-    "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/train/manifest.json",
-    "sha256": "aafe4f09fb0f2d0c2b65524e160c7e95d39647be37b03c29144215e46ed681c2",
+    "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/train/manifest.json",
+    "sha256": "af8715b9be3b4ddbaa5d25910e6f970b32d4b4419c6b8a6b7a651b6a6443e5da",
     "collection_round_seeds": [
       1700151003,
       1700151004,
@@ -523,7 +523,7 @@
     "proposals": 1024,
     "physical_valid": 844,
     "feasible": 656,
-    "success": 620,
+    "success": 648,
     "feasibility_fraction_of_physical": 0.7772511848341233,
     "planner_rejections": {
       "ik": 124,
@@ -535,79 +535,63 @@
   },
   "merged_shards": [
     {
-      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s0",
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources-shards/s0",
       "round_range": [
         0,
-        2
-      ],
-      "provenance_sha256": "2381dfd5cf5d4ff04c63a111a27b0aa72efe7fdb66f2a4e082b444f58b386633"
-    },
-    {
-      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s1",
-      "round_range": [
-        2,
         4
       ],
-      "provenance_sha256": "5562c85e69fe2a2de8c88d6f84a50e4607d27bf70481e58b3582547cafb53bd3"
+      "provenance_sha256": "c9047059e46f584615f9143e630db5440f43afc9bac5f6824aea3f6df5a50617"
     },
     {
-      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s2",
+      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources-shards/s1",
       "round_range": [
         4,
-        6
-      ],
-      "provenance_sha256": "4a86bc1898fcedf89c9e72ffa3311e828dd5c572fcfa554480539114629d86fc"
-    },
-    {
-      "path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources-shards/s3",
-      "round_range": [
-        6,
         8
       ],
-      "provenance_sha256": "36be914b340328012293e3e1c687a0e7310edf600e3157276eb1f687b56ffd32"
+      "provenance_sha256": "5a4e3353f36169f63c5da61d43a74b09c00c8264b572dc4f9237c4583660ff58"
     }
   ],
-  "source_provenance_path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/full_sources_provenance.json",
-  "source_provenance_sha256": "ad4096e1f25cee0daae1771445404d351b63cc03aad020ab0ffd2996657ce913",
+  "source_provenance_path": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/full_sources_provenance.json",
+  "source_provenance_sha256": "d42b547af8293046074164ec4e515008e3dd675d4de856c7dd457cf6c59ba3cb",
   "source_files": [
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0000.pt",
-      "sha256": "aa1a02c84103e314bcab8faef78d6b036644f33e0947bd8b501cdc90b918a952",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0000.pt",
+      "sha256": "da30c8aed347897ec9e34301aa1270e20581ea81e1346cf5112698a3930ae2e8",
       "round_seed": 2700181003
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0001.pt",
-      "sha256": "2e2e2f8646012e7c00f1777ba2132c4608085d1367667d9509d5082b1ad517ee",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0001.pt",
+      "sha256": "cc1eb071227a57cb29d14f4612b1545cc27ecf04df74b03fe5d4ffc750503f54",
       "round_seed": 2700181004
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0002.pt",
-      "sha256": "1be79d4baee911cecbc7e7ced7dc6beb66328b914624394787a37c5e7270403e",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0002.pt",
+      "sha256": "b8d0c359bf623df5b6b08d1010d267ca8ac331cda20f1070cdc51ea6bd42a9be",
       "round_seed": 2700181005
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0003.pt",
-      "sha256": "f33198e937a74f2f675fda24490d08cbdf6ea661d69493c2963a30128a262ffd",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0003.pt",
+      "sha256": "c79ce42f8a32af46145ccd29b8082263a723d413e7304e56c3cf0271267d836c",
       "round_seed": 2700181006
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0004.pt",
-      "sha256": "43bd7e173da050aaeaa2b093caa429f3a825aea219f0058bb961ba788e1c515f",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0004.pt",
+      "sha256": "98fef46364660d697bcd73cd61dc055939f180d8560ed0cd0b656a0dbc49e973",
       "round_seed": 2700181007
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0005.pt",
-      "sha256": "70678ff19c7af3ff80785b82f3081744a8082a408c682b9f49a118ba4e94135b",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0005.pt",
+      "sha256": "7b256ba3f9931aa8f516c29e93ed2ef404160d1e1d886a0f25a8ccfe6458f51c",
       "round_seed": 2700181008
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0006.pt",
-      "sha256": "14f8b8549cd209e349c8b818079c08dda89ed884ba3fd2d03ab715fbbbc06b2f",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0006.pt",
+      "sha256": "6fc32eba3cc7cab355cf74629ab9ca5094e28669ab5403bc1deba5cf4e031bc9",
       "round_seed": 2700181009
     },
     {
-      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v1/home-sources/sources/round_0007.pt",
-      "sha256": "443defbf12a82a005959a341eadd71cfef2667eec74d6273669764e22a97475f",
+      "file": "/root/autodl-tmp/f14_warp_elastic_exp/v3_bank_elastic_sponge_v2/home-sources/sources/round_0007.pt",
+      "sha256": "7e332bee62cb82edbfebca823f050e92c4e3a4c1fe9c681e00d4a482bc33575a",
       "round_seed": 2700181010
     }
   ],
@@ -2604,7 +2588,7 @@
     "physical continuation replay and S3/S6 remain pending"
   ],
   "schema": "contact_reset_bank/v1",
-  "cache_sha256": "e45339d540843c591ea33a8163c901fcfa3f5a29e0dcdffd8cfdd0d97bbe6530",
+  "cache_sha256": "db30692b41cf37163807d1919e2d9ccabfea0faf52f18d1ae51ad8680f179f44",
   "reset_types": [
     "pregrasp"
   ],
