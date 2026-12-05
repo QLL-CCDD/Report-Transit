@@ -1,7 +1,6 @@
 {
   "failure_phases": {
-    "timeout/elasticwipe/none": 6,
-    "timeout/objectmove/none": 2
+    "timeout/objectmove/none": 3
   },
   "planner_failed_valid": 79,
   "planner_rejections": {
@@ -14,17 +13,17 @@
   "low_feasibility": false,
   "invalid_unsettled": 0,
   "invalid_workspace_after_settle": 78,
-  "rollout_seconds": 696.5133543414995,
-  "vector_env_steps": 460800,
-  "env_steps_per_second": 661.5809978771354,
+  "rollout_seconds": 336.03272407036275,
+  "vector_env_steps": 372352,
+  "env_steps_per_second": 1108.0825566322887,
   "proposals": 384,
   "valid": 227,
-  "success": 219,
+  "success": 224,
   "failed": 0,
-  "timeout": 8,
-  "success_rate": 0.9647577092511013,
-  "p95_steps": 525,
-  "p95_seconds": 17.5,
+  "timeout": 3,
+  "success_rate": 0.986784140969163,
+  "p95_steps": 489,
+  "p95_seconds": 16.3,
   "control_dt_s": 0.03333333333333333,
   "round_files": [
     "sources/round_0000.json",
@@ -43,7 +42,7 @@
   "provenance": {
     "expert_kind": "keyframe",
     "git": {
-      "commit": "1142176090d2fc6e31b2e048c4820d2f326ab15c",
+      "commit": "5fc8d5634e3df0bf0d11823c057da430a1e91cc2",
       "dirty": false
     },
     "robot_usd": {
@@ -339,7 +338,7 @@
     "args": {
       "mode": "full_sources",
       "task": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
-      "output": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v6/wide",
+      "output": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide",
       "split": "train",
       "num_envs": 128,
       "rounds": 3,
@@ -463,7 +462,7 @@
     "factory_identity": {
       "task": "wipe_cutting_board_with_elastic_sponge",
       "spec_path": "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/a2r/benchmark/contact_rl/configs/tasks/kitchen/wipe_cutting_board_with_elastic_sponge.yaml",
-      "frozen_hash": "5fa23f4824a2519b59d31407ccffa1158994c8ffddb117a7740741ce6e0fe483",
+      "frozen_hash": "388cc05df9343059cc4badffc5095d004b64116ba9a634e19c4ba941b2c2cda5",
       "physics": "d7",
       "physics_hash": "e1a89cb1402aa3aabe1c679e8ecc6f153e8c59cc52bcde4afe9670c92ca232af",
       "schema": "contact_task/v1",

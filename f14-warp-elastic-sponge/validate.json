@@ -1,0 +1,2449 @@
+{
+ "task": "wipe_cutting_board_with_elastic_sponge",
+ "ref": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+ "spec": "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/a2r/benchmark/contact_rl/configs/tasks/kitchen/wipe_cutting_board_with_elastic_sponge.yaml",
+ "spec_frozen_hash": "388cc05df9343059cc4badffc5095d004b64116ba9a634e19c4ba941b2c2cda5",
+ "out": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7",
+ "git": {
+  "commit": "5fc8d5634e3d",
+  "dirty": false
+ },
+ "machine": "/root/autodl-tmp/qll/machine-5090-westc.yaml",
+ "physics": "d7",
+ "date": "2026-12-05",
+ "authoring": 2,
+ "coverage_box": {
+  "coordinate": "target",
+  "box": {
+   "x": [
+    0.555,
+    0.58
+   ],
+   "y": [
+    -0.13,
+    0.13
+   ],
+   "yaw_rad": [
+    -0.26,
+    0.26
+   ]
+  }
+ },
+ "shared_workspace": {
+  "box_base_frame": {
+   "anchor": "target",
+   "x": [
+    0.555,
+    0.58
+   ],
+   "y": [
+    -0.13,
+    0.13
+   ],
+   "yaw_rad": [
+    -0.26,
+    0.26
+   ]
+  },
+  "area": 0.0123,
+  "yaw": 0.0828,
+  "nominal_inside": true,
+  "outside": 0.0
+ },
+ "heldout_instances": false,
+ "steps": {
+  "preflight": {
+   "ref": "spec:dev/wipe_cutting_board_with_elastic_sponge",
+   "envs": 32,
+   "seeds": 1,
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "preflight",
+     "--task",
+     "spec:dev/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/preflight",
+     "--physics",
+     "d7",
+     "--num_envs",
+     "32",
+     "--seed",
+     "1"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 2.871051788330078,
+    "seconds": 66.74851393699646,
+    "infra_error": false,
+    "queue_s": 0.09405016899108887,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 10037
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/preflight.log"
+     ],
+     "notes": null
+    }
+   },
+   "report": {
+    "assets": {
+     "absolute": [],
+     "unreadable": [],
+     "remote": [],
+     "missing": [],
+     "layers": 16,
+     "layer_files": [
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/MuJoCo/disabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/MuJoCo/enabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Newton/disabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Newton/enabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/PhysX/disabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/PhysX/enabled.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Physics/physics.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/base.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/geometries.usd",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_mujoco.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_newton.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_physx.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/materials.usda",
+      "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/sm_kitchenware_cuttingBoard_a01_01.usd"
+     ],
+     "ok": true,
+     "collision_visual": {
+      "line_m": 0.005,
+      "review_m": 0.003,
+      "missing_max_fail_m": 0.01,
+      "missing_max_review_m": 0.005,
+      "assets": [
+       {
+        "path": "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda",
+        "line_m": 0.005,
+        "review_m": 0.003,
+        "spacing_m": 0.0008,
+        "colliders": 1,
+        "measured": 0,
+        "exact": 1,
+        "unmeasured": [],
+        "over_line": 0,
+        "worst": [],
+        "visual_to_collider_p95_m": 0.0,
+        "visual_to_collider_max_m": 0.0,
+        "visual_outside_over_line_share": 0.0,
+        "missing_hotspots": [],
+        "missing_verdict": "pass",
+        "ok": true,
+        "visual_spacing_m": 0.0008,
+        "visual_samples": 263605,
+        "verdict": "pass",
+        "visual_outside_colliders_share": 0.0,
+        "asset": "~/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda",
+        "overlay_png": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/preflight/collision_overlay_0.png"
+       }
+      ],
+      "verdict": "pass",
+      "fail": 0,
+      "review": 0,
+      "missing_verdict": "pass",
+      "missing_fail": 0,
+      "missing_review": 0
+     },
+     "criterion_geometry": {
+      "line_m": 0.005,
+      "rows": [],
+      "verdict": null
+     }
+    },
+    "target_topdown_png": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/preflight/target_topdown.png",
+    "workspace_layout": {
+     "task": "wipe_cutting_board_with_elastic_sponge",
+     "ws_r_m": [
+      0.15,
+      0.6
+     ],
+     "arm_reach_r_m": 0.8,
+     "base_clearance_m": 0.15,
+     "anchor": {
+      "name": "target",
+      "coordinate": "target",
+      "nominal_xy": [
+       0.5675,
+       0.0
+      ],
+      "box_x": [
+       0.5675,
+       0.5675
+      ],
+      "box_y": [
+       0.0,
+       0.0
+      ],
+      "r_range_m": [
+       0.5675,
+       0.5675
+      ],
+      "yaw_deg": [
+       0.0,
+       0.0
+      ],
+      "nominal_yaw_deg": 0.0
+     },
+     "objects": [
+      {
+       "name": "target",
+       "role": "target",
+       "is_anchor": true,
+       "fixed": true,
+       "has_mesh": true,
+       "size_xyz_m": [
+        0.4,
+        0.2145,
+        0.0143
+       ],
+       "nominal_xy": [
+        0.5675,
+        0.0
+       ],
+       "nominal_hull_xy": [
+        [
+         0.1675,
+         0.0
+        ],
+        [
+         0.1677,
+         -0.0125
+        ],
+        [
+         0.1682,
+         -0.0224
+        ],
+        [
+         0.1698,
+         -0.0322
+        ],
+        [
+         0.1724,
+         -0.0418
+        ],
+        [
+         0.1759,
+         -0.0511
+        ],
+        [
+         0.1805,
+         -0.0599
+        ],
+        [
+         0.1859,
+         -0.0682
+        ],
+        [
+         0.1921,
+         -0.0759
+        ],
+        [
+         0.1992,
+         -0.0829
+        ],
+        [
+         0.2069,
+         -0.0892
+        ],
+        [
+         0.2153,
+         -0.0946
+        ],
+        [
+         0.2241,
+         -0.0991
+        ],
+        [
+         0.2334,
+         -0.1026
+        ],
+        [
+         0.243,
+         -0.1052
+        ],
+        [
+         0.2529,
+         -0.1067
+        ],
+        [
+         0.2628,
+         -0.1072
+        ],
+        [
+         0.4722,
+         -0.1072
+        ],
+        [
+         0.4821,
+         -0.1067
+        ],
+        [
+         0.492,
+         -0.1052
+        ],
+        [
+         0.5016,
+         -0.1026
+        ],
+        [
+         0.5109,
+         -0.0991
+        ],
+        [
+         0.5197,
+         -0.0946
+        ],
+        [
+         0.5281,
+         -0.0892
+        ],
+        [
+         0.5358,
+         -0.0829
+        ],
+        [
+         0.5428,
+         -0.0759
+        ],
+        [
+         0.5491,
+         -0.0682
+        ],
+        [
+         0.5545,
+         -0.0599
+        ],
+        [
+         0.559,
+         -0.0511
+        ],
+        [
+         0.5626,
+         -0.0418
+        ],
+        [
+         0.5652,
+         -0.0322
+        ],
+        [
+         0.5667,
+         -0.0224
+        ],
+        [
+         0.5673,
+         -0.0125
+        ],
+        [
+         0.5675,
+         0.0
+        ],
+        [
+         0.5673,
+         0.0125
+        ],
+        [
+         0.5667,
+         0.0224
+        ],
+        [
+         0.5652,
+         0.0322
+        ],
+        [
+         0.5626,
+         0.0418
+        ],
+        [
+         0.559,
+         0.0511
+        ],
+        [
+         0.5545,
+         0.0599
+        ],
+        [
+         0.5491,
+         0.0682
+        ],
+        [
+         0.5428,
+         0.0759
+        ],
+        [
+         0.5358,
+         0.0829
+        ],
+        [
+         0.5281,
+         0.0892
+        ],
+        [
+         0.5197,
+         0.0946
+        ],
+        [
+         0.5109,
+         0.0991
+        ],
+        [
+         0.5016,
+         0.1026
+        ],
+        [
+         0.492,
+         0.1052
+        ],
+        [
+         0.4821,
+         0.1067
+        ],
+        [
+         0.4722,
+         0.1072
+        ],
+        [
+         0.2628,
+         0.1072
+        ],
+        [
+         0.2529,
+         0.1067
+        ],
+        [
+         0.243,
+         0.1052
+        ],
+        [
+         0.2334,
+         0.1026
+        ],
+        [
+         0.2241,
+         0.0991
+        ],
+        [
+         0.2153,
+         0.0946
+        ],
+        [
+         0.2069,
+         0.0892
+        ],
+        [
+         0.1992,
+         0.0829
+        ],
+        [
+         0.1921,
+         0.0759
+        ],
+        [
+         0.1859,
+         0.0682
+        ],
+        [
+         0.1805,
+         0.0599
+        ],
+        [
+         0.1759,
+         0.0511
+        ],
+        [
+         0.1724,
+         0.0418
+        ],
+        [
+         0.1698,
+         0.0322
+        ],
+        [
+         0.1682,
+         0.0224
+        ],
+        [
+         0.1677,
+         0.0125
+        ]
+       ],
+       "swept_hull_xy": [
+        [
+         0.1675,
+         0.0
+        ],
+        [
+         0.1677,
+         -0.0125
+        ],
+        [
+         0.1682,
+         -0.0224
+        ],
+        [
+         0.1698,
+         -0.0322
+        ],
+        [
+         0.1724,
+         -0.0418
+        ],
+        [
+         0.1759,
+         -0.0511
+        ],
+        [
+         0.1805,
+         -0.0599
+        ],
+        [
+         0.1859,
+         -0.0682
+        ],
+        [
+         0.1921,
+         -0.0759
+        ],
+        [
+         0.1992,
+         -0.0829
+        ],
+        [
+         0.2069,
+         -0.0892
+        ],
+        [
+         0.2153,
+         -0.0946
+        ],
+        [
+         0.2241,
+         -0.0991
+        ],
+        [
+         0.2334,
+         -0.1026
+        ],
+        [
+         0.243,
+         -0.1052
+        ],
+        [
+         0.2529,
+         -0.1067
+        ],
+        [
+         0.2628,
+         -0.1072
+        ],
+        [
+         0.4722,
+         -0.1072
+        ],
+        [
+         0.4821,
+         -0.1067
+        ],
+        [
+         0.492,
+         -0.1052
+        ],
+        [
+         0.5016,
+         -0.1026
+        ],
+        [
+         0.5109,
+         -0.0991
+        ],
+        [
+         0.5197,
+         -0.0946
+        ],
+        [
+         0.5281,
+         -0.0892
+        ],
+        [
+         0.5358,
+         -0.0829
+        ],
+        [
+         0.5428,
+         -0.0759
+        ],
+        [
+         0.5491,
+         -0.0682
+        ],
+        [
+         0.5545,
+         -0.0599
+        ],
+        [
+         0.559,
+         -0.0511
+        ],
+        [
+         0.5626,
+         -0.0418
+        ],
+        [
+         0.5652,
+         -0.0322
+        ],
+        [
+         0.5667,
+         -0.0224
+        ],
+        [
+         0.5673,
+         -0.0125
+        ],
+        [
+         0.5675,
+         0.0
+        ],
+        [
+         0.5673,
+         0.0125
+        ],
+        [
+         0.5667,
+         0.0224
+        ],
+        [
+         0.5652,
+         0.0322
+        ],
+        [
+         0.5626,
+         0.0418
+        ],
+        [
+         0.559,
+         0.0511
+        ],
+        [
+         0.5545,
+         0.0599
+        ],
+        [
+         0.5491,
+         0.0682
+        ],
+        [
+         0.5428,
+         0.0759
+        ],
+        [
+         0.5358,
+         0.0829
+        ],
+        [
+         0.5281,
+         0.0892
+        ],
+        [
+         0.5197,
+         0.0946
+        ],
+        [
+         0.5109,
+         0.0991
+        ],
+        [
+         0.5016,
+         0.1026
+        ],
+        [
+         0.492,
+         0.1052
+        ],
+        [
+         0.4821,
+         0.1067
+        ],
+        [
+         0.4722,
+         0.1072
+        ],
+        [
+         0.2628,
+         0.1072
+        ],
+        [
+         0.2529,
+         0.1067
+        ],
+        [
+         0.243,
+         0.1052
+        ],
+        [
+         0.2334,
+         0.1026
+        ],
+        [
+         0.2241,
+         0.0991
+        ],
+        [
+         0.2153,
+         0.0946
+        ],
+        [
+         0.2069,
+         0.0892
+        ],
+        [
+         0.1992,
+         0.0829
+        ],
+        [
+         0.1921,
+         0.0759
+        ],
+        [
+         0.1859,
+         0.0682
+        ],
+        [
+         0.1805,
+         0.0599
+        ],
+        [
+         0.1759,
+         0.0511
+        ],
+        [
+         0.1724,
+         0.0418
+        ],
+        [
+         0.1698,
+         0.0322
+        ],
+        [
+         0.1682,
+         0.0224
+        ],
+        [
+         0.1677,
+         0.0125
+        ]
+       ],
+       "min_clearance_m": 0.1675,
+       "min_x_m": 0.1675,
+       "base_clear_ok": true
+      }
+     ],
+     "operable": [
+      {
+       "name": "destination",
+       "kind": "primary",
+       "nominal_xy": [
+        0.3875,
+        0.0
+       ],
+       "hull_xy": [
+        [
+         0.3875,
+         0.0
+        ]
+       ],
+       "r_range_m": [
+        0.3875,
+        0.3875
+       ],
+       "ws_cov": 0.0,
+       "inside_ws_frac": 1.0,
+       "inside_reach_frac": 1.0
+      },
+      {
+       "name": "mover (pick)",
+       "kind": "pick",
+       "nominal_xy": [
+        0.3875,
+        0.195
+       ],
+       "hull_xy": [
+        [
+         0.3875,
+         0.195
+        ]
+       ],
+       "r_range_m": [
+        0.4338,
+        0.4338
+       ],
+       "ws_cov": 0.0,
+       "inside_ws_frac": 1.0,
+       "inside_reach_frac": 1.0
+      }
+     ],
+     "min_clearance_m": 0.1675,
+     "min_x_m": 0.1675,
+     "worst_clearance_object": "target",
+     "base_clear_ok": true
+    },
+    "workspace_layout_png": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/preflight/workspace_layout.png",
+    "input_files": [
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/object.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/MuJoCo/disabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/MuJoCo/enabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Newton/disabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Newton/enabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/PhysX/disabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/PhysX/enabled.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/Physics/physics.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/base.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/geometries.usd",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_mujoco.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_newton.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/instances_physx.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/payloads/materials.usda",
+     "/root/contact_rl/factory/assets/root/kitchen-d/wipe-s1-r2/wipe_cutting_board_with_sponge.board.simready_kitchenware_cuttingBoard_a01.std/source/kitchenware_cuttingBoard_a01/simready_usd/sm_kitchenware_cuttingBoard_a01_01.usd",
+     "/root/contact_rl/piperx_pads_camera075_box_v1/configuration/piperx_pads_base.usd",
+     "/root/contact_rl/piperx_pads_camera075_box_v1/configuration/piperx_pads_physics.usd",
+     "/root/contact_rl/piperx_pads_camera075_box_v1/configuration/piperx_pads_robot.usd",
+     "/root/contact_rl/piperx_pads_camera075_box_v1/configuration/piperx_pads_sensor.usd",
+     "/root/contact_rl/piperx_pads_camera075_box_v1/piperx_pads.usd"
+    ],
+    "upstream": {
+     "kind": "pregrasp",
+     "staged": 32,
+     "envs": 32
+    },
+    "footprint": {
+     "states": {
+      "staged": {
+       "violations": {},
+       "parts": 1
+      }
+     },
+     "worst": null,
+     "ok": true,
+     "base_clearance_m": 0.15
+    },
+    "goal": {
+     "ok": null,
+     "why": "no grasp object or goal frame"
+    },
+    "carry": {
+     "ok": null,
+     "why": "no free object in the hand"
+    },
+    "start_clear": {
+     "ok": null
+    },
+    "physics_ranges": {
+     "ok": null
+    },
+    "task": "spec:dev/wipe_cutting_board_with_elastic_sponge",
+    "runtime": {
+     "hostname": "autodl-pro-7961580af21d",
+     "executable": "/root/miniconda3/envs/sim311/bin/python",
+     "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+     "isaacsim": "5.1.0.0",
+     "torch": "2.7.0+cu128"
+    }
+   },
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   },
+   "summary": "资产可移植 pass, 碰撞与视觉一致 pass, 可视面缺失碰撞体 pass, 全状态占地 pass"
+  },
+  "keyframe_check": {
+   "ref": "spec:dev/wipe_cutting_board_with_elastic_sponge",
+   "envs": 32,
+   "seeds": 1,
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "keyframe_check",
+     "--task",
+     "spec:dev/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/keyframe_check",
+     "--physics",
+     "d7",
+     "--num_envs",
+     "32",
+     "--seed",
+     "1",
+     "--margin",
+     "0",
+     "--rounds",
+     "1"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 2.7369918823242188,
+    "seconds": 19.483206272125244,
+    "infra_error": false,
+    "queue_s": 0.11794137954711914,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 9655
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/keyframe_check.log"
+     ],
+     "notes": null
+    }
+   },
+   "chain_ok": 32,
+   "staged_valid": 32,
+   "fail_at": {},
+   "fail_at_step": {},
+   "summary": "chain 32/32",
+   "joint_margin": {
+    "line_rad": 0.3,
+    "starts": 32,
+    "keyframes": [
+     {
+      "keyframe": "k_hover",
+      "min_rad": 0.262,
+      "joint": 4,
+      "median_rad": 0.262
+     },
+     {
+      "keyframe": "k_r0",
+      "min_rad": 0.379,
+      "joint": 6,
+      "median_rad": 0.379
+     },
+     {
+      "keyframe": "k_r1",
+      "min_rad": 0.155,
+      "joint": 4,
+      "median_rad": 0.155
+     },
+     {
+      "keyframe": "k_r2",
+      "min_rad": 0.155,
+      "joint": 4,
+      "median_rad": 0.155
+     },
+     {
+      "keyframe": "k_r3",
+      "min_rad": 0.523,
+      "joint": 4,
+      "median_rad": 0.523
+     }
+    ],
+    "below": 3
+   },
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   }
+  },
+  "nominal": {
+   "ref": "spec:dev/wipe_cutting_board_with_elastic_sponge",
+   "envs": 64,
+   "seeds": 1,
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "expert",
+     "--task",
+     "spec:dev/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/nominal",
+     "--physics",
+     "d7",
+     "--skip_hold",
+     "--num_envs",
+     "64",
+     "--seeds",
+     "1",
+     "--rounds",
+     "1"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 3.0020980834960938,
+    "seconds": 65.99432373046875,
+    "infra_error": false,
+    "queue_s": 0.08187198638916016,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 9738
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/nominal.log"
+     ],
+     "notes": null
+    }
+   },
+   "totals": {
+    "proposals": 64,
+    "valid": 64,
+    "success": 64,
+    "reachable": 64,
+    "seeds": [
+     1
+    ],
+    "failure_phases": {},
+    "failure_codes": {},
+    "success_of_valid": 1.0,
+    "valid_of_proposals": 1.0,
+    "reachable_of_proposals": 1.0
+   },
+   "by_instance": {},
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   },
+   "summary": "64/64 valid (64 proposals)"
+  },
+  "wide": {
+   "ref": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+   "mode": "home",
+   "envs": 128,
+   "seeds": [
+    100003,
+    100004,
+    100005
+   ],
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "full_sources",
+     "--task",
+     "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide",
+     "--physics",
+     "d7",
+     "--home_placement",
+     "spec",
+     "--split",
+     "train",
+     "--num_envs",
+     "128",
+     "--seed",
+     "1",
+     "--rounds",
+     "3"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 3.653881072998047,
+    "seconds": 388.9420096874237,
+    "infra_error": false,
+    "queue_s": 0.11463022232055664,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 10253
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide.log"
+     ],
+     "notes": null
+    }
+   },
+   "totals": {
+    "failure_phases": {
+     "timeout/objectmove/none": 3
+    },
+    "planner_failed_valid": 79,
+    "planner_rejections": {
+     "ik": 60,
+     "grasp_ik": 19
+    },
+    "physical_valid": 306,
+    "feasible": 227,
+    "feasibility_fraction_of_physical": 0.7418300653594772,
+    "low_feasibility": false,
+    "invalid_unsettled": 0,
+    "invalid_workspace_after_settle": 78,
+    "rollout_seconds": 336.03272407036275,
+    "vector_env_steps": 372352,
+    "env_steps_per_second": 1108.0825566322887,
+    "proposals": 384,
+    "valid": 227,
+    "success": 224,
+    "failed": 0,
+    "timeout": 3,
+    "success_rate": 0.986784140969163,
+    "p95_steps": 489,
+    "p95_seconds": 16.3,
+    "control_dt_s": 0.03333333333333333,
+    "round_files": [
+     "sources/round_0000.json",
+     "sources/round_0001.json",
+     "sources/round_0002.json"
+    ],
+    "task": "wipe_cutting_board_with_elastic_sponge",
+    "missing_v3_continuations": [],
+    "home_eligibility": "settled_in_workspace_spec_keyframes_and_pregrasp_reach_v2",
+    "collection_complete": true,
+    "collection_round_seeds": [
+     100003,
+     100004,
+     100005
+    ],
+    "runtime": {
+     "hostname": "autodl-pro-7961580af21d",
+     "executable": "/root/miniconda3/envs/sim311/bin/python",
+     "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+     "isaacsim": "5.1.0.0",
+     "torch": "2.7.0+cu128"
+    },
+    "success_of_valid": 0.986784140969163,
+    "valid_of_proposals": 0.5911458333333334,
+    "reachable": 306,
+    "reachable_of_proposals": 0.796875,
+    "failure_codes": {}
+   },
+   "source_format": "a2r.full-trajectory-source.v3",
+   "by_instance": {},
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   },
+   "summary": "Home 提案 384 → 物理有效 306 → 可行 227 → 成功 224，p95=489 steps, failed=0, timeout=3",
+   "failure_classes": {
+    "traces": 3,
+    "groups": 3,
+    "top": [
+     {
+      "outcome": "timeout",
+      "end_phase": "objectmove",
+      "joint": "J1下限+J5上限",
+      "hand_object": "物体距TCP>100mm",
+      "last_window": "手和物体都不动",
+      "count": 1,
+      "median": {
+       "joint_margin_rad": -1.7684173592158459e-07,
+       "mover_tcp_dist_m": 1.1847407817840576,
+       "tcp_net_m": 0.001390109769999981,
+       "tcp_path_m": 0.001390442019328475,
+       "tcp_turn_deg": 0.30131574483517126,
+       "mover_net_m": 4.656612873077393e-10,
+       "mover_turn_deg": 0.0,
+       "end_step": 1200,
+       "in_hand_max_slip_mm": 1203.3532857894897,
+       "in_hand_max_rel_turn_deg": 179.8917694091797
+      },
+      "representative": "100003:86"
+     },
+     {
+      "outcome": "timeout",
+      "end_phase": "objectmove",
+      "joint": "J4上限+J6上限",
+      "hand_object": "物体距TCP>100mm",
+      "last_window": "手动、物体不动",
+      "count": 1,
+      "median": {
+       "joint_margin_rad": 3.992440795741459e-06,
+       "mover_tcp_dist_m": 0.5016379356384277,
+       "tcp_net_m": 0.015151124447584152,
+       "tcp_path_m": 0.023069540038704872,
+       "tcp_turn_deg": 5.35152740739877,
+       "mover_net_m": 2.630271865200484e-06,
+       "mover_turn_deg": 0.0,
+       "end_step": 1200,
+       "in_hand_max_slip_mm": 577.2690176963806,
+       "in_hand_max_rel_turn_deg": 179.35508728027344
+      },
+      "representative": "100004:41"
+     },
+     {
+      "outcome": "timeout",
+      "end_phase": "objectmove",
+      "joint": "关节有余量",
+      "hand_object": "物体距TCP>100mm",
+      "last_window": "手动、物体不动",
+      "count": 1,
+      "median": {
+       "joint_margin_rad": 0.12822422217102059,
+       "mover_tcp_dist_m": 1.1455143690109253,
+       "tcp_net_m": 0.10097691416740417,
+       "tcp_path_m": 0.10243278741836548,
+       "tcp_turn_deg": 16.341264474497127,
+       "mover_net_m": 0.0,
+       "mover_turn_deg": 0.0,
+       "end_step": 1200,
+       "in_hand_max_slip_mm": 1167.5388813018799,
+       "in_hand_max_rel_turn_deg": 179.6572723388672
+      },
+      "representative": "100004:36"
+     }
+    ],
+    "unfinished_without_trace": 0,
+    "report": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide/diagnose/failures.md"
+   }
+  },
+  "home": {
+   "ref": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+   "envs": 128,
+   "seeds": [
+    100003,
+    100004,
+    100005
+   ],
+   "from_wide": true,
+   "home_dir": "wide",
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "full_sources",
+     "--task",
+     "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide",
+     "--physics",
+     "d7",
+     "--home_placement",
+     "spec",
+     "--split",
+     "train",
+     "--num_envs",
+     "128",
+     "--seed",
+     "1",
+     "--rounds",
+     "3"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 3.653881072998047,
+    "seconds": 388.9420096874237,
+    "infra_error": false,
+    "queue_s": 0.11463022232055664,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 10253
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide.log"
+     ],
+     "notes": null
+    }
+   },
+   "totals": {
+    "failure_phases": {
+     "timeout/objectmove/none": 3
+    },
+    "planner_failed_valid": 79,
+    "planner_rejections": {
+     "ik": 60,
+     "grasp_ik": 19
+    },
+    "physical_valid": 306,
+    "feasible": 227,
+    "feasibility_fraction_of_physical": 0.7418300653594772,
+    "low_feasibility": false,
+    "invalid_unsettled": 0,
+    "invalid_workspace_after_settle": 78,
+    "rollout_seconds": 336.03272407036275,
+    "vector_env_steps": 372352,
+    "env_steps_per_second": 1108.0825566322887,
+    "proposals": 384,
+    "valid": 227,
+    "success": 224,
+    "failed": 0,
+    "timeout": 3,
+    "success_rate": 0.986784140969163,
+    "p95_steps": 489,
+    "p95_seconds": 16.3,
+    "control_dt_s": 0.03333333333333333,
+    "round_files": [
+     "sources/round_0000.json",
+     "sources/round_0001.json",
+     "sources/round_0002.json"
+    ],
+    "task": "wipe_cutting_board_with_elastic_sponge",
+    "missing_v3_continuations": [],
+    "home_eligibility": "settled_in_workspace_spec_keyframes_and_pregrasp_reach_v2",
+    "collection_complete": true,
+    "collection_round_seeds": [
+     100003,
+     100004,
+     100005
+    ],
+    "runtime": {
+     "hostname": "autodl-pro-7961580af21d",
+     "executable": "/root/miniconda3/envs/sim311/bin/python",
+     "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+     "isaacsim": "5.1.0.0",
+     "torch": "2.7.0+cu128"
+    },
+    "success_of_valid": 0.986784140969163,
+    "valid_of_proposals": 0.5911458333333334,
+    "reachable": 306,
+    "reachable_of_proposals": 0.796875,
+    "failure_codes": {}
+   },
+   "summary": "复用 wide（Home 提案 384 → 物理有效 306 → 可行 227 → 成功 224，p95=489 steps, failed=0, timeout=3）"
+  },
+  "bank_smoke": {
+   "ref": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+   "envs": 64,
+   "seeds": 11,
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "build",
+     "--task",
+     "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/bank_smoke",
+     "--physics",
+     "d7",
+     "--save_build_failures",
+     "--split",
+     "train",
+     "--num_envs",
+     "64",
+     "--seed",
+     "11",
+     "--stage_groups",
+     "auto",
+     "--target_per_group",
+     "40",
+     "--time_limit_s",
+     "900"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 3.0678024291992188,
+    "seconds": 211.38765501976013,
+    "infra_error": false,
+    "queue_s": 0.12076592445373535,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 10517
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/bank_smoke.log"
+     ],
+     "notes": null
+    }
+   },
+   "entries": 40,
+   "per_type": {
+    "pregrasp": 40
+   },
+   "missing_types": [],
+   "near_target_relative_distribution": null,
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   },
+   "summary": "40 entries, missing none"
+  },
+  "penetration": {
+   "ref": "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+   "envs": 64,
+   "seeds": 1,
+   "launch": {
+    "cmd": [
+     "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/scripts/e17_gpu_c_sim.sh",
+     "-u",
+     "-m",
+     "a2r.benchmark.contact_rl.factory.omnireset.run",
+     "check",
+     "--task",
+     "spec:kitchen/wipe_cutting_board_with_elastic_sponge",
+     "--output",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/penetration",
+     "--physics",
+     "d7",
+     "--cache",
+     "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/bank_smoke/cache.pt",
+     "--num_envs",
+     "64",
+     "--seed",
+     "1",
+     "--policies",
+     "expert,random",
+     "--set",
+     "penetration_monitor='auto'"
+    ],
+    "returncode": 0,
+    "killed": null,
+    "peak_rss_gib": 3.023406982421875,
+    "seconds": 268.7853627204895,
+    "infra_error": false,
+    "queue_s": 0.07361078262329102,
+    "a11": {
+     "id": "A11",
+     "name": "physx_log",
+     "status": "pass",
+     "measured": {
+      "forbidden": {
+       "buffer overflow": 0,
+       "Contacts have been dropped": 0,
+       "failed to allocate memory": 0,
+       "fail to launch kernel": 0,
+       "PhysicsUSD: Parse collision": 0,
+       "falling back to convexHull": 0
+      },
+      "counted": {
+       "\\[Warning\\]": 20,
+       "\\[Error\\]": 0
+      },
+      "top_repeated": [
+       {
+        "message": "[previous crash] preventing upload of minidump due to user opt-out: '/root/minicondaN/envs/simN/lib/pythonN.N/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/N.N/",
+        "count": 13
+       },
+       {
+        "message": "Enable omni.materialx.libs extension to use MaterialX",
+        "count": 1
+       },
+       {
+        "message": "failed to open the default display.  Can't verify X Server version.",
+        "count": 1
+       },
+       {
+        "message": "Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks vN.N] (plugin: <default plugin>), by client: omni.phys",
+        "count": 1
+       },
+       {
+        "message": "omni.isaac.dynamic_control is deprecated as of Isaac Sim N.N. No action is needed from end-users.",
+        "count": 1
+       },
+       {
+        "message": "CUDA_VISIBLE_DEVICES environment variable is set.",
+        "count": 1
+       },
+       {
+        "message": "Note CUDA device enumeration and Omniverse device enumeration are different.",
+        "count": 1
+       },
+       {
+        "message": "Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.",
+        "count": 1
+       }
+      ],
+      "log_bytes": 10014
+     },
+     "threshold": {
+      "forbidden_patterns": [
+       "buffer overflow",
+       "Contacts have been dropped",
+       "failed to allocate memory",
+       "fail to launch kernel",
+       "PhysicsUSD: Parse collision",
+       "falling back to convexHull"
+      ],
+      "counted_patterns": [
+       "\\[Warning\\]",
+       "\\[Error\\]"
+      ]
+     },
+     "evidence": [
+      "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/penetration.log"
+     ],
+     "notes": null
+    }
+   },
+   "pairs": [],
+   "self_check_low": {},
+   "monitor": {
+    "entries": [],
+    "auto": true,
+    "measured_envs": 64
+   },
+   "by_type": {
+    "expert": {
+     "pregrasp": {
+      "n": 64,
+      "success": 33
+     }
+    },
+    "random": {
+     "pregrasp": {
+      "n": 64,
+      "success": 0
+     }
+    }
+   },
+   "random_over_line": [],
+   "summary": "专家 33/64，随机 0/64；0 个物体对",
+   "runtime": {
+    "hostname": "autodl-pro-7961580af21d",
+    "executable": "/root/miniconda3/envs/sim311/bin/python",
+    "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+    "isaacsim": "5.1.0.0",
+    "torch": "2.7.0+cu128"
+   }
+  }
+ },
+ "lines": [
+  {
+   "item": "资产可移植",
+   "result": "绝对引用 0，打不开 0",
+   "denominator": "16 个 USD 层",
+   "rate": null,
+   "line": "都为 0",
+   "verdict": "pass"
+  },
+  {
+   "item": "碰撞与视觉一致",
+   "result": "全部在线内",
+   "denominator": "1 个资产",
+   "rate": null,
+   "line": "每个碰撞体 p95 <= 5 mm（3 mm 起提示）",
+   "verdict": "pass"
+  },
+  {
+   "item": "可视面缺失碰撞体",
+   "result": "全部在线内",
+   "denominator": "1 个资产",
+   "rate": null,
+   "line": "p95 <= 5 mm 且最深 <= 10 mm（p95 > 3 mm 或最深 > 5 mm 起提示）",
+   "verdict": "pass"
+  },
+  {
+   "item": "全状态占地",
+   "result": "全部通过",
+   "denominator": "1 个状态",
+   "rate": null,
+   "line": "离底座 >= 0.15 m 且在 +X 半平面",
+   "verdict": "pass"
+  },
+  {
+   "item": "名义位置关键帧链可达",
+   "result": "32/32",
+   "denominator": "摆出的起点",
+   "rate": 1.0,
+   "line": "报告（推不通先不跑物理）",
+   "verdict": "pass"
+  },
+  {
+   "item": "名义位置专家",
+   "result": "64/64",
+   "denominator": "有效起点",
+   "rate": 1.0,
+   "line": ">= 0.90",
+   "verdict": "pass"
+  },
+  {
+   "item": "宽范围专家（Home，有效起点）",
+   "result": "224/227",
+   "denominator": "可行 Home（物理有效且通过规格关键帧可行性过滤）",
+   "rate": 0.986784140969163,
+   "line": ">= 0.90",
+   "verdict": "pass"
+  },
+  {
+   "item": "宽范围提议有效率（Home 可行率）",
+   "result": "227/384",
+   "denominator": "全部提案",
+   "rate": 0.5911458333333334,
+   "line": "min_valid_fraction 0.10（低于则 review）",
+   "verdict": "pass"
+  },
+  {
+   "item": "宽范围物理有效率（只报告）",
+   "result": "306/384",
+   "denominator": "全部提案",
+   "rate": 0.796875,
+   "line": "-",
+   "verdict": "pass"
+  },
+  {
+   "item": "Home 专家（T12，来自 wide）",
+   "result": "Home 提案 384 → 物理有效 306 → 可行 227 → 成功 224，p95=489 steps, failed=0, timeout=3",
+   "denominator": "物理有效且通过规格关键帧可行性过滤的 Home",
+   "rate": 0.986784140969163,
+   "line": "成功率 ≥ 90%，未完成 ≤ 5%，成功步数 p95 ≤ 30 s",
+   "verdict": "pass"
+  },
+  {
+   "item": "建库冒烟（每组 40）",
+   "result": "缺 无",
+   "denominator": "声明的接触前类型",
+   "rate": null,
+   "line": "每个声明的类型都能截到",
+   "verdict": "pass"
+  },
+  {
+   "item": "穿模筛查（专家 / 随机，只报告）",
+   "result": "没有可测的物体对（两个都固定或同一铰接件内部连杆不测）",
+   "denominator": "0 个物体对，每个策略的首回合",
+   "rate": null,
+   "line": "专家最深 <= 1 mm，没有回合超过警告深度；超出只提示",
+   "verdict": "pass"
+  },
+  {
+   "item": "随机策略基线（只报告）",
+   "result": "专家 33/64，随机 0/64",
+   "denominator": "冒烟库起点的首回合",
+   "rate": 0.0,
+   "line": "随机动作：到 p25 为止的起点类型成功 0 个，之后的类型 <= 10%（准入 A9 的数）；超出只提示",
+   "verdict": "pass"
+  }
+ ],
+ "open": [],
+ "dev_variant": "/root/autodl-tmp/f14_warp_elastic_exp/a2r_repo/a2r/benchmark/contact_rl/configs/tasks/dev/wipe_cutting_board_with_elastic_sponge.yaml",
+ "coverage": {
+  "coordinate": "target",
+  "rows": 384,
+  "axes": {
+   "x": {
+    "declared": [
+     0.555,
+     0.58
+    ],
+    "observed_success_range": [
+     0.3755173087120056,
+     0.40315574407577515
+    ],
+    "cells": [
+     {
+      "lo": 0.555,
+      "hi": 0.5591666666666667,
+      "n": 384,
+      "valid": 227,
+      "success": 224,
+      "success_of_valid": 0.986784140969163,
+      "valid_of_n": 0.5911458333333334
+     },
+     {
+      "lo": 0.5591666666666667,
+      "hi": 0.5633333333333334,
+      "n": 0,
+      "valid": 0,
+      "success": 0,
+      "success_of_valid": null,
+      "valid_of_n": null
+     },
+     {
+      "lo": 0.5633333333333334,
+      "hi": 0.5675,
+      "n": 0,
+      "valid": 0,
+      "success": 0,
+      "success_of_valid": null,
+      "valid_of_n": null
+     },
+     {
+      "lo": 0.5675,
+      "hi": 0.5716666666666667,
+      "n": 0,
+      "valid": 0,
+      "success": 0,
+      "success_of_valid": null,
+      "valid_of_n": null
+     },
+     {
+      "lo": 0.5716666666666667,
+      "hi": 0.5758333333333333,
+      "n": 0,
+      "valid": 0,
+      "success": 0,
+      "success_of_valid": null,
+      "valid_of_n": null
+     },
+     {
+      "lo": 0.5758333333333333,
+      "hi": 0.58,
+      "n": 0,
+      "valid": 0,
+      "success": 0,
+      "success_of_valid": null,
+      "valid_of_n": null
+     }
+    ]
+   },
+   "y": {
+    "declared": [
+     -0.13,
+     0.13
+    ],
+    "observed_success_range": [
+     -0.12060600519180298,
+     0.14944329857826233
+    ],
+    "cells": [
+     {
+      "lo": -0.13,
+      "hi": -0.08666666666666667,
+      "n": 62,
+      "valid": 17,
+      "success": 17,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.27419354838709675
+     },
+     {
+      "lo": -0.08666666666666667,
+      "hi": -0.043333333333333335,
+      "n": 69,
+      "valid": 42,
+      "success": 42,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.6086956521739131
+     },
+     {
+      "lo": -0.043333333333333335,
+      "hi": 0.0,
+      "n": 63,
+      "valid": 49,
+      "success": 48,
+      "success_of_valid": 0.9795918367346939,
+      "valid_of_n": 0.7777777777777778
+     },
+     {
+      "lo": 0.0,
+      "hi": 0.043333333333333335,
+      "n": 56,
+      "valid": 37,
+      "success": 37,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.6607142857142857
+     },
+     {
+      "lo": 0.043333333333333335,
+      "hi": 0.08666666666666667,
+      "n": 70,
+      "valid": 44,
+      "success": 42,
+      "success_of_valid": 0.9545454545454546,
+      "valid_of_n": 0.6285714285714286
+     },
+     {
+      "lo": 0.08666666666666667,
+      "hi": 0.13,
+      "n": 64,
+      "valid": 38,
+      "success": 38,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.59375
+     }
+    ]
+   },
+   "yaw_rad": {
+    "declared": [
+     -0.26,
+     0.26
+    ],
+    "observed_success_range": [
+     -0.24946075677871704,
+     0.2571403682231903
+    ],
+    "cells": [
+     {
+      "lo": -0.26,
+      "hi": -0.17333333333333334,
+      "n": 60,
+      "valid": 26,
+      "success": 25,
+      "success_of_valid": 0.9615384615384616,
+      "valid_of_n": 0.43333333333333335
+     },
+     {
+      "lo": -0.17333333333333334,
+      "hi": -0.08666666666666667,
+      "n": 74,
+      "valid": 56,
+      "success": 56,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.7567567567567568
+     },
+     {
+      "lo": -0.08666666666666667,
+      "hi": 0.0,
+      "n": 64,
+      "valid": 57,
+      "success": 57,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.890625
+     },
+     {
+      "lo": 0.0,
+      "hi": 0.08666666666666667,
+      "n": 60,
+      "valid": 52,
+      "success": 52,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.8666666666666667
+     },
+     {
+      "lo": 0.08666666666666667,
+      "hi": 0.17333333333333334,
+      "n": 59,
+      "valid": 27,
+      "success": 25,
+      "success_of_valid": 0.9259259259259259,
+      "valid_of_n": 0.4576271186440678
+     },
+     {
+      "lo": 0.17333333333333334,
+      "hi": 0.26,
+      "n": 67,
+      "valid": 9,
+      "success": 9,
+      "success_of_valid": 1.0,
+      "valid_of_n": 0.13432835820895522
+     }
+    ]
+   }
+  },
+  "grid": {
+   "bins": [
+    3,
+    3,
+    3
+   ],
+   "edges": {
+    "x": [
+     0.555,
+     0.5633333333333334,
+     0.5716666666666667,
+     0.58
+    ],
+    "y": [
+     -0.13,
+     -0.043333333333333335,
+     0.043333333333333335,
+     0.13
+    ],
+    "yaw_rad": [
+     -0.26,
+     -0.08666666666666667,
+     0.08666666666666667,
+     0.26
+    ]
+   },
+   "cells": [
+    {
+     "index": [
+      0,
+      0,
+      0
+     ],
+     "n": 26,
+     "valid": 18,
+     "success": 18
+    },
+    {
+     "index": [
+      0,
+      0,
+      1
+     ],
+     "n": 41,
+     "valid": 32,
+     "success": 32
+    },
+    {
+     "index": [
+      0,
+      0,
+      2
+     ],
+     "n": 64,
+     "valid": 9,
+     "success": 9
+    },
+    {
+     "index": [
+      0,
+      1,
+      0
+     ],
+     "n": 38,
+     "valid": 28,
+     "success": 27
+    },
+    {
+     "index": [
+      0,
+      1,
+      1
+     ],
+     "n": 44,
+     "valid": 42,
+     "success": 42
+    },
+    {
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "n": 37,
+     "valid": 16,
+     "success": 16
+    },
+    {
+     "index": [
+      0,
+      2,
+      0
+     ],
+     "n": 70,
+     "valid": 36,
+     "success": 36
+    },
+    {
+     "index": [
+      0,
+      2,
+      1
+     ],
+     "n": 39,
+     "valid": 35,
+     "success": 35
+    },
+    {
+     "index": [
+      0,
+      2,
+      2
+     ],
+     "n": 25,
+     "valid": 11,
+     "success": 9
+    }
+   ]
+  }
+ },
+ "measured_coverage": {
+  "frame": "destination",
+  "successes": 224,
+  "area": 0.013,
+  "inside": 1.0,
+  "yaw": 0.0806,
+  "rejected": 157,
+  "top_rejects": [
+   {
+    "at": "链外（工作区 / 门禁）",
+    "n": 78
+   },
+   {
+    "at": "k_r1",
+    "n": 30
+   },
+   {
+    "at": "k_r3",
+    "n": 20
+   }
+  ]
+ },
+ "placement_heatmap": {
+  "png": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide/placement_heatmap.png",
+  "json": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7/wide/placement_heatmap.json",
+  "axes": [
+   "x",
+   "y"
+  ],
+  "coordinate": "target"
+ },
+ "verdict": "pass",
+ "status_proposed": {
+  "updated": "2026-12-05",
+  "machine": "5090-westc",
+  "commit": "5fc8d5634e3d",
+  "physics": "d7",
+  "isaac": "5.1.0.0",
+  "validate_dir": "/root/autodl-tmp/f14_warp_elastic_exp/gate2_validate_v7",
+  "verdict": "pass",
+  "keyframe_check": {
+   "chain_ok": 32,
+   "staged": 32
+  },
+  "nominal": {
+   "success": 64,
+   "valid": 64,
+   "proposals": 64
+  },
+  "wide": {
+   "success": 224,
+   "valid": 227,
+   "proposals": 384,
+   "seeds": [
+    100003,
+    100004,
+    100005
+   ],
+   "num_envs": 128,
+   "mode": "home",
+   "success_covers": {
+    "x": [
+     0.3755173087120056,
+     0.40315574407577515
+    ],
+    "y": [
+     -0.12060600519180298,
+     0.14944329857826233
+    ],
+    "yaw_rad": [
+     -0.24946075677871704,
+     0.2571403682231903
+    ]
+   },
+   "coverage": {
+    "frame": "destination",
+    "area": 0.013,
+    "yaw": 0.0806,
+    "successes": 224,
+    "top_rejects": [
+     {
+      "at": "链外（工作区 / 门禁）",
+      "n": 78
+     },
+     {
+      "at": "k_r1",
+      "n": 30
+     },
+     {
+      "at": "k_r3",
+      "n": 20
+     }
+    ]
+   }
+  },
+  "home": {
+   "proposals": 384,
+   "valid": 227,
+   "success": 224,
+   "failed": 0,
+   "timeout": 3,
+   "p95_steps": 489,
+   "p95_seconds": 16.3,
+   "collection_round_seeds": [
+    100003,
+    100004,
+    100005
+   ]
+  },
+  "bank_smoke": {
+   "entries": 40,
+   "missing_types": []
+  },
+  "preflight": {
+   "assets": true,
+   "footprint": true,
+   "goal": null,
+   "carry": null
+  }
+ }
+}

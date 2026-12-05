@@ -1,0 +1,153 @@
+{
+  "phase_stats": {
+    "0": {
+      "n": 11566,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 0.0,
+      "gw_mm_med": 100.0
+    },
+    "1": {
+      "n": 6445,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 0.0,
+      "gw_mm_med": 100.0
+    },
+    "2": {
+      "n": 8115,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 0.0,
+      "gw_mm_med": 100.0
+    },
+    "3": {
+      "n": 3136,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 1.949,
+      "gw_mm_med": 67.59
+    },
+    "4": {
+      "n": 6139,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 3.579,
+      "gw_mm_med": 59.33
+    },
+    "5": {
+      "n": 26072,
+      "F_board_p10": 0.0,
+      "F_board_med": 0.0,
+      "F_board_p90": 0.0,
+      "F_jaw_med": 4.38,
+      "gw_mm_med": 53.63
+    },
+    "6": {
+      "n": 23905,
+      "F_board_p10": 0.0,
+      "F_board_med": 6.887,
+      "F_board_p90": 7.179,
+      "F_jaw_med": 4.615,
+      "gw_mm_med": 57.09
+    },
+    "7": {
+      "n": 2912,
+      "F_board_p10": 0.133,
+      "F_board_med": 6.434,
+      "F_board_p90": 7.004,
+      "F_jaw_med": 4.37,
+      "gw_mm_med": 59.08
+    }
+  },
+  "init_free_force_n": {
+    "n": 11566.0,
+    "p10": 0.0,
+    "med": 0.0,
+    "p90": 0.0,
+    "max": 1.5073
+  },
+  "release_gw85_force_n": {
+    "n": 448.0,
+    "p10": 0.1325,
+    "med": 0.133,
+    "p90": 0.1365,
+    "max": 0.178
+  },
+  "release_gw92_force_n": {
+    "n": 224.0,
+    "p10": 0.1327,
+    "med": 0.133,
+    "p90": 0.1335,
+    "max": 0.134
+  },
+  "wipe_tet_J": {
+    "samples": 3536,
+    "min_overall": 0.2074,
+    "p01": 0.2987,
+    "p10": 0.3732,
+    "med": 0.4569,
+    "inverted_count": 0
+  },
+  "t_key": null,
+  "traj_key": "trajectory_id",
+  "r0_keys_head": [
+    "bodies",
+    "difficulty",
+    "grip",
+    "instance",
+    "joint_pos",
+    "joint_vel",
+    "obj/target",
+    "trajectory_id",
+    "trajectory_length",
+    "trajectory_step",
+    "type"
+  ],
+  "round0_json_keys": [
+    "stable",
+    "physical_valid",
+    "planner_ok",
+    "feasible_home",
+    "grasp_available",
+    "workspace_valid",
+    "home_kind",
+    "home_anchor",
+    "home_mover_pose",
+    "home_default_arm",
+    "home_arm_measured",
+    "home_fingers_measured",
+    "grip_max_per_finger_m",
+    "home_articulation_q",
+    "home_cloth_pin_count",
+    "home_joint_target",
+    "hold",
+    "planner_reason",
+    "planner_first_failure",
+    "pregrasp_reach",
+    "home_eligibility",
+    "home_reject_reason",
+    "target_xyyaw",
+    "interaction_xy",
+    "keyframe_first_fail",
+    "rollout_seconds",
+    "batch_steps",
+    "shard_sha256",
+    "round",
+    "round_seed",
+    "success",
+    "failed",
+    "timeout",
+    "end_step",
+    "end_phase",
+    "failure_traces",
+    "failure_phases",
+    "instance"
+  ],
+  "init_sample_count": 88265
+}
