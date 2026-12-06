@@ -1,0 +1,38 @@
+{
+  "u0500": {
+    "successes": 3,
+    "trials": 200,
+    "success_rate": 0.015,
+    "veto_on_success": 0,
+    "failure_terminations": 90,
+    "mean_steps_success": 337.3333333333333,
+    "complete": true
+  },
+  "u1000": {
+    "successes": 190,
+    "trials": 200,
+    "success_rate": 0.95,
+    "veto_on_success": 0,
+    "failure_terminations": 8,
+    "mean_steps_success": 186.78947368421052,
+    "complete": true
+  },
+  "u1500": {
+    "successes": 188,
+    "trials": 200,
+    "success_rate": 0.94,
+    "veto_on_success": 0,
+    "failure_terminations": 12,
+    "mean_steps_success": 164.90425531914894,
+    "complete": true
+  },
+  "final_u1582": {
+    "successes": 195,
+    "trials": 200,
+    "success_rate": 0.975,
+    "veto_on_success": 0,
+    "failure_terminations": 5,
+    "mean_steps_success": 167.8820512820513,
+    "complete": true
+  }
+}

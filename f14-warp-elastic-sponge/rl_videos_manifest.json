@@ -1,0 +1,62 @@
+[
+  {
+    "episode": 1,
+    "env": 5,
+    "cache_entry": 548,
+    "steps": 192,
+    "seconds": 6.4,
+    "success": true,
+    "board_surface_xy": [
+      0.3904,
+      -0.036
+    ],
+    "board_yaw_deg": -14.4,
+    "mp4": "rl_ep01_env5_h548.mp4",
+    "size_bytes": 2455931
+  },
+  {
+    "episode": 2,
+    "env": 4,
+    "cache_entry": 74,
+    "steps": 193,
+    "seconds": 6.43,
+    "success": true,
+    "board_surface_xy": [
+      0.3907,
+      0.0947
+    ],
+    "board_yaw_deg": -9.2,
+    "mp4": "rl_ep02_env4_h74.mp4",
+    "size_bytes": 2503241
+  },
+  {
+    "episode": 3,
+    "env": 1,
+    "cache_entry": 154,
+    "steps": 141,
+    "seconds": 4.7,
+    "success": true,
+    "board_surface_xy": [
+      0.3891,
+      -0.0667
+    ],
+    "board_yaw_deg": -0.9,
+    "mp4": "rl_ep03_env1_h154.mp4",
+    "size_bytes": 1582147
+  },
+  {
+    "episode": 4,
+    "env": 11,
+    "cache_entry": 219,
+    "steps": 188,
+    "seconds": 6.27,
+    "success": true,
+    "board_surface_xy": [
+      0.3941,
+      0.067
+    ],
+    "board_yaw_deg": 8.6,
+    "mp4": "rl_ep04_env11_h219.mp4",
+    "size_bytes": 2434925
+  }
+]
