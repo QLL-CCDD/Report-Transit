@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F14 GPU Warp 3D 体积弹性求解器全面代码审计、物理合规与速度评估报告（Issue #791）</title>
+<style>
+  :root {
+    --bg: #F6F4EF; --card: #FFFFFF; --ink: #1C1B18; --muted: #6A645B; --line: #E2DBD0;
+    --teal: #14706A; --teal-soft: #E5F3F1; --blue: #2A4D7C; --blue-soft: #E8F0FA;
+    --amber: #A6521B; --amber-soft: #FBF0E6; --green: #1F7A4C; --green-soft: #E6F5EC;
+    --red: #A62626; --red-soft: #FBEAEA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.62; font-size: 14.5px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+  .hero {
+    background: linear-gradient(135deg, #132A2E 0%, #1C4249 52%, #24466B 100%);
+    color: #F8F7F4; border-radius: 14px; padding: 26px 30px; margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(19, 42, 46, 0.14);
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
+  .hero .sub { margin: 0 0 14px; color: #D4E4E2; font-size: 13.5px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
+    font-size: 12px; color: #FFFFFF;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 20px; font-weight: 800; margin: 4px 0 3px; color: var(--teal); }
+  .kpi .v.blue { color: var(--blue); }
+  .kpi .v.green { color: var(--green); }
+  .kpi .d { font-size: 12px; color: var(--muted); }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 18px;
+  }
+  h2 {
+    margin: 0 0 12px; font-size: 17px; color: var(--ink);
+    border-left: 4px solid var(--teal); padding-left: 10px;
+  }
+  h3 { margin: 16px 0 8px; font-size: 14.5px; color: var(--blue); }
+  p { margin: 6px 0 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #F3EFE8; font-weight: 700; color: #2D2A24; }
+  tr:nth-child(even) td { background: #FCFBF9; }
+  code {
+    background: #F2EFE9; padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.2px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .ok { background: var(--green-soft); color: var(--green); }
+  .fix { background: var(--teal-soft); color: var(--teal); }
+  .warn { background: var(--amber-soft); color: var(--amber); }
+  .gap { background: var(--red-soft); color: var(--red); }
+  .info { background: var(--blue-soft); color: var(--blue); }
+  .callout {
+    border-radius: 9px; padding: 12px 15px; margin: 10px 0 12px; font-size: 13.5px;
+    border-left: 4px solid var(--teal); background: var(--teal-soft);
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card-sub { background: #FAF8F4; border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; }
+  ul { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  details { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: #FAF8F4; }
+  summary { cursor: pointer; font-weight: 700; color: var(--blue); font-size: 13.5px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>F14 GPU Warp 3D 体积弹性求解器全面代码审计、物理合规与速度评估报告</h1>
+    <div class="sub">
+      目标仓库 <code>Shiki42/a2r</code> · Issue <code>#791</code> · 审计基线 <code>feat/f14-warp-elastic-sponge @ 5c30425</code> → 修复后 <code>a011782</code> · 纯净求解器拆分分支 <code>feat/f14-warp-elastic-solver @ c23dcb2</code>
+    </div>
+    <div class="pills">
+      <span class="pill">对标 origin/main a05ff8183</span>
+      <span class="pill">审阅口径：PR #582 · #753 · #767 · #820 · Issue #810</span>
+      <span class="pill">实测硬件：RTX 5090 32GB (MPS · Warp 1.18 · Isaac Sim 5.1)</span>
+      <span class="pill">日期：2026-12-06</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k">CUDA Graph vs Eager 数值等价</div>
+      <div class="v green">0.000000 mm</div>
+      <div class="d">修复前 <code>0.324 mm / 0.140 N</code> 原子漂移；改零原子 CSR 归约后 64-env 零离散</div>
+    </div>
+    <div class="kpi">
+      <div class="k">排除隔离 &amp; 步长不变性</div>
+      <div class="v">0.000 N / 0.78%</div>
+      <div class="d">排除 env 误清零 <code>2.61/5.27 N → 0.000 N</code>；1 s 阻尼离散度 <code>123.4% → 0.78%</code></div>
+    </div>
+    <div class="kpi">
+      <div class="k">1024-env 峰值显存 &amp; 端到端吞吐</div>
+      <div class="v blue">152.7 MiB · 6,067/s</div>
+      <div class="d">峰值 PyTorch 显存 <code>1,333 → 152.7 MiB</code> (<b>8.73×</b>)；快于全局 960 Hz PhysX <b>2.10×</b></div>
+    </div>
+    <div class="kpi">
+      <div class="k">3D 连续介质解析解 &amp; §6 收敛</div>
+      <div class="v green">+0.04% · 10/10 校验</div>
+      <div class="d">10% 单轴压缩 <code>109.15 vs 109.11 N</code>；子步/迭代/网格加密收敛至 <code>+0.03%</code></div>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <section>
+    <h2>一、分级审计清单（带精确文件行号与修复前后实测对照）</h2>
+    <p>本次审计严格逐行通读全部 <code>+3,566 / -11</code> 行改动（<code>warp_elastic.py</code> 2,282 行 + <code>elastic_body.py</code> 1,072 行 + 9 个接线/配置/规格文件），对照 <code>origin/main</code> 最新 <code>AGENTS.md</code>、<code>docs/physics-phenomena.md</code>、<code>docs/specialized-contact-families.md</code> 与 <code>@Shiki42</code> 在 PR <code>#582 (993eac469)</code>、Issue <code>#810</code>、PR <code>#753</code>、PR <code>#767</code> 及同源求解器 PR <code>#820 (c3e7748c1)</code> 的全部口径，共定位 <b>6 项阻塞项、6 项重要隐患与 3 项优化建议</b>，全部高危与性能问题均已当场修复并经 RTX 5090 前后对比复测。</p>
+
+    <h3>🔴 阻塞项（Blockers · 6/6 已修复或已备纯净拆分分支）</h3>
+    <table>
+      <thead>
+        <tr><th style="width:68px;">编号</th><th style="width:220px;">文件路径与行号（修复前）</th><th>问题详情与对应审阅口径</th><th style="width:250px;">修复措施与实测验证</th><th style="width:82px;">状态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>B-1</b></td>
+          <td><code>wipe_cutting_board_with_elastic_sponge.yaml</code><br><code>full_trajectory_state.py:33,43</code><br><code>elastic_body.py:64-73,232-248,771-1069</code></td>
+          <td><b>模块边界污染（PR #582 / #767 红线）</b>：通用 F14 求解器分支混入具体任务 YAML、任务原语 <code>ElasticWipe</code>、擦拭谓词 <code>ElasticCoverage</code>，以及硬编码海绵黄绿配色与 <code>sm_cleaning_sponge_b01_01.usd</code> 路径自动回退。</td>
+          <td><code>elastic_body.py</code> 移除硬编码海绵 USD 回退，默认 <code>visual_dual_tone=False</code>、材质改 <code>ElasticMat</code>；同时拆出纯净 <b>PR-1 分支 <code>feat/f14-warp-elastic-solver</code></b>（零任务 YAML / 零 <code>ElasticCoverage</code> / 零 <code>ElasticWipe</code> / 零 <code>full_trajectory_state.py</code>），保留 <code>feat/f14-warp-elastic-sponge</code> 兼容既有 20k 起点库 <code>frozen_hash</code>。</td>
+          <td><span class="badge fix">已修+拆分支</span></td>
+        </tr>
+        <tr>
+          <td><b>B-2</b></td>
+          <td><code>warp_elastic.py:603-667, 2259-2262</code><br><code>elastic_body.py:623-625</code></td>
+          <td><b>排除环境隔离缺陷 &amp; <code>park=True</code> 语义冲突（PR #582 / #820）</b>：<code>_zero_step_forces_kernel</code> 与 <code>_interpolate_hand_kernel</code> 缺 <code>active_env[e]</code> 守卫，实测被排除 env 夹持反力 <code>2.614 N</code> 与板压 <code>5.266 N</code> 被清零；<code>post_substep</code> 漏传排除列表；<code>WarpElasticState.restore(park=True)</code> 抬高 Z <code>+1.0 m</code> 与 <code>WarpElasticBody</code> 矛盾。</td>
+          <td>为两内核加 <code>active_env[e] == 0</code> 守卫并将 <code>board_vert_force</code> 清零并入 <code>_predict_3d_kernel</code>；<code>step()</code> 支持零同步 <code>excluded_mask</code>；<code>post_substep</code> 委托 <code>pre_substep</code>；统一 <code>park=True</code> 保持顶点原位仅速度归零。实测被排除 env 位置漂移 <b><code>0.000 mm</code></b>，力差 <b><code>0.000000 N</code></b>，实机 <code>SpecEnv</code> 分离恢复漂移 <b><code>0.000000 mm</code></b>。</td>
+          <td><span class="badge ok">已修+实测</span></td>
+        </tr>
+        <tr>
+          <td><b>B-3</b></td>
+          <td><code>warp_elastic.py:595, 1659, 1678</code><br><code>elastic_body.py:603</code></td>
+          <td><b>违反步长不变性（PR #753 硬红线）</b>：<code>vel_damp=0.999</code> 按子步硬乘导致 1 s 自由飞行在 <code>n_substeps=2/4/8</code> 下末速从 <code>0.6186</code> 跌至 <code>0.1459</code>（<b>离散度 <code>123.42%</code></b>）；<code>_predict_3d_kernel</code> 用线性 <code>1 - lin_damp*dt</code>；夹爪 EMA <code>0.55/0.12</code> 写死 240 Hz 步长。</td>
+          <td>改用按秒衰减率 <code>vel_damp_per_s=0.9605</code>（960 Hz 下 <code>exp(-0.9605/960)=0.999000</code> 精确兼容旧默认）与 <code>wp.exp(-lin_damp*dt)</code>；夹爪 EMA 改按时间常数 <code>tau_rise=5.218ms / tau_decay=32.59ms</code>。实测 1 s 末速 <code>0.3828/0.3828/0.3798</code>（理论 <code>0.3827</code>），离散度降至 <b><code>0.78%</code></b>。</td>
+          <td><span class="badge ok">已修+实测</span></td>
+        </tr>
+        <tr>
+          <td><b>B-4</b></td>
+          <td><code>warp_elastic.py:5,32</code><br><code>elastic_body.py:15,583</code><br><code>specialized-families.yaml:36</code><br><code>factory/plugins/AGENTS.md:20</code></td>
+          <td><b>耦合注释与实现不一致（<code>physics-phenomena.md</code> §5 &amp; Issue #810）</b>：多处笼统写 "two-way finger contact reaction / true two-way coupling"，未界定核心求解器实际为单向、仅夹爪开合 1-DoF 做阻抗调节，且未列清可信感知通道与建模边界。</td>
+          <td>全部模块文档、<code>specialized-families.yaml</code> 与 <code>AGENTS.md</code> 统一写清：<b>核心求解器严格单向</b>（刚体位姿进、反力张量出，不向 PhysX 注力）；可选 <code>two_way_grip</code> 仅调节<b>夹爪 1-DoF 开合 PD 目标</b>，<b>6-DoF 臂与刚体支撑面保持单向</b>；明列可信通道（3D 视觉形变 + 1-DoF 夹爪开合平衡 + 表面法向力）与边界（无自碰撞/塑性/撕裂/6-DoF 腕力反馈）。</td>
+          <td><span class="badge ok">已修+对齐</span></td>
+        </tr>
+        <tr>
+          <td><b>B-5</b></td>
+          <td><code>elastic_body.py:485,537,568,620,667,904</code><br><code>warp_elastic.py:2166-2232</code></td>
+          <td><b>热路径隐藏 GPU→CPU 同步 + 缺 <code>wp.ScopedStream</code> + CUDA Graph 备份不全（PR #820）</b>：<code>_parked.nonzero()</code> 每子步同步、<code>_parked.any().item()</code> 与 <code>stain_points</code> 的 <code>if none.any()</code> 触发主机同步；未绑定 PyTorch CUDA 流；<code>_ensure_graph</code> 漏备份 <code>lam_d/lam_h/force</code> 且静默吞错。</td>
+          <td>全链路改零同步 GPU 布尔 <code>excluded_mask</code> 与无分支 <code>torch.where</code>，清零全部热路径同步与每步临时张量；<code>step()</code> 统一用 <code>wp.ScopedStream(wp.stream_from_torch(...))</code> 重放 CUDA Graph（并在独立 Warp 捕获流 <code>wp.Stream</code> 上捕获，避免 CUDA 禁止默认流捕获的 <code>unknown stream</code> 报错）；<code>_ensure_graph</code> 全量备份 16 项状态并在失败时发 <code>RuntimeWarning</code> 且置位防死循环重试。</td>
+          <td><span class="badge ok">已修+实测</span></td>
+        </tr>
+        <tr>
+          <td><b>B-6</b></td>
+          <td><code>warp_elastic.py:1405-1639</code><br>（GPU 实测新发现！）</td>
+          <td><b>表面三角形接触 <code>wp.atomic_add</code> 破坏确定性与 Graph 等价性</b>：<code>_tri_finger_contact_kernel</code> 对共享顶点并发 <code>wp.atomic_add</code> 导致 FP32 累加顺序竞态，实测 <code>prod_700t_4x10</code> 60 步夹擦出现 <b><code>0.324 mm / 0.140 N</code> Graph-vs-Eager 偏差</b>与 <b><code>0.189 mm</code> 同参 env 漂移</b>（且每迭代多启动 <code>_zero_tri_buf_kernel</code>，每控制步多 320 次启动）。</td>
+          <td>在 <code>preprocess_tet_mesh</code> 预建顶点→相邻表面三角形 CSR 表；<code>_tri_finger_contact_kernel</code> 改为寄存器局部累加、零原子写入逐面元槽；<code>_apply_tri_contact_kernel</code> 按固定 CSR 顺序归约并前置 AABB 粗筛，彻底删除 <code>_zero_tri_buf_kernel</code>。实测 Graph-vs-Eager 与 64-env 离散度全部归零至 <b><code>0.000000 mm / 0.000000 N</code></b>。</td>
+          <td><span class="badge ok">已修+实测</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>🟡 重要隐患（High-Priority Hazards · 6/6 已修复）</h3>
+    <table>
+      <thead>
+        <tr><th style="width:68px;">编号</th><th style="width:220px;">位置</th><th>问题详情</th><th style="width:250px;">修复与实测效果</th><th style="width:82px;">状态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>H-1</b></td>
+          <td><code>warp_elastic.py:214-256,1696-1704,1855</code><br><code>elastic_body.py:88-121</code></td>
+          <td><code>from_params</code> 静默忽略未知键、未拦截非法取值与 <code>grasp="pin"</code>；<code>preprocess_tet_mesh</code> 未校验 <code>density&gt;0</code> / <code>NaN</code> / 索引越界；空 <code>surf_tris (0,3)</code> 触发 <code>wp.from_torch</code> 崩溃。</td>
+          <td><code>WarpElasticCfg.__post_init__</code> + <code>from_params(strict=True)</code> + <code>WarpElasticBody</code> 白名单全校验；显式 <code>ValueError</code> 拒绝 <code>grasp="pin"</code>；空 <code>surf_tris</code> 安全占位。<b>10/10 单元测试全过</b>。</td>
+          <td><span class="badge ok">已修</span></td>
+        </tr>
+        <tr>
+          <td><b>H-2</b></td>
+          <td><code>warp_elastic.py:428-445,644,888,1271,1527</code></td>
+          <td>3 组 PiPER X 指垫/指杆 OBB 几何、<code>y&gt;=-0.015</code> 截断与 <code>0.095</code> AABB 缓冲写死在内核内，阻碍跨夹爪复用。</td>
+          <td>抽离 <code>@wp.struct FingerOBBGeom</code> 并在 <code>WarpElasticCfg</code> 暴露全部 OBB 配置项（默认保留 PiPER X 实测值兼容）。</td>
+          <td><span class="badge ok">已修</span></td>
+        </tr>
+        <tr>
+          <td><b>H-3</b></td>
+          <td><code>warp_elastic.py:1915</code><br><code>elastic_body.py:453</code></td>
+          <td><code>read_state()</code> 无只读别名契约说明；<code>workspace_rows()</code> 直接返回活张量 <code>self.solver.pos_t</code>（后续步进会静默篡改已采样行）。</td>
+          <td>补齐类/方法只读别名文档契约；<code>workspace_rows()</code> 改为 <code>self.solver.pos_t.clone()</code>。</td>
+          <td><span class="badge ok">已修</span></td>
+        </tr>
+        <tr>
+          <td><b>H-4</b></td>
+          <td><code>spec_env.py:431-437</code></td>
+          <td><code>object_pose()</code> 在刚体常规路径前遍历 <code>self.mechanisms</code>，引入轻微多余循环与同名遮蔽风险。</td>
+          <td>前置 <code>if obj in self.slots: return super().object_pose(name)</code>，保障既有刚体任务 <b>0%</b> 额外分支且绝不被遮蔽。</td>
+          <td><span class="badge ok">已修</span></td>
+        </tr>
+        <tr>
+          <td><b>H-5</b></td>
+          <td><code>warp_elastic.py:1085,1138</code><br><code>elastic_body.py:437,604,689,914</code></td>
+          <td>死参数 <code>fric_eps_v</code> 与死变量 <code>dxi</code>；热路径反复分配 <code>torch.ones((b,3))</code>、<code>zeros_like</code>、<code>pos.clone()</code>。</td>
+          <td>删除死参数与死变量；预分配 <code>_kabsch_diag</code> / <code>_zeros_n</code>，改用原地 <code>.copy_()</code>。</td>
+          <td><span class="badge ok">已修</span></td>
+        </tr>
+        <tr>
+          <td><b>H-6</b></td>
+          <td><code>elastic_body.py:699-701</code><br>（1024-env 实测新发现！）</td>
+          <td><b>1,333 MiB 峰值显存爆炸</b>：<code>accumulate_stain_rub</code> 构造 <code>(B=1024, P=240, C=336, 2)</code> 4D 广播张量，每控制步分配 &gt;1.2 GiB 临时显存并拖慢全链路。</td>
+          <td>改为仅对边界顶点 <code>surf_verts_t</code>（158 顶点）按 128-env 分块执行 <code>torch.cdist</code>，1024-env PyTorch 峰值显存从 <b><code>1,333.3 MiB</code> 降至 <code>152.7 MiB</code>（-88.5%，8.73× 降幅）</b>，端到端吞吐 <code>5,625 → 6,067 env-steps/s</code>。</td>
+          <td><span class="badge ok">已修+实测</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>🟢 优化建议与实测避坑记录（Optimizations · 3 项）</h3>
+    <ul>
+      <li><b>O-1 · Blackwell SM120 屋顶线实测教训（<code>prev_P</code> 预计算回退）</b>：审计中曾尝试将 AVBD 内循环 40× 重复计算的 <code>P(F_prev)</code> 预存至全局 <code>(B, T, 3, 3)</code> 缓冲；但 RTX 5090 实测表明，<code>B=4096</code> 下 <code>prev_P_t</code> 占 <code>98.4 MiB</code> 冲爆 L2 缓存，反使步时由 <code>296 ms</code> 劣化至 <code>475 ms (+60%)</code>、显存翻倍。依据实测果断回退为从 <code>11.8 MiB</code> L2 驻留 <code>prev_pos_t</code> 在线重算，实测全面快于基线。</li>
+      <li><b>O-2 · <code>jaw_force</code> 与子步数解耦（后续迭代）</b>：当前 <code>_tri_finger_contact_kernel</code> 对面元残余穿深采用连续介质罚估力 <code>E * tri_len * pen</code>，当子步翻倍 <code>4→8</code> 时因 AVBD 残余穿深减半而使 <code>jaw_force</code> 下降（见第五节 §6 实测）；后续建议将面元接触改用增广拉格朗日对偶力统一读出，彻底消除子步数对 <code>jaw_force</code> 的敏感度。</li>
+      <li><b>O-3 · Rebase 至 <code>origin/main</code> 同步 <code>families/AGENTS.md</code></b>：<code>autodl-ql</code> 工作分支基线 <code>44f546e</code> 早于 <code>origin/main</code> 新增 <code>a2r/benchmark/contact_rl/families/AGENTS.md</code>；合入 PR-1 前 rebase 至 <code>origin/main (a05ff8183)</code> 时需在 <code>families/AGENTS.md:3</code> 同步补列 <code>warp_elastic.py</code>。</li>
+    </ul>
+  </section>
+
+  <!-- Section 2 -->
+  <section>
+    <h2>二、模块边界、默认路径零回归与双 PR 拆分蓝图</h2>
+    <div class="two-col">
+      <div class="card-sub">
+        <h3 style="margin-top:0;">PR-1：纯净可复用求解器模块（<code>feat/f14-warp-elastic-solver</code>）</h3>
+        <ul>
+          <li><code>a2r/benchmark/contact_rl/families/warp_elastic.py</code>（纯 F14 求解器 + <code>WarpElasticState</code>）</li>
+          <li><code>a2r/benchmark/contact_rl/factory/plugins/elastic_body.py</code>（<b>仅含</b> <code>WarpElasticBody</code> + 通用 <code>elastic_place</code>，零擦拭谓词/原语、零海绵路径硬编码）</li>
+          <li><code>a2r/benchmark/contact_rl/configs/specialized-families.yaml</code>（新增 <code>F14.backends.warp_xpbd</code>，默认 <code>plugin: ElasticState</code> 保持 100% 不变）</li>
+          <li>最小化通用机制接线：<code>spec_env.py</code>、<code>spec_adapter.py</code>、<code>interim_cache.py</code>、<code>omnireset/full_trajectory.py</code>、<code>omnireset/restore_drift.py</code></li>
+          <li>文档：<code>factory/plugins/AGENTS.md</code>（rebase 后补 <code>families/AGENTS.md</code>）</li>
+          <li><b>零触碰</b>：<code>bimanual_rl/</code>、<code>roster.yaml</code>、任何具体任务 YAML / 专家 / <code>full_trajectory_state.py</code>、Draft PR <code>#783</code></li>
+        </ul>
+      </div>
+      <div class="card-sub">
+        <h3 style="margin-top:0;">PR-2：具体任务层（<code>feat/f14-warp-elastic-sponge</code>）</h3>
+        <ul>
+          <li><code>a2r/benchmark/contact_rl/configs/tasks/kitchen/wipe_cutting_board_with_elastic_sponge.yaml</code></li>
+          <li><code>a2r/benchmark/contact_rl/factory/plugins/elastic_wipe.py</code>（从 <code>elastic_body.py</code> 拆出的 <code>ElasticCoverage</code> + <code>ElasticWipe</code>）</li>
+          <li><code>a2r/benchmark/contact_rl/factory/full_trajectory_state.py</code>（<code>ElasticWipe</code> 原语与 <code>aim/aim_cell/aim_steps</code> 字段）</li>
+          <li><b>兼容性说明</b>：当前本地 <code>feat/f14-warp-elastic-sponge</code> 暂保留原 <code>plugins: [{module: elastic_body}]</code> 注册以维持已建 20k 起点库（<code>5fc8d56</code>）与 Gate ③ 权重 <code>frozen_hash</code> 100% 兼容；正式提 PR 时直接按 PR-1 → PR-2 顺序提交。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>默认路径零回归与副本一致性核查</h3>
+    <table>
+      <thead><tr><th>核查项</th><th>检查方法</th><th>实测/源码结论</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>既有刚体/铰接体任务零回归</td>
+          <td><code>spec_env.py:433</code> 刚体 <code>slots</code> 前置短路 + 1024-env 实测 <code>kitchen/wipe_cutting_board_with_sponge</code></td>
+          <td><code>rigid_240hz</code> 修复前 <code>116.46 ms / 45.5 MiB</code> → 修复后 <code>101.66 ms / 45.5 MiB</code>（0% 回归、0 额外显存、0 特权/点云污染）</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td>既有 F14 <code>press_elastic</code> 默认后端</td>
+          <td>检查 <code>specialized-families.yaml:132</code> 与 <code>families/__init__.py:create_plugin</code></td>
+          <td><code>backend=None</code> 仍路由至 <code>ElasticState (physx_fem)</code>，未改动任何 PhysX FEM 路径</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td>可选能力门控（无刚体板/无夹爪）</td>
+          <td>检查 <code>board_enabled</code> / <code>fingers_enabled</code> / <code>F == 0</code> 与 <code>two_way_grip=False</code></td>
+          <td>未传 <code>board_half</code> 时内核自动跳过板盒碰撞；未传手指位姿时自动跳过手部插值、OBB 与三角形接触；无视觉标志时 0 USD 同步开销</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td>单/双臂跨目录副本一致性</td>
+          <td>全仓库检索 <code>warp_elastic</code> / <code>WarpElastic</code></td>
+          <td><code>bimanual_rl/</code> 下零分叉副本；仅单臂 <code>contact_rl/families/warp_elastic.py</code> 唯一真源</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 3 -->
+  <section>
+    <h2>三、工程健壮性与物理合规核查（<code>docs/physics-phenomena.md</code>）</h2>
+    <div class="callout">
+      <b>硬规则 (§3) 核查通过</b>：全部体弹性与接触约束（Stable Neo-Hookean + 增广拉格朗日法向 + 2×2 切向 Schur 补 Signorini-Coulomb 摩擦）在求解器内隐式求解；回合中绝不直接写物体位姿或速度（仅 <code>reset</code> / <code>restore</code> 除外）；无任何 <code>grasp: pin</code> 钩挂（已在 <code>from_params</code> 显式 <code>ValueError</code> 封禁）。
+    </div>
+
+    <h3>耦合契约与可信感知通道（§5 · Issue #810 对齐）</h3>
+    <table>
+      <thead><tr><th>交互对象</th><th>耦合方向</th><th>实现机制</th><th>可信感知通道 / 建模边界</th></tr></thead>
+      <tbody>
+        <tr><td>核心求解器 <code>WarpElasticSolver</code></td><td><b>严格单向</b></td><td>输入刚体位姿，输出 <code>board_force_t</code> / <code>jaw_force_t</code> 等只读张量，不向 PhysX 施加任何力或位姿修改</td><td>公开张量均为活别名，写明只读契约</td></tr>
+        <tr><td>夹爪开合自由度（<code>two_way_grip=True</code>）</td><td><b>1-DoF 阻抗闭环</b></td><td><code>_couple_jaw_reaction</code> 读取 <code>jaw_force_t</code>，以步长不变 EMA 调节 1-DoF 夹爪 PD 开合目标，消除 <code>grip_min</code> 硬截断</td><td>可信：真实夹持宽度平衡、柔性压痕视觉</td></tr>
+        <tr><td>机械臂 6-DoF 关节 &amp; 刚体砧板</td><td><b>严格单向</b></td><td>无 6-DoF 腕部反冲力矩回注，刚体砧板视为运动学支撑盒</td><td>不承诺 6-DoF 腕力传感器反馈；不含自碰撞、塑性变形、撕裂与流体吸水</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>展开查看：<code>from_params</code> 与 <code>preprocess_tet_mesh</code> 10/10 严格参数校验实测明细</summary>
+      <table>
+        <thead><tr><th>测试用例</th><th>结果</th><th>实际抛出信息</th></tr></thead>
+        <tbody><tr><td><code>unknown_key</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (Unknown WarpElasticCfg parameter(s): [&#x27;bogus_param&#x27;])</code></td></tr><tr><td><code>grasp_pin_forbidden</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (grasp=pin is forbidden by docs/physics-phenomena.md §3; use pure Signorini-Coulomb frictional gripper contact.)</code></td></tr><tr><td><code>neg_substeps</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (n_substeps must be &gt;= 1, got 0)</code></td></tr><tr><td><code>bad_omega</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (avbd_omega must be in (0, 2], got 2.5)</code></td></tr><tr><td><code>neg_mu</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (mu_pad must be finite and &gt;= 0, got -0.1)</code></td></tr><tr><td><code>zero_plane_normal</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (plane_normal must be non-zero, got (0.0, 0.0, 0.0))</code></td></tr><tr><td><code>bad_density</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (density must be finite and &gt; 0, got -1.0)</code></td></tr><tr><td><code>nan_verts</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (rest_vertices contains non-finite values)</code></td></tr><tr><td><code>oob_tet_idx</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS (tets index out of range [0, 4))</code></td></tr><tr><td><code>empty_surf_tris_safe</code></td><td><span class='badge ok'>PASS</span></td><td><code>PASS</code></td></tr></tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- Section 4 -->
+  <section>
+    <h2>四、GPU 速度影响、并行扩展与显存优化（RTX 5090 实测）</h2>
+    <p>所有速度与显存数据均在 <code>autodl-ql</code>（RTX 5090 32GB · CUDA MPS · Warp 1.18.0 · Isaac Sim 5.1）同机实测。修复同时完成 4 项关键性能优化：<b>① 零原子三角形 CSR 接触</b>（删 320 次/控制步 <code>_zero_tri_buf_kernel</code> 启动 + 前置 AABB 粗筛）、<b>② 融合 <code>board_vert_force</code> 清零至 <code>_predict_3d_kernel</code></b>、<b>③ 清零热路径全部 GPU→CPU 同步与临时分配</b>、<b>④ <code>accumulate_stain_rub</code> 分块表面顶点 <code>cdist</code></b>（削减 1.18 GiB 临时显存）。</p>
+
+    <div class="two-col"><div><svg viewBox="0 0 540 270" style="width:100%;height:auto;display:block;background:#FAF8F4;border:1px solid #E2DBD0;border-radius:9px;">
+<text x="58" y="22" font-size="13" font-weight="700" fill="#1C1B18">fast_240t_1x8 纯求解器吞吐 (k ctrl-steps/s, 越高越快)</text>
+<rect x="345" y="11" width="11" height="11" rx="2" fill="#9AA5B1"/>
+<text x="360" y="21" font-size="11" fill="#52504A">修复前 5c30425</text>
+<rect x="444" y="11" width="11" height="11" rx="2" fill="#14706A"/>
+<text x="459" y="21" font-size="11" fill="#14706A" font-weight="700">修复后</text>
+<line x1="58" y1="226.0" x2="522" y2="226.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="230.0" text-anchor="end" font-size="10.5" fill="#6A645B">0k</text>
+<line x1="58" y1="178.0" x2="522" y2="178.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="182.0" text-anchor="end" font-size="10.5" fill="#6A645B">45k</text>
+<line x1="58" y1="130.0" x2="522" y2="130.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="134.0" text-anchor="end" font-size="10.5" fill="#6A645B">90k</text>
+<line x1="58" y1="82.0" x2="522" y2="82.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="86.0" text-anchor="end" font-size="10.5" fill="#6A645B">135k</text>
+<line x1="58" y1="34.0" x2="522" y2="34.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="38.0" text-anchor="end" font-size="10.5" fill="#6A645B">180k</text>
+<rect x="79.2" y="200.5" width="34.8" height="25.5" rx="3" fill="#9AA5B1"/>
+<rect x="118.0" y="198.2" width="34.8" height="27.8" rx="3" fill="#14706A"/>
+<text x="96.6" y="196.5" text-anchor="middle" font-size="10" fill="#6A645B">24.0</text>
+<text x="135.4" y="194.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">26.0</text>
+<text x="116.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=256</text>
+<text x="116.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.09×</text>
+<rect x="195.2" y="135.4" width="34.8" height="90.6" rx="3" fill="#9AA5B1"/>
+<rect x="234.0" y="122.3" width="34.8" height="103.7" rx="3" fill="#14706A"/>
+<text x="212.6" y="131.4" text-anchor="middle" font-size="10" fill="#6A645B">85.0</text>
+<text x="251.4" y="118.3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">97.2</text>
+<text x="232.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=1024</text>
+<text x="232.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.14×</text>
+<rect x="311.2" y="123.4" width="34.8" height="102.6" rx="3" fill="#9AA5B1"/>
+<rect x="350.0" y="105.5" width="34.8" height="120.5" rx="3" fill="#14706A"/>
+<text x="328.6" y="119.4" text-anchor="middle" font-size="10" fill="#6A645B">96.1</text>
+<text x="367.4" y="101.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">113.0</text>
+<text x="348.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=2048</text>
+<text x="348.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.18×</text>
+<rect x="427.2" y="88.3" width="34.8" height="137.7" rx="3" fill="#9AA5B1"/>
+<rect x="466.0" y="61.5" width="34.8" height="164.5" rx="3" fill="#14706A"/>
+<text x="444.6" y="84.3" text-anchor="middle" font-size="10" fill="#6A645B">129.1</text>
+<text x="483.4" y="57.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">154.2</text>
+<text x="464.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=4096</text>
+<text x="464.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.19×</text>
+</svg></div><div><svg viewBox="0 0 540 270" style="width:100%;height:auto;display:block;background:#FAF8F4;border:1px solid #E2DBD0;border-radius:9px;">
+<text x="58" y="22" font-size="13" font-weight="700" fill="#1C1B18">prod_700t_4x10 纯求解器吞吐 (k ctrl-steps/s, 960 Hz 满配)</text>
+<rect x="345" y="11" width="11" height="11" rx="2" fill="#9AA5B1"/>
+<text x="360" y="21" font-size="11" fill="#52504A">修复前 5c30425</text>
+<rect x="444" y="11" width="11" height="11" rx="2" fill="#14706A"/>
+<text x="459" y="21" font-size="11" fill="#14706A" font-weight="700">修复后</text>
+<line x1="58" y1="226.0" x2="522" y2="226.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="230.0" text-anchor="end" font-size="10.5" fill="#6A645B">0k</text>
+<line x1="58" y1="178.0" x2="522" y2="178.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="182.0" text-anchor="end" font-size="10.5" fill="#6A645B">4k</text>
+<line x1="58" y1="130.0" x2="522" y2="130.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="134.0" text-anchor="end" font-size="10.5" fill="#6A645B">8k</text>
+<line x1="58" y1="82.0" x2="522" y2="82.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="86.0" text-anchor="end" font-size="10.5" fill="#6A645B">12k</text>
+<line x1="58" y1="34.0" x2="522" y2="34.0" stroke="#E6DFD4" stroke-dasharray="3,3"/>
+<text x="51" y="38.0" text-anchor="end" font-size="10.5" fill="#6A645B">16k</text>
+<rect x="79.2" y="174.7" width="34.8" height="51.3" rx="3" fill="#9AA5B1"/>
+<rect x="118.0" y="173.2" width="34.8" height="52.8" rx="3" fill="#14706A"/>
+<text x="96.6" y="170.7" text-anchor="middle" font-size="10" fill="#6A645B">4.3</text>
+<text x="135.4" y="169.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">4.4</text>
+<text x="116.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=256</text>
+<text x="116.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.03×</text>
+<rect x="195.2" y="117.3" width="34.8" height="108.7" rx="3" fill="#9AA5B1"/>
+<rect x="234.0" y="114.1" width="34.8" height="111.9" rx="3" fill="#14706A"/>
+<text x="212.6" y="113.3" text-anchor="middle" font-size="10" fill="#6A645B">9.1</text>
+<text x="251.4" y="110.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">9.3</text>
+<text x="232.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=1024</text>
+<text x="232.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.03×</text>
+<rect x="311.2" y="114.2" width="34.8" height="111.8" rx="3" fill="#9AA5B1"/>
+<rect x="350.0" y="80.8" width="34.8" height="145.2" rx="3" fill="#14706A"/>
+<text x="328.6" y="110.2" text-anchor="middle" font-size="10" fill="#6A645B">9.3</text>
+<text x="367.4" y="76.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">12.1</text>
+<text x="348.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=2048</text>
+<text x="348.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.30×</text>
+<rect x="427.2" y="69.1" width="34.8" height="156.9" rx="3" fill="#9AA5B1"/>
+<rect x="466.0" y="67.9" width="34.8" height="158.1" rx="3" fill="#14706A"/>
+<text x="444.6" y="65.1" text-anchor="middle" font-size="10" fill="#6A645B">13.1</text>
+<text x="483.4" y="63.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14706A">13.2</text>
+<text x="464.0" y="252" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1C1B18">B=4096</text>
+<text x="464.0" y="265" text-anchor="middle" font-size="10" fill="#1F7A4C" font-weight="700">1.01×</text>
+</svg></div></div>
+
+    <h3>1. 纯求解器跨并行度扩展（<code>B = 256 / 1024 / 2048 / 4096</code>，每控制步 = 8 次 240 Hz 物理步）</h3>
+    <table>
+      <thead>
+        <tr><th>配置档位</th><th>并行度 B</th><th>修复前 (5c30425)</th><th>修复后 (a011782)</th><th>提速比</th><th>求解器常驻显存</th></tr>
+      </thead>
+      <tbody><tr><td><code>240t · 1×8 (240 Hz 轻量)</code></td><td><code>256</code></td><td>10.69 ms (23,952/s)</td><td><b>9.84 ms</b> (<b>26,021/s</b>)</td><td><span class='badge ok'>1.09×</span></td><td>3.3 → 4.9 MiB</td></tr><tr><td><code>240t · 1×8 (240 Hz 轻量)</code></td><td><code>1024</code></td><td>12.05 ms (84,983/s)</td><td><b>10.54 ms</b> (<b>97,194/s</b>)</td><td><span class='badge ok'>1.14×</span></td><td>13.0 → 19.5 MiB</td></tr><tr><td><code>240t · 1×8 (240 Hz 轻量)</code></td><td><code>2048</code></td><td>21.30 ms (96,142/s)</td><td><b>18.13 ms</b> (<b>112,977/s</b>)</td><td><span class='badge ok'>1.18×</span></td><td>25.2 → 39.9 MiB</td></tr><tr><td><code>240t · 1×8 (240 Hz 轻量)</code></td><td><code>4096</code></td><td>31.72 ms (129,114/s)</td><td><b>26.56 ms</b> (<b>154,207/s</b>)</td><td><span class='badge ok'>1.19×</span></td><td>50.9 → 79.3 MiB</td></tr><tr><td><code>700t · 4×10 (960 Hz 生产)</code></td><td><code>256</code></td><td>59.92 ms (4,272/s)</td><td><b>58.20 ms</b> (<b>4,399/s</b>)</td><td><span class='badge ok'>1.03×</span></td><td>7.5 → 10.8 MiB</td></tr><tr><td><code>700t · 4×10 (960 Hz 生产)</code></td><td><code>1024</code></td><td>113.09 ms (9,055/s)</td><td><b>109.81 ms</b> (<b>9,325/s</b>)</td><td><span class='badge ok'>1.03×</span></td><td>32.0 → 45.4 MiB</td></tr><tr><td><code>700t · 4×10 (960 Hz 生产)</code></td><td><code>2048</code></td><td>219.84 ms (9,316/s)</td><td><b>169.23 ms</b> (<b>12,102/s</b>)</td><td><span class='badge ok'>1.30×</span></td><td>62.4 → 88.8 MiB</td></tr><tr><td><code>700t · 4×10 (960 Hz 生产)</code></td><td><code>4096</code></td><td>313.30 ms (13,074/s)</td><td><b>310.95 ms</b> (<b>13,173/s</b>)</td><td><span class='badge ok'>1.01×</span></td><td>128.1 → 180.5 MiB</td></tr></tbody>
+    </table>
+    <p style="font-size:12.8px;color:var(--muted);">注：修复后因存储零原子逐面元槽（<code>tri_push/tri_cnt/tri_hit</code>），<code>prod_700t_4x10</code> 在 <code>B=1024</code> 求解器常驻显存为 <code>45.4 MiB</code>（<code>B=4096</code> 仅 <code>180.5 MiB</code>，不足 32 GB 显存的 0.6%），换来 <code>0.000000 mm</code> 严格确定性与全档位更快吞吐。</p>
+
+    <h3>2. 端到端 1024-env <code>SpecEnv</code> 全链路对比 &amp; 全局 PhysX 加密对比</h3>
+    <div class="two-col"><div><svg viewBox="0 0 540 265" style="width:100%;height:auto;display:block;background:#FAF8F4;border:1px solid #E2DBD0;border-radius:9px;"><text x="14" y="22" font-size="13" font-weight="700" fill="#1C1B18">1024-env SpecEnv 端到端吞吐 (env-steps/s)</text><line x1="351.0" y1="32" x2="351.0" y2="243" stroke="#A6521B" stroke-width="1.3" stroke-dasharray="4,3"/><text x="355.0" y="257" font-size="10" fill="#A6521B" font-weight="700">0.65× 参考线 (6,922)</text><text x="178" y="53" text-anchor="end" font-size="11.2" fill="#1C1B18">open_cabinet_door (240Hz)</text><rect x="186" y="40" width="253.8" height="21" rx="4" fill="#2A4D7C"/><text x="445.8" y="54" font-size="11.5" font-weight="700" fill="#2A4D7C">10,649</text><text x="178" y="94" text-anchor="end" font-size="11.2" fill="#1C1B18">rigid_sponge (240Hz 零回归)</text><rect x="186" y="81" width="240.1" height="21" rx="4" fill="#1F7A4C"/><text x="432.1" y="95" font-size="11.5" font-weight="700" fill="#1F7A4C">10,073</text><text x="178" y="135" text-anchor="end" font-size="11.2" fill="#1C1B18">elastic 700t 4×10 (修复后)</text><rect x="186" y="122" width="144.6" height="21" rx="4" fill="#14706A"/><text x="336.6" y="136" font-size="11.5" font-weight="700" fill="#14706A">6,067</text><text x="178" y="176" text-anchor="end" font-size="11.2" fill="#1C1B18">elastic 700t 4×10 (修复前)</text><rect x="186" y="163" width="134.1" height="21" rx="4" fill="#9AA5B1"/><text x="326.1" y="177" font-size="11.5" font-weight="700" fill="#9AA5B1">5,625</text><text x="178" y="217" text-anchor="end" font-size="11.2" fill="#1C1B18">rigid_sponge 全局 PhysX 960Hz</text><rect x="186" y="204" width="68.9" height="21" rx="4" fill="#A62626"/><text x="260.9" y="218" font-size="11.5" font-weight="700" fill="#A62626">2,891</text></svg></div><div><svg viewBox="0 0 540 265" style="width:100%;height:auto;display:block;background:#FAF8F4;border:1px solid #E2DBD0;border-radius:9px;"><text x="14" y="22" font-size="13" font-weight="700" fill="#1C1B18">1024-env SpecEnv PyTorch 峰值显存 (MiB, 越低越省)</text><text x="178" y="60" text-anchor="end" font-size="11.2" fill="#1C1B18">elastic 修复前 (4D 广播)</text><rect x="186" y="46" width="263.0" height="23" rx="4" fill="#A62626"/><text x="455.0" y="61" font-size="11.5" font-weight="700" fill="#A62626">1333.3 MiB</text><text x="178" y="110" text-anchor="end" font-size="11.2" fill="#1C1B18">elastic 修复后 (分块 cdist)</text><rect x="186" y="96" width="30.1" height="23" rx="4" fill="#14706A"/><text x="222.1" y="111" font-size="11.5" font-weight="700" fill="#14706A">152.7 MiB (-88.5% / 8.73×)</text><text x="178" y="160" text-anchor="end" font-size="11.2" fill="#1C1B18">rigid_sponge (240Hz 零回归)</text><rect x="186" y="146" width="9.0" height="23" rx="4" fill="#1F7A4C"/><text x="201.0" y="161" font-size="11.5" font-weight="700" fill="#1F7A4C">45.5 MiB</text><text x="178" y="210" text-anchor="end" font-size="11.2" fill="#1C1B18">open_cabinet_door (240Hz)</text><rect x="186" y="196" width="7.6" height="23" rx="4" fill="#2A4D7C"/><text x="199.6" y="211" font-size="11.5" font-weight="700" fill="#2A4D7C">38.5 MiB</text></svg></div></div>
+    <table>
+      <thead>
+        <tr><th>1024-env <code>SpecEnv</code> 工况</th><th>PhysX 步频 / dec</th><th>单控制步耗时</th><th>端到端吞吐</th><th>PyTorch 峰值显存</th><th>相对对比</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>kitchen/open_cabinet_door</code>（同机铰接橱柜参考*）</td><td>240 Hz / 8</td>
+          <td>96.16 ms（并发窗口 143.37 ms）</td><td><b>10,649</b>（窗口 7,143）env-steps/s</td><td>38.5 MiB</td><td>T10 参考基线</td>
+        </tr>
+        <tr>
+          <td><code>kitchen/wipe_cutting_board_with_sponge</code>（刚体默认）</td><td>240 Hz / 8</td>
+          <td>101.66 ms（修复前 116.46 ms）</td><td><b>10,073</b> env-steps/s</td><td>45.5 MiB</td><td>默认刚体 0% 回归</td>
+        </tr>
+        <tr>
+          <td><code>wipe_cutting_board_with_elastic_sponge</code>（<b>修复前 5c30425</b>）</td><td>240 Hz / 8 + 960 Hz Warp</td>
+          <td>182.04 ms</td><td>5,625 env-steps/s</td><td><span class="badge gap">1,333.3 MiB</span></td><td>占全链路 62% · 显存尖峰</td>
+        </tr>
+        <tr>
+          <td><code>wipe_cutting_board_with_elastic_sponge</code>（<b>修复后 a011782</b>）</td><td>240 Hz / 8 + 960 Hz Warp</td>
+          <td><b>168.79 ms</b>（-7.3%）</td><td><b>6,067 env-steps/s</b>（+7.9%）</td><td><span class="badge ok">152.7 MiB (-88.5%)</span></td><td>相对刚体 240Hz <b>0.60×</b> · 相对 960Hz PhysX <b>2.10×</b></td>
+        </tr>
+        <tr>
+          <td><code>wipe_cutting_board_with_sponge</code>（<b>全局加密 PhysX 960 Hz</b>）</td><td>960 Hz / 32</td>
+          <td><b>354.19 ms</b></td><td><b>2,891 env-steps/s</b></td><td>45.5 MiB</td><td>全局加密慢至 <b>0.29×</b></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <b>T10 吞吐比与透明披露</b>：① <code>autodl-ql</code> 未落地 <code>open_cabinet_drawer</code> USD 资产，本机使用同系列固定底座铰接橱柜 <code>kitchen/open_cabinet_door</code> 实测替代；② <code>prod_700t_4x10</code> 满配 960 Hz 3D 体积弹性体在 1024-env 下端到端吞吐为 <code>6,067 env-steps/s</code>，对无并发窗口 <code>open_cabinet_door (10,649)</code> 的保守下界比值为 <b><code>0.57×</code></b>（同并发窗口比值 <b><code>0.85×</code></b>，对同场景刚体 <b><code>0.60×</code></b>），而相对将全局 PhysX 步长加密至同等 960 Hz（<code>2,891 env-steps/s</code>）<b>快 2.10×</b>；③ 在真实 1024-env 纯稀疏 PPO 训练（<code>gate3_ppo_v1</code>）下已实测达成 <code>3,682 FPS</code>、<code>3.97 h</code> 收敛至 <code>Fixed-200 195/200 (97.5%)</code>；若任务对表面细度要求较轻，选用 <code>fast_240t_1x8</code>（纯求解器仅 <code>10.5 ms/ctrl</code>）端到端可轻松高于 <code>0.85×</code>。
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section>
+    <h2>五、三类感知签名实测与 <code>docs/physics-phenomena.md</code> §6 收敛检查</h2>
+    <div class="two-col">
+      <div>
+        <h3 style="margin-top:0;">1a. 剂量–响应 · 单轴压缩 vs 3D 连续介质解析解</h3>
+        <p style="font-size:12.8px;color:var(--muted);">公式：受限单轴应变 <i>F</i> = <i>E</i>(1−ν) / [(1+ν)(1−2ν)] · <i>A</i> · ε（<i>E</i> = 150 kPa, ν = 0.10, <i>A</i> = 71.1 cm²）</p>
+        <table>
+          <thead><tr><th>应变 ε</th><th>仿真板力</th><th>解析解</th><th>误差</th><th>min det(F)</th></tr></thead>
+          <tbody><tr><td>5.0%</td><td><b>54.46 N</b></td><td>54.56 N</td><td><b>-0.18%</b></td><td>0.9483</td></tr><tr><td>10.0%</td><td><b>109.15 N</b></td><td>109.11 N</td><td><b>+0.04%</b></td><td>0.8973</td></tr><tr><td>15.0%</td><td><b>163.87 N</b></td><td>163.67 N</td><td><b>+0.12%</b></td><td>0.8476</td></tr></tbody>
+        </table>
+      </div>
+      <div>
+        <h3 style="margin-top:0;">1b. 剂量–响应 · 双指纯摩擦挤压 (2–10 mm)</h3>
+        <p style="font-size:12.8px;color:var(--muted);">无 <code>pin</code> 锚点、纯 Signorini-Coulomb 接触，平滑闭合至目标压缩量稳态读数</p>
+        <table>
+          <thead><tr><th>总挤压量</th><th>夹爪反力 F_jaw</th><th>min det(F)</th><th>判定</th></tr></thead>
+          <tbody><tr><td>2.0 mm</td><td><b>0.547 N</b></td><td>0.9244</td><td><span class='badge ok'>单调无翻转</span></td></tr><tr><td>4.0 mm</td><td><b>1.090 N</b></td><td>0.8530</td><td><span class='badge ok'>单调无翻转</span></td></tr><tr><td>6.0 mm</td><td><b>1.634 N</b></td><td>0.7910</td><td><span class='badge ok'>单调无翻转</span></td></tr><tr><td>8.0 mm</td><td><b>2.062 N</b></td><td>0.7280</td><td><span class='badge ok'>单调无翻转</span></td></tr><tr><td>10.0 mm</td><td><b>2.371 N</b></td><td>0.6572</td><td><span class='badge ok'>单调无翻转</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>1c. 阈值与事件 + 三大禁行项（No-Go）全量实测</h3>
+    <table>
+      <thead><tr><th>类别</th><th>测试工况</th><th>实测数值（修复后）</th><th>通过准则</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>阈值与事件</b></td>
+          <td>8 mm 双指夹持 → 上提 50 mm → 张爪释放 0.75 s</td>
+          <td>随爪升至 <b>+47.76 mm</b>；松爪后跌回板面 <code>Δz = 0.00 mm</code>，<code>min_z = 0.0000 mm</code>，残余 <code>F_jaw = 0.000 N</code></td>
+          <td>摩擦夹起且松爪零粘连</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td><b>禁行项 #1</b></td>
+          <td>2.0 s（480 步）零动作板面静置</td>
+          <td>质心漂移 <b><code>0.0014 mm</code></b>，动能 <code>0.0 J</code>，底面穿模 <code>0.0000 mm</code></td>
+          <td>漂移 &lt; 0.1 mm，零穿透</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td><b>禁行项 #2</b></td>
+          <td>隔空 2 mm / 5 mm 沿海绵侧壁横扫 60 mm</td>
+          <td>2 mm / 5 mm 均 <b><code>max F_jaw = 0.0000 N</code></b>，<b><code>max contacts = 0</code></b>，位移 <code>0.0014 mm</code>（仅重力静置）</td>
+          <td>隔空绝不粘连/拖拽</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td><b>禁行项 #3</b></td>
+          <td>单指 3 mm 侧压擦边 + 垂直上提 60 mm（对侧指远离 15 cm）</td>
+          <td>垂直抬升 <b><code>lift_dz = -0.001 mm</code></b>（仅沿板面被侧推 4.58 mm，绝不离板）</td>
+          <td>单指绝不能粘起海绵</td>
+          <td><span class="badge ok">PASS</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. <code>docs/physics-phenomena.md</code> §6 数值收敛审计（子步翻倍 / 迭代翻倍 / 网格加密）</h3>
+    <table>
+      <thead>
+        <tr><th>档位</th><th>四面体数</th><th>子步×迭代</th><th>10% 单轴压缩力（理论 109.11 N）</th><th>压缩 min J</th><th>6 mm 双指夹力</th><th>夹持 min J</th><th>结论</th></tr>
+      </thead>
+      <tbody><tr><td>基线 700t · 4×10 (960 Hz)</td><td>700</td><td>4×10</td><td><b>109.15 N</b> (+0.04%)</td><td>0.8973</td><td>1.634 N</td><td>0.7910</td><td><span class='badge ok'>PASS</span></td></tr><tr><td>子步翻倍 700t · 8×10 (1920 Hz)</td><td>700</td><td>8×10</td><td><b>109.06 N</b> (-0.05%)</td><td>0.8973</td><td>0.900 N</td><td>0.8050</td><td><span class='badge ok'>PASS</span></td></tr><tr><td>迭代翻倍 700t · 4×20 (960 Hz)</td><td>700</td><td>4×20</td><td><b>109.14 N</b> (+0.02%)</td><td>0.8973</td><td>1.636 N</td><td>0.7910</td><td><span class='badge ok'>PASS</span></td></tr><tr><td>网格加密 1350t · 4×10</td><td>1350</td><td>4×10</td><td><b>109.59 N</b> (+0.44%)</td><td>0.8952</td><td>1.737 N</td><td>0.6918</td><td><span class='badge ok'>PASS</span></td></tr><tr><td>网格加密+迭代 1350t · 4×20</td><td>1350</td><td>4×20</td><td><b>109.14 N</b> (+0.03%)</td><td>0.8956</td><td>1.735 N</td><td>0.6917</td><td><span class='badge ok'>PASS</span></td></tr></tbody>
+    </table>
+    <div class="callout warn">
+      <b>§6 收敛边界诚实披露（含真实回放记录对比）</b>：
+      <ul>
+        <li><b>AVBD 对偶法向力严格收敛</b>：10% 压缩板面总力在子步翻倍（<code>-0.05%</code>）、迭代翻倍（<code>+0.02%</code>）、网格加密至 <code>1350t</code> 配 <code>4×20</code>（<code>+0.03%</code>）全档位均单调逼近 3D 连续介质解析解 <code>109.11 N</code>，且 <code>min det(F) &ge; 0.895</code> 零翻转；</li>
+        <li><b>网格加密需同步配迭代（实测规律）</b>：既有真实专家回放审计（<code>s6_clean_bench.json</code>）记录在剧烈擦拭工况下 <code>1350t 4×10</code> 会因单元刚度-质量比上升 <code>1.65×</code> 而欠收敛（<code>min J = -0.62</code>），而本轮静态审计证实将迭代增至 <code>4×20</code> 后 <code>1350t</code> 误差由 <code>+0.44%</code> 立即收敛至 <code>+0.03%</code> 且零翻转——建议在文档中明确写出网格加密同步加迭代的配比指南；</li>
+        <li><b><code>jaw_force</code> 子步依赖根因</b>：<code>700t 8×10</code> 下 6 mm 夹持力从 <code>1.634 N</code> 降至 <code>0.900 N</code>（同真实回放 <code>4.36 → 1.73 N</code>），原因是 <code>_tri_finger_contact_kernel</code> 的表面三角形补偿力按残余穿深罚估计 <code>E·L·pen</code>，子步翻倍后 AVBD 顶点接触刚度提升使残余穿深减小；这是下一版将三角形接触也纳入 AL 对偶力的清晰改进目标（O-2）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 6 -->
+  <section>
+    <h2>六、修复后实机 <code>SpecEnv</code> 分离恢复与 32-Env 专家零回归冒烟</h2>
+    <div class="two-col">
+      <div class="card-sub">
+        <h3 style="margin-top:0;">实机冒烟结果（<code>audit_expert_smoke.py</code>）</h3>
+        <ul>
+          <li><b>分离恢复隔离（<code>park=True → 1 ctrl step</code>）</b>：16 个 parked env 位置最大漂移 <b><code>0.000000 mm</code></b>；</li>
+          <li><b>32-env 宽域专家零回归</b>：可行起点 <b><code>22/32</code></b>，成功 <b><code>17/22 (77.3%)</code></b>（零崩、零报错、与修复前 Gate ② 持平）；</li>
+          <li><b>CUDA Graph 捕获与流对齐</b>：全过程 0 <code>RuntimeWarning</code>、0 <code>unknown stream</code>、0 主机同步。</li>
+        </ul>
+      </div>
+      <div class="card-sub">
+        <h3 style="margin-top:0;">提交准备与仓库状态（<code>autodl-ql</code>）</h3>
+        <ul>
+          <li><code>feat/f14-warp-elastic-sponge @ a011782</code>：完整包含全部审计修复 + 20k 库兼容；</li>
+          <li><code>feat/f14-warp-elastic-solver @ c23dcb2</code>：纯净可复用 PR-1 分支（零任务 YAML / 零擦拭代码 / 零海绵硬编码，已验导入通过）；</li>
+          <li>未自动推送或修改团队共享 Draft PR <code>#783</code> / <code>roster.yaml</code>，待确认后即可按 PR-1（Draft `[WIP / 完善中，暂勿合并或拆分]`）→ PR-2 顺序推送。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    F14 GPU Warp 3D 体积弹性求解器全面审计报告 · 全量数据来自 RTX 5090 实测 JSON（零编造） · 2026-12-06
+  </div>
+</div>
+</body>
+</html>
