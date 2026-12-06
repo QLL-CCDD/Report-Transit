@@ -524,32 +524,31 @@
 
     <div class="grid-2 mt">
       <div class="card">
-        <h3>主要实现 ①：2 秒起点库双体检脚本（<code>check_bank_health.py</code>）</h3>
-        <p>建库完成、开训前强制跑 2 秒纯 CPU 体检（同时兼容单臂与双臂），三道算法精准拦真断层、零假阳性：</p>
-        <div class="impl-box"><span class="cm"># 体检 1：专家轨迹连续静帧拦截（防 move_linear 触桌/空悬灌爆中段）</span>
-<span class="kw">for</span> traj <span class="kw">in</span> trajectories:
-    disp = ||tcp[t] - tcp[t-1]||_2
-    <span class="kw">if</span> max_consecutive(disp &lt; <span class="num">0.5 mm</span>) &gt; <span class="num">10 步</span>: <span class="kw">flag</span> STATIC_STALL
+        <h3>主要实现 ①：2 秒全量体检 v2（<code>check_bank_health.py</code>）</h3>
+        <p>建库完、开训前强制跑 2 秒纯 CPU 体检（兼容单/双臂与 <code>home_200.pt</code>），6 道算法精准拦真断层、零误杀健康 3k 库：</p>
+        <div class="impl-box"><span class="cm"># 1) 仅滤 is_augmented==0 原始行：真仿真步距静帧 + 步距断崖 + 轨长双峰</span>
+raw = rows[is_augmented == <span class="num">0</span>]
+<span class="kw">check_static</span>: max_still_step_span(tstep) &lt;= <span class="num">50</span> 步  <span class="cm"># 免疫 held_aug 假静帧与 ppg 差异</span>
+<span class="kw">check_gap</span>:    step_diff med &lt;= <span class="num">12</span>, p95 &lt;= <span class="num">20</span>   <span class="cm"># 捕 T2 ppg=4 25.4mm 跳空</span>
+<span class="kw">check_bimod</span>:  traj_len p95 / p10 &lt;= <span class="num">2.2×</span>       <span class="cm"># 捕 Split A 3.7× 直立/平放双峰</span>
 
-<span class="cm"># 体检 2：自动识别闭合陡降 + 步距安全 8 mm 分箱（过滤 4 mm 奇偶假阳性）</span>
-<span class="cm"># 原理：Piper X 自由空气合爪步距 = 8.0 mm/step，4 mm 细箱必然隔桶为 0</span>
-cliff = argmax_k (median_grip[D_k] - median_grip[D_(k+1)] &gt;= <span class="num">12 mm</span>)
-<span class="kw">check_1</span>: 每个 <span class="num">8 mm</span> 分箱行数 &gt;= <span class="num">20</span>  <span class="cm"># 实测海绵库 571/53/47/49 → PASS</span>
-<span class="kw">check_2</span>: 排序后相邻指距最大空隙 &lt;= <span class="num">10 mm</span>  <span class="cm"># 拦截真实 15–20 mm 空洞</span>
+<span class="cm"># 2) 双向陡降（闭合 + 张爪释放）+ 自适应 8mm 安全分箱（零误杀 3k 库）</span>
+cliffs = find_jumps(|med[D_k] - med[D_(k+1)]| &gt;= <span class="num">12 mm</span>)  <span class="cm"># closing + opening</span>
+eff_min = clamp(round(<span class="num">0.02</span> * decile_rows), <span class="num">6</span>, <span class="num">20</span>)       <span class="cm"># 3k→6行，10k→20行</span>
+<span class="kw">hard_fail</span>: 任意 8mm 箱 &lt; max(<span class="num">3</span>, eff_min//<span class="num">4</span>) 或 max_gap &gt; <span class="num">10 mm</span>
 
-<span class="cm"># 体检 3：双峰陡崖低重叠预警（抓住“有行但跨分位断崖”的隐形死锁）</span>
-overlap = max(frac(D_k &lt; open-4mm), frac(D_(k+1) &gt; closed+4mm))
-<span class="kw">if</span> overlap &lt; <span class="num">20%</span>: <span class="kw">warn</span> BIMODAL_CLIFF  <span class="cm"># 改专家为 0.04 m/s 平滑合爪桥</span></div>
+<span class="cm"># 3) home_bank/home_200.pt 空间包络 + 腕部 J4/J5/J6 符号分支 + 语义一致</span>
+<span class="kw">check_home</span>: XY 超 15mm 或 train_t0 漏掉 home_200 的 J6&lt;0 腕部分支 → <span class="kw">WARN</span></div>
       </div>
 
       <div class="card">
-        <h3>主要实现 ②：两段平滑合爪 + 干净直建 + 热接力边界</h3>
+        <h3>主要实现 ②：平滑合爪/释放桥 + 自适应规模 + 热接力边界</h3>
         <ul class="clean-list">
-          <li><b>专家平滑合爪桥写法</b>：先收紧预备开口（物厚 + 小余量，如 <code>40 mm</code> 或薄布 <code>18 mm</code>），用无停滞关节插值直降到位，再以 <code>~0.04 m/s</code> 慢速平滑闭合 20–30 步（不依赖瞬时满速关爪），把过渡态自然铺入相邻分位。</li>
-          <li><b>双臂首建默认 8k–10k 干净库 + <code>augment_held_frac=0.0</code></b>：关掉耗时 28 批的单刚体随机扰动后，建库提速 <b>6.2×</b>（<code>158 min → 25 min</code>），且彻底避免多段切割/柔性杆/布料被单件扰动撕裂。</li>
-          <li><b>修库后热接力 vs 从零重训边界（不再打架）</b>：
-            <br>• <span class="badge b-ok">必用热接力 --resume</span> 仅修复起点库断层/静帧（物理与判据未变），直接继承已通下游权重，立省 5–7 小时；
-            <br>• <span class="badge b-warn">才做从零冷启动</span> 改了物理/判据，且 15 秒反事实探针证实老权重已陷入旧作弊局部盆地。</li>
+          <li><b>专家平滑合爪 / 释放桥写法</b>：先收紧预备开口（物厚 + 小余量，如 <code>40 mm</code> 或薄布 <code>18 mm</code>），无停滞直降到位后以 <code>~0.04 m/s</code> 慢合 20–30 步（张爪释放同理分两步先松后撤），把过渡态自然铺入相邻分位。</li>
+          <li><b>规模、步距与 <code>held_aug</code> 精准边界</b>：首建默认 <code>8k–10k</code> + <code>augment_held_frac=0.0</code>（提速 <b>6.2×</b>）；柔体/布料/海绵/耦合切割/纯摩擦翻转<b>强制 0.0</b>，形封闭刚体持握按需可开 <code>0.15–0.30</code>；长轨按 <code>ppg ≥ ceil(traj_len/80)</code> 控 <code>step_diff ≤ 6–10</code> 步，宽域保 <code>100–500</code> 独立轨（中短轨 100 轨分层 <code>3k</code> 可换 <b>3.3×</b> SGS 周转）。</li>
+          <li><b>修库后热接力 vs 从零重训边界</b>：
+            <br>• <span class="badge b-ok">必用热接力 --resume</span> 仅修起点库断层/静帧（物理与判据未变），立省 5–7 小时；
+            <br>• <span class="badge b-warn">才做从零冷启动</span> 改了物理/判据，且 15 秒反事实探针证实老权重陷入旧作弊盆地。</li>
         </ul>
         <div class="bar-chart" style="margin-top:12px;">
           <div class="bar-row">
@@ -561,21 +560,21 @@ overlap = max(frac(D_k &lt; open-4mm), frac(D_(k+1) &gt; closed+4mm))
             <div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--c1);"></div><span class="bar-val">25 分钟（快 6.2×）</span></div>
           </div>
           <div class="bar-row">
-            <div class="bar-name">3k 全覆盖排坑快库</div>
-            <div class="bar-track"><div class="bar-fill" style="width:3%;background:#4AA57E;"></div><span class="bar-val">3.7 分钟（不缩范围）</span></div>
+            <div class="bar-name">3k 全覆盖快库/分层库</div>
+            <div class="bar-track"><div class="bar-fill" style="width:3%;background:#4AA57E;"></div><span class="bar-val">3.7 分钟（SGS 周转快 3.3×）</span></div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="card mt">
-      <h3>建库关键参数与硬质检对照（单/双臂分离，绝不缩水随机化范围）</h3>
+      <h3>建库关键参数与硬质检对照（单/双臂分离，按轨长与域宽自适应）</h3>
       <table class="clean">
         <thead><tr><th>场景</th><th>规模与核心参数</th><th>必须满足的质检底线</th></tr></thead>
         <tbody>
-          <tr><td><b>双臂排坑快测</b></td><td><code>3,000</code> 行 · <code>ppg=6</code> · <code>augment_held_frac=0.0</code></td><td>保持完整三维初始随机化（位置/朝向/相对位姿/机械臂构型），绝不缩成窄区</td></tr>
-          <tr class="hl"><td><b>双臂正式首建（默认）</b></td><td><code>8,000–10,000</code> 行 · <code>ppg=8–10</code> · <code>augment_held_frac=0.0</code>（长轨 500+ 步可提 <code>ppg=15</code>，短轨多姿提独立轨数）</td><td>① 2 秒体检脚本 PASS；② 轨迹续接 T9 ≥ 90%；③ 10 步恢复漂移 ≤ 5 mm；④ 柔体禁 <code>separate=True</code>；⑤ 核查 <code>train_t0</code> 覆盖 <code>home_200</code></td></tr>
-          <tr><td><b>单臂标准正式库</b></td><td><code>20,000</code> 行 · 开启 MPS 多路分片 + 独立 Home 仅存快照</td><td>复用主线热路径与 2 秒体检，独立种子评测库严格隔离并绑定哈希校验</td></tr>
+          <tr><td><b>双臂排坑 / 分层 3k 库</b></td><td><code>3,000</code> 行 · <code>ppg=3–6</code>（100 轨铺满全网格，SGS 周转快 3.3×；排坑 <code>aug=0.0</code>）</td><td>保持完整三维随机化，核验 <code>step_diff ≤ 10–12</code> 步（轨长 &gt; 400 步改用 8k–10k）</td></tr>
+          <tr class="hl"><td><b>双臂正式首建（默认）</b></td><td><code>8k–10k</code> 干净库（<code>aug=0.0</code>；形封闭刚体按需 <code>0.15–0.30</code>）；长轨 600+ 步 <code>ppg=10–15</code>，宽域多姿 <code>15k / 500 轨</code></td><td>① 2 秒体检 v2 PASS；② T9 ≥ 90%（确认开环专家力矩假阴性且漂移 ≤5mm 允许 ≥75–80%）；③ 10 步漂移 ≤5mm；④ 柔体禁 <code>separate=True</code>；⑤ <code>train_t0</code> 覆 <code>home_200</code> XY 与 <code>J4–J6</code> 分支</td></tr>
+          <tr><td><b>单臂标准正式库</b></td><td><code>20,000</code> 行 · 开启 MPS 多路分片 + 独立 Home 仅存快照</td><td>复用主线热路径与 2 秒体检 v2，独立种子评测库严格隔离并绑定哈希校验</td></tr>
         </tbody>
       </table>
     </div>
@@ -667,36 +666,34 @@ overlap = max(frac(D_k &lt; open-4mm), frac(D_(k+1) &gt; closed+4mm))
 
     <div class="grid-2 mt">
       <div class="card">
-        <h3>实现拆解 ① · 按阶段独立 <code>log_std</code> 与 12D/2D 解耦截断</h3>
-        <p>为什么不能共用一行 <code>log_std</code>？因为训练初期上游 <code>reach</code> 回合持续拿不到奖励，策略梯度会不断拉大全局方差，连带把下游已收敛的 <code>grasped_far / near</code> 全部吹散。</p>
-        <div class="impl-box"><span class="cm"># 1) 按起点类型独立参数化（--per_type_std，已在 main）</span>
-log_std = Parameter(shape=(len(RESET_TYPES), <span class="num">14</span>))
-rtype   = round(priv[:, <span class="num">2</span>] * RESET_TYPE_SCALE)  <span class="cm"># 0..N-1</span>
-std     = maximum(log_std[rtype].exp(), floor_by_type[rtype])
+        <h3>实现拆解 ① · 冷启动点火 + 独立 <code>log_std</code> 与 12D/2D 解耦截断</h3>
+        <p><b>冷启动硬注意</b>：紧失败/松爪任务留主线默认 <code>init_std=0.50 / grip_bias=-0.25</code> 会 1–5 轮 100% 塌缩不动，必显式设 <code>0.35 / 0.35 / 0.0</code>。再以按阶段独立 <code>log_std</code> + 12D/2D 解耦截断防互相覆盖：</p>
+        <div class="impl-box"><span class="cm"># 1) 冷启动点火（T6 实证）+ 按起点类型独立参数化（--per_type_std）</span>
+init_std = <span class="num">0.35</span>, grip_std = <span class="num">0.35</span>, grip_bias = <span class="num">0.0</span>  <span class="cm"># 严禁留默认 0.50/-0.25</span>
+log_std  = Parameter(shape=(len(RESET_TYPES), <span class="num">14</span>))
+std      = maximum(log_std[rtype].exp(), floor_by_type[rtype])
 
-<span class="cm"># 2) 12D 运动 vs 2D 夹爪完全解耦截断（_clamp_log_std，防互相覆盖）</span>
-MOTION = (<span class="num">0,1,2,3,4,5, 7,8,9,10,11,12</span>)  <span class="cm"># 左/右臂 6D 位姿</span>
-GRIP   = (<span class="num">6, 13</span>)                        <span class="cm"># 左/右夹爪开合</span>
+<span class="cm"># 2) 12D 运动 vs 2D 夹爪完全解耦截断（_clamp_log_std，修 main 覆盖 Bug）</span>
+MOTION = (<span class="num">0,1,2,3,4,5, 7,8,9,10,11,12</span>);  GRIP = (<span class="num">6, 13</span>)
 <span class="kw">for</span> t <span class="kw">in</span> RESET_TYPES:
     log_std[t, MOTION].clamp_(log(<span class="num">0.05</span>), log(max_std_type[t]))
     log_std[t, GRIP  ].clamp_(log(<span class="num">0.05</span>), log(max_grip_std_type[t]))</div>
       </div>
 
       <div class="card">
-        <h3>实现拆解 ② · 门控时间相关噪声（Gated AR）与防饱和正则</h3>
-        <p><b>默认 100% 用纯白噪声</b>。仅当极小目标（如 5 mm 眼镜鼻梁、细扫把柄）远距空手死锁时，才启用「门控 AR」——通过实时监测双爪宽度实现<b>闭爪自动断电</b>：</p>
+        <h3>实现拆解 ② · 门控 AR（先验库连续性）与防饱和正则</h3>
+        <p><b>默认 100% 纯白噪声</b>。仅极小远距目标空手死锁且<b>已过 2 秒体检确认无 <code>step_diff</code> 采样断层</b>（AR 跨不过 25 mm 空洞）时，才启用闭爪自动断电的「门控 AR」：</p>
         <div class="impl-box"><span class="cm"># 门控 AR 核心实现（effective_reset_type，每步零人工切换）</span>
 both_closed = (proprio[:, <span class="num">27</span>] &lt; thr) &amp; (proprio[:, <span class="num">62</span>] &lt; thr)
 <span class="kw">if</span> open_start &amp; both_closed:
     rtype = GRASPED_FAR          <span class="cm"># 闭爪瞬间切换至持物阶段规则</span>
-use_ar = rtype <span class="kw">in</span> (<span class="ok">"reach"</span>, <span class="ok">"pregrasp"</span>)
+use_ar = rtype <span class="kw">in</span> (<span class="ok">"reach"</span>,)       <span class="cm"># 仅空手段启 AR(0.90)</span>
 eps    = where(use_ar, ar_noise(rho=<span class="num">0.90</span>), white_noise)
 eps[:, [<span class="num">6, 13</span>]] = white_noise    <span class="cm"># 左右夹爪永远保持纯白噪</span>
 ar_noise.reset(mask=~use_ar)     <span class="cm"># 离开空手段立即清零 AR 惯性</span>
 
-<span class="cm"># 动作防饱和正则（--bound_coef 0.05–0.35，首轮必开）</span>
-bound_loss = ((mu.abs() - <span class="num">1.0</span>).clamp(min=<span class="num">0.0</span>) ** <span class="num">2</span>).mean()
-total_loss += bound_coef * bound_loss  <span class="cm"># 防 |mu| 漂至 ±3 被焊死</span></div>
+<span class="cm"># 动作防饱和正则（--bound_coef 0.08–0.35，首轮必开）</span>
+total_loss += bound_coef * ((mu.abs() - <span class="num">1.0</span>).clamp(min=<span class="num">0.0</span>) ** <span class="num">2</span>).mean()</div>
       </div>
     </div>
 
@@ -738,18 +735,18 @@ total_loss += bound_coef * bound_loss  <span class="cm"># 防 |mu| 漂至 ±3 �
     </div>
 
     <div class="card mt">
-      <h3>分物理族纯稀疏 PPO 黄金超参速查表（均经实测过线验证）</h3>
+      <h3>分物理族纯稀疏 PPO 黄金超参速查表（五任务交叉校验校准版）</h3>
       <table class="clean">
         <thead>
-          <tr><th>超参 / 开关</th><th>刚体精密操作（默认）</th><th>1D 柔性杆线（XPBD）</th><th>极小远距目标（门控 AR）</th><th>第二阶段收口精修</th></tr>
+          <tr><th>超参 / 开关</th><th>刚体精抓（默认）</th><th>1D 线缆 / 2D 薄布</th><th>极小目标（门控 AR）</th><th>续训分流：中段重启 vs 末段收口</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>学习率与调度</b></td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>--override_lr --lr 1.2e-4</code> → <code>1.5e-5</code></td></tr>
-          <tr><td><b>动作防饱和 <code>bound_coef</code></b></td><td><code>0.12</code>（高阻 <code>0.20–0.35</code>）</td><td><code>0.10</code></td><td><code>0.15</code></td><td>保持原值（<code>0.10–0.30</code>）</td></tr>
-          <tr><td><b>分段方差上限</b></td><td><code>max_std=0.45</code><br><code>max_grip_std=0.24</code></td><td><code>max_std=0.45</code><br><code>max_grip_std=0.22</code></td><td>空手 <code>0.48</code> / 持物压 <code>0.26</code><br>持物爪压 <code>0.16–0.18</code></td><td><b>收紧 <code>max_std=0.30</code><br><code>max_grip_std=0.24</code></b></td></tr>
-          <tr><td><b>分段下限 <code>min_std_type</code></b></td><td><code>reach:0.22, pregrasp:0.16</code><br><code>grasped/near:0.08</code><br><code>min_grip_std=0.12</code></td><td><code>reach:0.25, pregrasp:0.22</code><br><code>grasped/near:0.08</code><br><code>min_grip_std=0.14</code></td><td>同左；严禁拉高 <code>pregrasp</code> ≥ 0.28</td><td><code>min_std=0.08</code><br>低熵 <code>1.5e-4</code></td></tr>
-          <tr><td><b>探索噪声与熵</b></td><td>100% <code>white</code> · <code>ent=2.5e-4</code></td><td>100% <code>white</code> · <code>ent=4e-4</code></td><td>空手 <code>AR(0.90)</code>，闭爪 <code>&lt;15–45mm</code> 自动切 <code>white</code></td><td>100% <code>white</code> · <code>ent=1.5e-4</code></td></tr>
-          <tr><td><b>滑窗 / 特权 / 容错</b></td><td><code>sgs=5</code> · <code>fine=100</code> · <code>aux=0.15</code><br><code>no_fail=reach</code></td><td><code>sgs=15</code> · <code>fine=100</code> · <code>aux=0.15</code><br><code>no_fail=reach</code></td><td><code>sgs=5</code> + <code>point_focus_boxes</code><br><code>aux=0.20</code></td><td><b><code>train_no_fail_types=""</code></b><br>（恢复全物理失败约束）</td></tr>
+          <tr><td><b>学习率与冷启动</b></td><td><code>2.5e-4→2e-5</code> cosine<br><code>init/grip=0.35, bias=0</code></td><td><code>2.5e-4→2e-5</code> cosine<br><code>init/grip=0.35, bias=0</code></td><td><code>2.5e-4→2e-5</code> cosine<br><code>init/grip=0.35, bias=0</code></td><td><b>中段重启</b>(<code>&lt;20%</code> LR 耗尽)：仅 <code>--override_lr --lr 2.0e-4</code><br><b>末段收口</b>(<code>≥65%</code>)：<code>--override_lr --lr 1.2e-4</code></td></tr>
+          <tr><td><b>防饱和 <code>bound_coef</code></b></td><td><code>0.12</code>（高阻拨扣 <code>0.35</code>）</td><td>线缆 <code>0.10</code> / 布料 <code>0.08</code></td><td><code>0.15</code></td><td>保持原值（<code>0.10–0.35</code>）</td></tr>
+          <tr><td><b>分段方差上限</b></td><td><code>max_std=0.45</code><br><code>max_grip_std=0.24</code></td><td>线缆 <code>0.45 / 0.22</code><br>布料持物 <code>0.28 / 0.18</code></td><td>空手 <code>0.48</code> / 持物压 <code>0.26</code><br>持物爪压 <code>0.16–0.18</code></td><td><b>中段重启</b>：<b>绝不压 <code>max_std</code>！</b><br><b>末段收口</b>：收紧 <code>0.30 / 0.24</code></td></tr>
+          <tr><td><b>分段下限 <code>min_std</code></b></td><td><code>reach:0.22, pregrasp:0.16</code><br><code>min_grip=0.12</code>（高阻拨扣例外）</td><td>线缆 <code>0.25/0.22</code> 爪 <code>0.14</code><br>布料 <code>0.24/0.20</code> 爪 <code>0.08</code></td><td><code>reach:0.24, pregrasp:0.18</code><br>细柄禁拉高 <code>pregrasp≥0.28</code></td><td>中段保原值；末段压 <code>min_std=0.08</code> + 低熵 <code>1.5e-4</code></td></tr>
+          <tr><td><b>噪声 / 熵 / 轨长缩放</b></td><td><code>white</code> · <code>ent=2.5e-4</code><br>长轨 <code>ep_scale=0.8–1.0</code></td><td><code>white</code>（布料禁 AR）<br><code>ep_scale=1.0–1.25</code></td><td>空手 <code>AR(0.90)</code>，闭爪切白<br><b>开 AR 前必验 <code>step_diff</code></b></td><td>中段沿用；末段 100% <code>white</code></td></tr>
+          <tr><td><b>滑窗 / 特权 / 容错</b></td><td><code>sgs=5</code> · <code>aux=0.15–0.30</code><br><code>no_fail=reach</code>（<b>禁放空中持物 <code>pregrasp</code></b>）</td><td><code>sgs=15</code> · <code>aux=0.10–0.15</code><br>布料 <code>no_fail=""</code></td><td><code>sgs=5</code> + <code>point_focus_boxes</code><br><code>aux=0.20</code></td><td>中段保留原 <code>no_fail</code>；末段若评测仍有失败则撤销 <code>no_fail=""</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -765,7 +762,7 @@ total_loss += bound_coef * bound_loss  <span class="cm"># 防 |mu| 漂至 ±3 �
         <div class="step-box">
           <span class="step-num" style="background:var(--c1);">2</span>
           <h4>刀 2 · 分位 vs 起点子态</h4>
-          <p>按分位拆成败并与合爪指距/子模态比对：若所有噪声模式都卡死同一批行，必是起点库过渡断层。</p>
+          <p>按分位拆成败并与指距/<code>step_diff</code> 比对：若所有噪声都卡同一批行，必是库断层（AR 也跨不过）。</p>
         </div>
         <div class="step-box">
           <span class="step-num" style="background:var(--c3);">3</span>
@@ -774,8 +771,8 @@ total_loss += bound_coef * bound_loss  <span class="cm"># 防 |mu| 漂至 ±3 �
         </div>
         <div class="step-box">
           <span class="step-num" style="background:var(--danger);">4</span>
-          <h4>常见反面坑</h4>
-          <p>① 续训漏写布尔开关 <code>--override_lr</code> 导致学习率卡底；② 跨题照抄判据未扣专家预抬偏移量，反杀 80%+ 正常动作。</p>
+          <h4>4 大高频实测暗坑</h4>
+          <p>① 紧失败冷启动未改 <code>init_std=0.35/bias=0</code> 1–5 轮塌缩；② 把含空中持握的 <code>pregrasp</code> 放进 <code>no_fail</code> 造 591 步僵尸超时；③ 续训漏 <code>--override_lr</code>；④ 跨题照抄判据未扣基线偏移。</p>
         </div>
       </div>
     </div>
@@ -899,7 +896,7 @@ scalars = stack([pi_acc, v_acc, kl_acc, aux_acc, bnd_acc]).cpu().tolist()
         <tbody>
           <tr class="hl"><td><b>RTX 5090 (32G)</b></td><td>独跑 <code>2048/16</code> 或 <code>4096/32</code>；2 路 MPS <code>2×1024/16</code>、<code>2×2048/16</code>、<code>2×4096/32</code></td><td>冷启动快 5×（6–14s），最适合快速调参与双路并跑</td><td><b>禁 <code>mb=64</code></b>（撞发射墙）；<b>禁开 <code>torch.compile</code></b>（-9%）</td></tr>
           <tr class="hl"><td><b>A100 (80G 无头)</b></td><td><code>2048/16</code> 或 <code>4096/32</code>；2 路 MPS <code>2×2048</code> / <code>2×4096</code>（仅占 24.7/80G）</td><td><b>强推零同步 + <code>bf16_full</code> + <code>torch.compile</code>（+28.8%）</b></td><td>无光追核禁渲染；每卡 MPS 客户端必设 <code>CUDA_VISIBLE_DEVICES=0</code></td></tr>
-          <tr><td><b>RTX 4090 (24G)</b></td><td>首选多视角 RTX 视频渲染；空闲时单卡独占 <code>1024/16</code></td><td>导小轨迹文件过来 30–70 秒出片</td><td>24G 显存不强塞 2 路重训练</td></tr>
+          <tr><td><b>RTX 4090 (24G)</b></td><td>首选多视角 RTX 视频渲染；空闲时单卡独占 <code>1024/16 + bf16</code>（实测 T10 布料 <code>7.1–7.7k FPS</code> / 6.6G，Split B <code>5.0–5.5k FPS</code>）</td><td>导小轨迹文件过来 30–70 秒出片；1024 独占 40–43 分钟即可跑完一题</td><td>24G 显存不强塞 2 路重训练</td></tr>
         </tbody>
       </table>
       <div class="grid-2" style="margin-top:12px;">
