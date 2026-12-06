@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双臂 Sim2Real 与动态平衡调研 · PiPER X 真机实验方案（2026-12-06）</title>
+<style>
+  :root {
+    --paper: #F7F4EE;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --ink2: #3B3832;
+    --muted: #6F695F;
+    --line: #E4DED3;
+    --line2: #CEC6B8;
+    --p1: #B0451E;
+    --p1-soft: #F5E5DC;
+    --p2: #14706A;
+    --p2-soft: #DDEEEA;
+    --p3: #3B4C9E;
+    --p3-soft: #E2E5F4;
+    --gold: #A87A22;
+    --gold-soft: #F3EAD6;
+    --base: #8A8376;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink2);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    background: #F1ECE2;
+    color: var(--ink);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* Top Sticky Nav */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(247, 244, 238, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--p1);
+    display: inline-block;
+  }
+  nav.tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  nav.tabs button {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  nav.tabs button:hover {
+    color: var(--ink);
+    background: rgba(28, 27, 24, 0.05);
+  }
+  nav.tabs button.active {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-toggle {
+    appearance: none;
+    border: 1px solid var(--line2);
+    background: var(--card);
+    color: var(--ink2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-toggle:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-toggle.on { background: var(--p2); border-color: var(--p2); color: #FFFFFF; }
+  .date-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+  }
+  section.pane {
+    display: none;
+    scroll-margin-top: 80px;
+  }
+  section.pane.active,
+  body.show-all section.pane {
+    display: block;
+  }
+  body.show-all section.pane + section.pane {
+    margin-top: 56px;
+    padding-top: 36px;
+    border-top: 2px dashed var(--line2);
+  }
+
+  /* Typography */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--p1);
+    margin-bottom: 10px;
+  }
+  .kicker::before {
+    content: "";
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .kicker.c2 { color: var(--p2); }
+  .kicker.c3 { color: var(--p3); }
+  .kicker.c4 { color: var(--gold); }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.2vw, 35px);
+    line-height: 1.25;
+    color: var(--ink);
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.3;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+  h3 {
+    font-size: 17.5px;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  p.lead {
+    font-size: 16.5px;
+    color: var(--ink2);
+    margin: 0 0 22px;
+    max-width: 940px;
+  }
+
+  /* Callout */
+  .callout {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--p1);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(28, 27, 24, 0.03);
+  }
+  .callout.c2 { border-left-color: var(--p2); background: #FBFDFC; }
+  .callout.c3 { border-left-color: var(--p3); background: #FAFBFE; }
+  .callout.c4 { border-left-color: var(--gold); background: #FDFBF6; }
+  .callout strong.hl { color: var(--ink); }
+  .callout p { margin: 0; font-size: 15.6px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--p1);
+  }
+  .kpi.c2::before { background: var(--p2); }
+  .kpi.c3::before { background: var(--p3); }
+  .kpi.c4::before { background: var(--gold); }
+  .kpi-num {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--p1);
+    line-height: 1.24;
+    margin-bottom: 6px;
+  }
+  .kpi.c2 .kpi-num { color: var(--p2); }
+  .kpi.c3 .kpi-num { color: var(--p3); }
+  .kpi.c4 .kpi-num { color: var(--gold); }
+  .kpi-title { font-weight: 700; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  .kpi-desc { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .card.primary { border-top: 5px solid var(--p1); box-shadow: 0 8px 26px rgba(28, 27, 24, 0.05); }
+  .card.secondary { border-top: 4px solid var(--p2); }
+  .card.tertiary { border-top: 4px solid var(--p3); }
+  .card.gold-top { border-top: 4px solid var(--gold); }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  /* Pills */
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.p1 { background: var(--p1-soft); color: var(--p1); }
+  .pill.p2 { background: var(--p2-soft); color: var(--p2); }
+  .pill.p3 { background: var(--p3-soft); color: var(--p3); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .pill.gray { background: #ECE8DF; color: #555046; }
+
+  /* Entry Cards */
+  .entry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .entry-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--sans);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .entry-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(28, 27, 24, 0.07);
+    border-color: var(--line2);
+  }
+  .entry-card .ec-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .entry-card .ec-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .entry-card .ec-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--p2); }
+
+  /* Grids & Sub-boxes */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .sub-box {
+    background: #FAF8F4;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .sub-box h4 { margin: 6px 0 8px; font-size: 15.5px; color: var(--ink); }
+  .sub-box ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+  .sub-box li { margin-bottom: 7px; }
+  .sub-box li:last-child { margin-bottom: 0; }
+
+  /* Interactive Q&A Switcher */
+  .demo-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .demo-tabs button {
+    appearance: none;
+    border: 1px solid var(--line2);
+    background: #FAF8F4;
+    color: var(--ink2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .demo-tabs button.active { background: var(--p3); border-color: var(--p3); color: #FFFFFF; }
+  .demo-panel {
+    background: #FAF8F4;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  /* SVG Frame */
+  .svg-wrap {
+    background: #FCFBF8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .svg-caption { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table.clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    margin-top: 8px;
+  }
+  table.clean th, table.clean td {
+    text-align: left;
+    padding: 10px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.clean th {
+    background: #F3EFE7;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  table.clean tr.hl-row td { background: #EEF7F5; font-weight: 600; color: var(--ink); }
+  .c-bad { color: var(--p1); font-weight: 700; }
+  .c-good { color: var(--p2); font-weight: 700; }
+  .c-gold { color: var(--gold); font-weight: 700; }
+
+  /* Timeline Steps */
+  .step-list { display: flex; flex-direction: column; gap: 14px; }
+  .step-item { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--p2);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .step-num.p1 { background: var(--p1); }
+  .step-num.gold { background: var(--gold); }
+  .step-num.p3 { background: var(--p3); }
+  .step-body > strong { color: var(--ink); display: block; margin-bottom: 3px; font-size: 15px; }
+  .step-body p { margin: 0; font-size: 14px; color: var(--ink2); }
+
+  /* Rule Strip */
+  .rule-strip {
+    background: var(--gold-soft);
+    border: 1px solid #DFCCA4;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--ink);
+    margin-top: 14px;
+  }
+  .rule-strip.safe {
+    background: var(--p1-soft);
+    border-color: #E2BAA9;
+  }
+
+  footer.foot {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid, .entry-grid, .g2, .g3, .g4 { grid-template-columns: 1fr; }
+    header.topbar { padding: 10px 14px; }
+    main { padding: 20px 14px 48px; }
+  }
+  @media print {
+    header.topbar { display: none; }
+    section.pane { display: block !important; page-break-after: always; }
+    body { background: #FFFFFF; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>路线 A · Sim2Real 与真机方案</span>
+  </div>
+  <nav class="tabs" aria-label="章节导航">
+    <button class="active" data-tab="overview">总览 · 切入点</button>
+    <button data-tab="sim2real">一、Sim2Real 调研</button>
+    <button data-tab="balancing">二、双臂平衡谱系</button>
+    <button data-tab="real-plan">三、PiPER X 真机计划</button>
+  </nav>
+  <div class="top-right">
+    <button class="btn-toggle" id="btnAll" title="展开全部章节连续阅读">全页展开</button>
+    <span class="date-tag">2026-12-06</span>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section class="pane active" id="overview">
+    <div class="kicker">BiBalance-Bench 路线 A · 文献调研与真机验证蓝图</div>
+    <h1>如何用最小代价，把“双臂平衡三条物理律”搬上真实 PiPER X？</h1>
+    <p class="lead">
+      系统梳理 2023–2026 年顶会（RSS / CoRL / ICLR / ICRA / RA-L）在<strong>双臂 Sim2Real 迁移、动作分块异步延迟、仿真-真机相关性评测与双臂动态平衡/非抓持控制</strong>上的最新脉络，并直接结合实验室 <code>4090a</code> 现成的双臂 PiPER X + 顶置 D435i 相机 + 硬防碰底座，给出一份可 1–2 周落地的真机实验方案。
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong class="hl">调研后最核心的战略判断：</strong>
+        现有顶会工作把四条线割裂在各自孤岛里——<strong>SIMPLER / PolaRiS</strong> 只在单臂或常规取放上验证“仿真能否排对策略顺序”；<strong>RTC / BID</strong> 专注大模型异步分块拼接，未测双臂力封闭预载互撞；<strong>Heins &amp; Schoellig / DART / DA-VIL</strong> 依赖已知动力学模型或显式力矩/阻抗接口；<strong>DP3 / SimDuoReal</strong> 证明了纯点云与非对称 RL 是最稳的零样本迁移底座。<strong>至今没有任何一篇工作在无力传感器的真实双臂上，验证“仿真压力考场 + 闭链受力体检”能直接预测真机翻车排名与互撞/滞后失效</strong>——这正是我们补真机实验最锋利、最高性价比的杀手锏！
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-num">MMRV → 0 + 现象复现</div>
+        <div class="kpi-title">借鉴 SIMPLER / PolaRiS 黄金准则</div>
+        <div class="kpi-desc">审稿人不要求仿真与真机绝对分数零落差；只要证出“理想仿真排错序，我们的压测与内耗体检把真机排名预测对了”，含金量直接封神。</div>
+      </div>
+      <div class="kpi c4">
+        <div class="kpi-num">100% 硬件同构</div>
+        <div class="kpi-title">4090a 双臂 PiPER X 零采购直连</div>
+        <div class="kpi-desc">现有双臂 CAN + 已标定顶置 D435i + 无腕部 F/T 传感器 + <code>piperx_safety_kit</code> 49 胶囊防碰，与我们的零触觉纯点云策略天生严丝合缝。</div>
+      </div>
+      <div class="kpi c2">
+        <div class="kpi-num">2 道主战题 · 140 次实测</div>
+        <div class="kpi-title">托盘平衡 + 无抓持夹箱（可选滚球）</div>
+        <div class="kpi-desc">先打通托盘（80 次测 MMRV 与电机电流内耗）+ 夹箱（60 次用防碰守卫无损复现分块互撞否决），3–5 天真机即可彻底堵死审稿人质疑。</div>
+      </div>
+    </div>
+
+    <!-- Interactive Switcher -->
+    <div class="card secondary">
+      <div class="card-head">
+        <h3>点开看清：加真机实验前最关键的 4 个实操问题</h3>
+        <span class="pill p2">调研共识 + 4090a 硬件实况</span>
+      </div>
+      <div class="demo-tabs" id="demoTabs">
+        <button class="active" data-sc="goal">① 真机要证明什么才最加分？</button>
+        <button data-sc="force">② 没力传感器怎么测双臂内耗？</button>
+        <button data-sc="gap">③ 点云 Sim2Real 怎么 3 步填坑？</button>
+        <button data-sc="safety">④ 夹箱互撞怎么拍才绝不撞坏臂？</button>
+      </div>
+      <div class="demo-panel" id="demoPanel">
+        <strong>不是去死磕单条策略刷 99% 真机成功率，而是走 SIMPLER（CoRL 2024）排名一致性范式：</strong>把 3–4 个在仿真里表现迥异的策略（如单步 BC、ACT TE、Pure-RL、解耦微调 v14）同台搬上真实 PiPER X，测真实成功率与失败归因，算出 <strong>MMRV（平均最大排名违背度）</strong>与 <strong>Spearman 秩相关 ρ</strong>——用铁证说明“只看理想仿真会选错策略，而按 BiBalance-Bench 压测选出的策略在真机上稳居第一”。
+      </div>
+    </div>
+
+    <div class="entry-grid">
+      <button class="entry-card" data-jump="sim2real">
+        <span class="pill p3">第一部分 · 文献脉络</span>
+        <span class="ec-title">双臂 Sim2Real、异步分块与相关性协议</span>
+        <span class="ec-desc">速览 IndustReal、DP3/RISE、SimDuoReal、RTC/BID、SIMPLER/PolaRiS 的核心招式与可借鉴之处。</span>
+        <span class="ec-go">查看 Sim2Real 调研 →</span>
+      </button>
+      <button class="entry-card" data-jump="balancing">
+        <span class="pill p1">第二部分 · 任务谱系</span>
+        <span class="ec-title">双臂动态平衡与非抓持协同代表作</span>
+        <span class="ec-desc">按“端托盘 / 无抓持夹箱 / 无边滚球”三物理族对标 2023–2026 顶会工作，精准找准论文差异化。</span>
+        <span class="ec-go">查看平衡任务调研 →</span>
+      </button>
+      <button class="entry-card" data-jump="real-plan">
+        <span class="pill p2">第三部分 · 落地蓝图</span>
+        <span class="ec-title">4090a 双臂 PiPER X 零风险实机方案</span>
+        <span class="ec-desc">涵盖 Real2Sim 4 步校准、无力传感内耗代理指标、140+30 次实验矩阵与 12 天推进节奏。</span>
+        <span class="ec-go">查看真机落地方案 →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: SIM2REAL SURVEY ==================== -->
+  <section class="pane" id="sim2real">
+    <div class="kicker c3">一、2023–2026 顶会文献调研：Sim2Real 迁移 × 异步分块 × 基准真机相关性</div>
+    <h2>三条最成熟的技术共识，直接决定我们真机怎么少走弯路</h2>
+
+    <!-- Pillar 1: Contact-rich & Point-cloud Bimanual Sim2Real -->
+    <div class="card tertiary">
+      <div class="card-head">
+        <div>
+          <span class="pill p3">脉络 ① · 富接触与双臂点云 Sim2Real 配方</span>
+          <h3 style="margin-top:6px;">纯点云 + 非对称 RL + 电机延迟/PD 辨识，已成为零样本迁移公认最稳组合</h3>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="clean">
+        <thead>
+          <tr>
+            <th style="width:22%">代表工作与出处</th>
+            <th style="width:26%">核心技术招式</th>
+            <th style="width:24%">真机验证形态</th>
+            <th style="width:28%">对我们 PiPER X 的直接借鉴</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>IndustReal / AutoMate</strong><br><span style="font-size:12px; color:var(--muted);">Tang et al., RSS 2023 / 2024</span></td>
+            <td>SAPU 仿真感知更新 + PLAI 策略级动作积分消稳态误差 + 100 几何件零样本迁移</td>
+            <td>Franka 真机插装/装配，零样本直接上机</td>
+            <td>闭链紧接触里，真实电机存在死区与静摩擦；<strong>仿真必须对 PD 刚度、阻尼与微幅偏置做系统辨识（SysID）</strong></td>
+          </tr>
+          <tr>
+            <td><strong>DP3 / iDP3 / RISE</strong><br><span style="font-size:12px; color:var(--muted);">Ze et al., RSS 2024 / IROS 2025; SJTU 2024–25</span></td>
+            <td>弃 RGB 像素改用稀疏 3D 点云 + 轻量 3D 编码器；2025–26 一步扩散推至 60 Hz+</td>
+            <td>RealSense 深度相机跨光照、跨背景真机部署</td>
+            <td>我们的 <code>BimanualPointEncoder</code> 天生享受点云几何不变性；只需在仿真中<strong>注入真实 D435i 3–5 mm 噪声与遮挡丢点</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Humanoid Vision Sim2Real</strong> &amp; <strong>SimDuoReal</strong><br><span style="font-size:12px; color:var(--muted);">Lin et al. CoRL 25 (2502.20396); Yan et al. (2611.10410)</span></td>
+            <td>自动 Real2Sim 参数调优 + 混合几何点云表征 + 非对称 Actor-Critic（Critic 读接触力，Actor 仅看噪声视觉）</td>
+            <td>双臂/人形箱体搬运、空中交接、未见物体零样本迁移</td>
+            <td>与我们 <code>aux_priv + 点云 Actor</code> 架构完全一致；证明<strong>无外置触觉下靠点云+本体历史即可零样本迁移双臂搬运</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Bi-ACT / RoboTwin 2.0</strong><br><span style="font-size:12px; color:var(--muted);">2024–2025 双臂模仿标杆</span></td>
+            <td>Bi-ACT 在 ACT 中引入双边力矩反馈；RoboTwin 2.0 靠大量结构化域随机化合成数据共训</td>
+            <td>ALOHA / 双臂桌面操作</td>
+            <td>Bi-ACT 反面印证了<strong>纯位置 ACT 在力耦合任务上的致命短板</strong>；而我们证明无需昂贵双边力控硬件，靠解耦微调 + 短时本体记忆同样破局</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- Pillar 2: Action Chunking, Latency & Async Execution -->
+    <div class="card primary">
+      <div class="card-head">
+        <div>
+          <span class="pill p1">脉络 ② · 动作分块、平滑集成与异步延迟（与我们三条物理律正面呼应）</span>
+          <h3 style="margin-top:6px;">2025–2026 最火的 RTC / BID 解决了“推理拼接”，但仍未触及双臂力封闭与相位失稳</h3>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="sub-box">
+          <span class="pill gray" style="align-self:flex-start;">经典基线 · RSS 2023</span>
+          <h4>ACT 与平滑时间集成 (TE)</h4>
+          <ul>
+            <li>靠历史块加权平均获得极平滑轨迹，成为双臂模仿标配；</li>
+            <li>工程界已零星观察到高延迟/强动态下 TE 易滞后震荡，但<strong>此前缺少跨物理族的定量控制论失效规律</strong>——正是我们论文三条定律填补的空白！</li>
+          </ul>
+        </div>
+        <div class="sub-box">
+          <span class="pill p3" style="align-self:flex-start;">推理期解码 · ICLR 2025</span>
+          <h4>Bidirectional Decoding (BID)</h4>
+          <ul>
+            <li>Stanford IRIS Lab 提出：每步采多条候选块，平衡“向后平滑一致”与“向前反应灵敏”；</li>
+            <li>缓解了一致性-响应性权衡，但在纯位置控制下仍无法感知双臂闭链内部互扯力。</li>
+          </ul>
+        </div>
+        <div class="sub-box">
+          <span class="pill p1" style="align-self:flex-start;">异步执行 · Physical Intelligence 2025</span>
+          <h4>Real-Time Chunking (RTC)</h4>
+          <ul>
+            <li><code>arXiv:2506.07339</code> &amp; <code>2512.05964</code>：冻结正在执行的前缀，异步流匹配修复/训练期延迟条件化；</li>
+            <li>完美隐藏大模型 50–300 ms 推理延迟，但<strong>不消除物理滑脱后的预载记忆对撞，也无法突破双积分器物理延迟相位上限</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pillar 3: Sim-to-Real Correlation Benchmarks -->
+    <div class="card secondary">
+      <div class="card-head">
+        <div>
+          <span class="pill p2">脉络 ③ · 真机基准验证黄金协议（SIMPLER / PolaRiS / RoboEval）</span>
+          <h3 style="margin-top:6px;">评判一个基准有没有真机含金量，顶会现在只认这 3 把尺子</h3>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="sub-box" style="border-top: 3px solid var(--p2);">
+          <h4>① MMRV（平均最大排名违背）</h4>
+          <ul>
+            <li>由 <strong>SIMPLER (Li et al., CoRL 2024)</strong> 确立为行业标准；按真机实际分差加权惩罚仿真排错序；</li>
+            <li><strong>我们的必杀对照：</strong>对比「仅用理想仿真分排位（MMRV 高、把 Pure-RL 或 ACT 排错）」vs「用 BiBalance-Bench 压测+内耗排位（MMRV 趋近 0）」！</li>
+          </ul>
+        </div>
+        <div class="sub-box" style="border-top: 3px solid var(--p3);">
+          <h4>② Spearman ρ / Pearson r</h4>
+          <ul>
+            <li><strong>SIMPLER / PolaRiS (2025–26)</strong> 在跨策略对比中追求 <code>r ≈ 0.85–0.92</code>；</li>
+            <li>即使真机整体成功率因摩擦/噪声低 10–15 pp，只要策略优劣序和<strong>多轴压力退化趋势</strong>高度一致，基准就完全过关。</li>
+          </ul>
+        </div>
+        <div class="sub-box" style="border-top: 3px solid var(--p1);">
+          <h4>③ 失效模式同构验证</h4>
+          <ul>
+            <li>借鉴 <strong>CoRL RoboEval 双臂诊断挑战赛</strong>：不只报 0/1 总分，而是对照仿真与真机的<strong>分阶段失效占比</strong>；</li>
+            <li>如：纯 RL 倾倒/虚抓比例、分块夹箱触发防碰急停比例、单帧滚球提前滑落时刻，一镜到底直接封神！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: BIMANUAL BALANCING SURVEY ==================== -->
+  <section class="pane" id="balancing">
+    <div class="kicker">二、双臂动态平衡与非抓持协同任务文献谱系（2023–2026）</div>
+    <h2>对标三类物理场景的前沿代表作：我们正好切中“无力传感 + 端到端压测”空白</h2>
+    <p class="lead">
+      把我们 BiBalance-Bench 的三道核心物理场景（满载托盘、无抓持双掌夹箱、无边平板滚球）放进 2023–2026 年国际文献坐标里逐一比对，可以清晰看到既有工作的边界以及我们论文最硬的增量。
+    </p>
+
+    <div class="card primary">
+      <div class="table-wrap"><table class="clean">
+        <thead>
+          <tr>
+            <th style="width:18%">物理族</th>
+            <th style="width:23%">2023–2026 代表工作</th>
+            <th style="width:27%">前人怎么做（方法与硬件前提）</th>
+            <th style="width:32%">局限与我们的差异化突破</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 端托盘 / 服务员问题</strong><br><span style="font-size:12px; color:var(--muted);">刚体多接触平衡</span></td>
+            <td>
+              • <strong>Keep It Upright</strong> (Heins &amp; Schoellig, RA-L 2023 / 2025)<br>
+              • <strong>Hanging Tray</strong> (AIM 2026)<br>
+              • <strong>DART</strong> (2026, 双臂非抓持 MPC)
+            </td>
+            <td>解析动力学 + 约束 MPC / 阻抗控制；或改用绳索悬吊托盘的被动物理减震；依赖精确位姿追踪与力矩/阻抗底层接口</td>
+            <td>未评测端到端视觉/点云学习策略（BC / ACT / Pure-RL / BC+RL）在真实延迟、撞击与闭链内耗下的表现；我们给出<strong>无力传感器的速度-内耗帕累托前沿</strong></td>
+          </tr>
+          <tr>
+            <td><strong>2. 无抓持双掌夹搬箱</strong><br><span style="font-size:12px; color:var(--muted);">纯摩擦单边力封闭</span></td>
+            <td>
+              • <strong>DA-VIL</strong> (ICRA 2025, 变阻抗 RL)<br>
+              • <strong>Bi-Touch</strong> (2023, 触觉防过挤)<br>
+              • <strong>BiNoMaP</strong> (2026, 视频原语)<br>
+              • <strong>BARS-RL</strong> (2026, 抗阻双臂稳定)
+            </td>
+            <td>DA-VIL 需显式变阻抗控制律；Bi-Touch 依赖高维触觉阵列避免捏碎/滑脱；BiNoMaP 偏开环几何原语优化</td>
+            <td><strong>首次在纯点云零触觉位置控制双臂上揭示“预载记忆自碰撞放大律”</strong>（滑落后分块与 ACT TE 把双掌互撞推高至 38.9%），直击主流 VLA/ACT 部署痛点</td>
+          </tr>
+          <tr>
+            <td><strong>3. 无边平板滚球</strong><br><span style="font-size:12px; color:var(--muted);">欠驱动双积分器平衡</span></td>
+            <td>
+              • <strong>UR3e / Kinova 球板 RL</strong> (2023–25)<br>
+              • <strong>asRoBallet</strong> (RSS 2026, 摩擦感知球形平衡 Sim2Real)
+            </td>
+            <td>几乎全是单臂刚性连板或 Stewart 平行平台 + OpenCV 标定球心位置 + 显式差分速度 + PID/SAC</td>
+            <td><strong>首次构建双臂共持无边板 + 纯 3D 点云零特权平衡基准</strong>，实证 4 帧点云流突破速度壁垒（+63 pp）且证明 <strong>ACT TE 群延迟反成失稳毒药</strong></td>
+          </tr>
+          <tr class="hl-row">
+            <td><strong>综合定位</strong></td>
+            <td><strong>BiBalance-Bench（路线 A）</strong></td>
+            <td>同一套纯点云零触觉双臂（PiPER X）横跨三大物理族 + 统一 8 套件压测</td>
+            <td><strong>首个把“经典控制论（相位裕度 / 力封闭 / 延迟）× 现代学习策略 × 真实双臂 Sim-vs-Real 排名一致性”打通的基准工作</strong></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="callout c4" style="margin-bottom:0;">
+      <p>
+        <strong class="hl">写进 Related Work 时的点睛之笔：</strong>
+        在论文第二章只需用三小段清晰收束——① <em>Bimanual Benchmarks &amp; Sim-to-Real Evaluation</em>（对标 RoboTwin 2.0 / BiCoord / DuoBench + SIMPLER / PolaRiS）；② <em>Action Chunking &amp; Real-Time Control under Latency</em>（对标 ACT / BID / RTC）；③ <em>Non-Prehensile &amp; Dynamic Bimanual Balancing</em>（对标 Upright / DART / DA-VIL / SimDuoReal）。三条文献线天然汇聚到我们的真机实验，逻辑严丝合缝！
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: REAL ROBOT PLAN ON 4090a PIPER X ==================== -->
+  <section class="pane" id="real-plan">
+    <div class="kicker c2">三、面向实验室 4090a 双臂 PiPER X 的真机实验落地方案</div>
+    <h2>零硬件采购、硬安全兜底：12 天把核心物理律做成一镜到底真机实证</h2>
+    <p class="lead">
+      直接立足 <code>4090a</code> 现有双臂 AgileX PiPER X（左 CAN <code>004B…</code> / 右 CAN <code>003F…</code>）+ 已标定顶置 RealSense D435i（<code>dual_calib_pnp.json</code>）+ <code>piperx_safety_kit</code> 硬安全底座，按“先校准 → 主打 2 道必做题（140 次）→ 可选滚球彩蛋（30 次）”稳步推进。
+    </p>
+
+    <!-- Architecture Diagram SVG: Sim-to-Real Pipeline on 4090a -->
+    <div class="card">
+      <h3>4090a 双臂 PiPER X 的 Real2Sim2Real 与真机安全闭环架构</h3>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 920 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4090a 双臂 PiPER X 真机部署与安全验证架构">
+          <!-- Step 1 -->
+          <rect x="12" y="24" width="198" height="174" rx="12" fill="#FAF8F4" stroke="#3B4C9E" stroke-width="1.6"/>
+          <text x="111" y="50" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3B4C9E">① 实机感知与 SysID</text>
+          <text x="111" y="75" text-anchor="middle" font-size="12" fill="#3B3832">顶置 D435i 实时深度图</text>
+          <text x="111" y="95" text-anchor="middle" font-size="12" fill="#3B3832">→ dual_calib_pnp 统一桌平系</text>
+          <text x="111" y="115" text-anchor="middle" font-size="12" fill="#3B3832">→ 裁剪桌面 + FPS 256 点</text>
+          <line x1="28" y1="130" x2="194" y2="130" stroke="#E4DED3" stroke-dasharray="3 3"/>
+          <text x="111" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1B18">标定 PD 刚度 + 实测延迟</text>
+          <text x="111" y="170" text-anchor="middle" font-size="11.5" fill="#6F695F">写入 Isaac Lab DelayBuffer</text>
+
+          <line x1="210" y1="111" x2="244" y2="111" stroke="#3B3832" stroke-width="2"/>
+          <polygon points="244,111 235,106 235,116" fill="#3B3832"/>
+
+          <!-- Step 2 -->
+          <rect x="246" y="24" width="202" height="174" rx="12" fill="#ECF7F5" stroke="#14706A" stroke-width="1.8"/>
+          <text x="347" y="50" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14706A">② 四阵营同台推理</text>
+          <text x="347" y="76" text-anchor="middle" font-size="12" fill="#1C1B18">完全共享 256 维点云 + 14D 本体</text>
+          <text x="347" y="99" text-anchor="middle" font-size="12" fill="#3B3832">• 单步模仿 BC (K=1)</text>
+          <text x="347" y="119" text-anchor="middle" font-size="12" fill="#3B3832">• 动作分块 ACT (OL / TE)</text>
+          <text x="347" y="139" text-anchor="middle" font-size="12" fill="#3B3832">• 纯强化 Pure-RL</text>
+          <text x="347" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#14706A">• 解耦抗扰微调 v14</text>
+          <text x="347" y="182" text-anchor="middle" font-size="11.5" fill="#6F695F">支持统一注入 +33ms 软件延迟</text>
+
+          <line x1="448" y1="111" x2="482" y2="111" stroke="#3B3832" stroke-width="2"/>
+          <polygon points="482,111 473,106 473,116" fill="#3B3832"/>
+
+          <!-- Step 3 -->
+          <rect x="484" y="24" width="202" height="174" rx="12" fill="#FDF6F2" stroke="#B0451E" stroke-width="1.8"/>
+          <text x="585" y="50" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B0451E">③ 硬安全拦截守卫</text>
+          <text x="585" y="75" text-anchor="middle" font-size="12" fill="#3B3832">piperx_safety_kit 强制兜底</text>
+          <text x="585" y="96" text-anchor="middle" font-size="12" fill="#3B3832">• J6 ∈ [-85°, +85°] 护排线</text>
+          <text x="585" y="116" text-anchor="middle" font-size="12" fill="#3B3832">• 49 组 7 胶囊自碰前检</text>
+          <text x="585" y="136" text-anchor="middle" font-size="12" fill="#3B3832">• 立杆 / 龙门架 / 桌面禁区</text>
+          <line x1="500" y1="150" x2="670" y2="150" stroke="#E2BAA9" stroke-dasharray="3 3"/>
+          <text x="585" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B0451E">触发急停 = 真机 Veto 计数</text>
+          <text x="585" y="187" text-anchor="middle" font-size="11" fill="#6F695F">零撞机损件，无损复现互撞定律</text>
+
+          <line x1="686" y1="111" x2="720" y2="111" stroke="#3B3832" stroke-width="2"/>
+          <polygon points="720,111 711,106 711,116" fill="#3B3832"/>
+
+          <!-- Step 4 -->
+          <rect x="722" y="24" width="186" height="174" rx="12" fill="#FDFBF6" stroke="#A87A22" stroke-width="1.6"/>
+          <text x="815" y="50" text-anchor="middle" font-size="13.5" font-weight="700" fill="#A87A22">④ 无力传感体检输出</text>
+          <text x="815" y="76" text-anchor="middle" font-size="12" fill="#3B3832">• CAN 12 轴电流差模内耗</text>
+          <text x="815" y="97" text-anchor="middle" font-size="12" fill="#3B3832">• 指令 vs 实测 TCP 间距差</text>
+          <text x="815" y="118" text-anchor="middle" font-size="12" fill="#3B3832">• 视觉倾角 &amp; 实测爪宽</text>
+          <text x="815" y="139" text-anchor="middle" font-size="12" fill="#3B3832">• 真机成功率 &amp; 失败分类</text>
+          <line x1="736" y1="153" x2="894" y2="153" stroke="#DFCCA4" stroke-dasharray="3 3"/>
+          <text x="815" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#14706A">输出 MMRV &amp; Spearman ρ</text>
+          <text x="815" y="189" text-anchor="middle" font-size="11" fill="#6F695F">对齐仿真压测 + 一镜实拍</text>
+        </svg>
+        <div class="svg-caption">巧妙利用 <code>SafetyGuard</code> 临近碰撞急停作为“真机互撞 Veto 计数器”，既 100% 保护双臂硬件，又无损复现分块对撞物理律。</div>
+      </div>
+    </div>
+
+    <!-- 3-Tier Real-World Experimental Matrix -->
+    <div class="card primary">
+      <div class="card-head">
+        <div>
+          <span class="pill p1">推荐实验矩阵（总计 140 次必做 + 30 次可选彩蛋）</span>
+          <h3 style="margin-top:6px;">三档真机对照设计：每一组都直接对应论文主图的一条核心结论</h3>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="sub-box" style="border-top: 3px solid var(--p1);">
+          <span class="pill p1" style="align-self:flex-start;">必做 ① · 80 次 Rollout</span>
+          <h4>双臂端满载托盘（主战场）</h4>
+          <ul>
+            <li><strong>安全道具：</strong>34×22 cm 轻质木/亚克力托盘 + 塑料防碎杯/木块（防摔碎无安全隐患）。</li>
+            <li><strong>4 策略同台：</strong>单步 BC (K=1) / ACT TE (K=8) / Pure-RL / 解耦抗扰微调 v14。</li>
+            <li><strong>2 工况各 10 次：</strong>标称搬运（测成功率、耗时、CAN 电机差模电流、爪宽、倾角）+ 注入 +33ms 软件延迟或半路轻推扰动。</li>
+            <li><strong>论文产出：</strong>实测 <strong>MMRV &amp; Spearman ρ</strong>，证明仿真压测排名直接预测真机成败与扯歪/虚抓现象！</li>
+          </ul>
+        </div>
+        <div class="sub-box" style="border-top: 3px solid var(--gold);">
+          <span class="pill gold" style="align-self:flex-start;">必做 ② · 60 次 Rollout</span>
+          <h4>无抓持双掌夹轻箱（杀手锏）</h4>
+          <ul>
+            <li><strong>安全道具：</strong>13×18×10 cm 瓦楞纸箱或 EVA 泡棉箱（内配软沙袋调至 0.36 kg 及 1.5× 加重版 0.54 kg，零伤机）。</li>
+            <li><strong>3 策略同台：</strong>单步 BC (K=1) / 开环分块 K=16 / 平滑集成 ACT TE (K=16)。</li>
+            <li><strong>2 工况各 10 次：</strong>标称 &amp; 1.5× 加重泛化 + 搬运中途人工抽离/轻敲箱体模拟滑脱。</li>
+            <li><strong>论文产出：</strong>统计 <code>SafetyGuard</code> 防碰急停次数（真机 Veto）——一镜到底实拍“单步立刻收手 0 急停 vs 分块与 ACT TE 继续猛压触发急停”！</li>
+          </ul>
+        </div>
+        <div class="sub-box" style="border-top: 3px solid var(--p3);">
+          <span class="pill p3" style="align-self:flex-start;">可选彩蛋 ③ · 30 次 Rollout</span>
+          <h4>无边平板滚球（冲 Oral 加分）</h4>
+          <ul>
+            <li><strong>安全道具：</strong>15×28 cm 轻木板 + 哑光红色轻质球（40–50 mm 直径，便于 D435i 稳定出点云）。</li>
+            <li><strong>3 策略各 10 次：</strong>单帧 H=1 vs 4 帧纯点云 K=1 vs 4 帧纯点云 ACT TE (K=16)。</li>
+            <li><strong>风险提示：</strong>对 D435i 30 Hz 深度稳定度与 PiPER X 真实延迟抖动最敏感；建议放第 3 顺位，先稳稳拿下托盘 + 夹箱两道硬核主证！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 2-col: 12-Day Execution Plan + Hardware Redlines -->
+    <div class="g2">
+      <div class="card">
+        <span class="pill p2" style="margin-bottom:8px;">高性价比推进节奏</span>
+        <h3>12 天零返工 4 步落地路线</h3>
+        <div class="step-list" style="margin-top:12px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>第 1–2 天：道具制作 + 4090a SysID 与点云管道对齐</strong>
+              <p>准备防摔托盘与 EVA/纸箱；跑通 <code>preflight_audit.py</code> 体检；实测 PiPER X 小幅阶跃响应与 CAN 端到端延迟，验收 D435i → 256 点云裁剪与仿真点云重合度。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num gold">2</div>
+            <div class="step-body">
+              <strong>第 3–5 天：Sim2Real-Ready 策略短微调（5090 算力机）</strong>
+              <p>把实测道具尺寸/重量、4090a 相机视角、D435i 3–5 mm 噪声与 1–2 帧 <code>DelayBuffer</code> 注入仿真，对 4 组对照策略做同条件轻微调（同时保留纯零样本对照组）。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num p1">3</div>
+            <div class="step-body">
+              <strong>第 6–9 天：托盘 80 次 + 夹箱 60 次配对实机测试与录屏</strong>
+              <p>全程经 <code>SafeDualArmController</code> 下发动作，同步落盘 CAN 12 轴电流/爪宽/轨迹日志与多机位实拍高清视频。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num p3">4</div>
+            <div class="step-body">
+              <strong>第 10–12 天：相关性统计 + 剪辑对比片 + 可选冲刺滚球</strong>
+              <p>计算 Sim-vs-Real MMRV / Spearman ρ 与内耗电流散点图；剪出 30 秒同屏对比视频；若余力充沛再补 30 次滚球彩蛋。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column;">
+        <span class="pill p1" style="align-self:flex-start; margin-bottom:8px;">4090a 真机硬安全红线（严禁绕过）</span>
+        <h3>实机安全与降坑 4 条铁律</h3>
+        <div class="sub-box" style="margin-bottom:12px;">
+          <ul>
+            <li><strong>开机零运动体检：</strong>每次上电必先运行 <code>preflight_audit.py</code> 校验左右臂 CAN 映射、静态禁区与动态高障碍扫描（<code>status == PASS</code>）。</li>
+            <li><strong>排线与关节硬限位：</strong>因腕部 Dabai DC1 USB 线与外置 4 芯夹爪排线，全程死守 <code>J6 ∈ [-85°, +85°]</code> 与保守关节盒；仿真策略微调期就直接把该限位写进动作裁剪！</li>
+            <li><strong>49 组胶囊前检 + 限速：</strong>所有下发指令必经 <code>SafeDualArmController</code>；首轮零样本试跑先从低速档起步，确认无异常抖动后再放开正常速度。</li>
+            <li><strong>实机道具柔性化防呆：</strong>托盘承载物用防碎木块/塑料杯、夹箱用轻纸箱/EVA 泡棉箱；测试人工扰动/抽箱时用长木杆轻推，人员手部始终远离双臂扫掠区。</li>
+          </ul>
+        </div>
+        <div class="rule-strip safe" style="margin-top:auto;">
+          <strong>避坑提醒（4090a 传输）：</strong><code>4090a</code> 无外网且经中继传大文件慢，微调权重（单份仅数 MB）直接在本地 5090 训练好后仅传轻量 <code>.pt</code> 推理权重到 <code>4090a</code> 即可，切勿在 <code>4090a</code> 上直接跑重训练或传几 GB 资产包。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>BiBalance-Bench 路线 A · 双臂 Sim2Real 与动态平衡调研及 PiPER X 真机方案（离线单文件，支持分页、全页展开与打印 PDF）</span>
+    <span>2026-12-06 · 综合 2023–2026 顶会代表作与 4090a 实验室实机底座</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const tabBtns = Array.from(document.querySelectorAll('nav.tabs button'));
+  const panes = Array.from(document.querySelectorAll('section.pane'));
+  const btnAll = document.getElementById('btnAll');
+
+  function showTab(id, updateHash) {
+    document.body.classList.remove('show-all');
+    btnAll.classList.remove('on');
+    btnAll.textContent = '全页展开';
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    panes.forEach(p => {
+      const on = p.id === id;
+      p.classList.toggle('active', on);
+      p.toggleAttribute('inert', !on);
+      p.setAttribute('aria-hidden', String(!on));
+    });
+    if (updateHash) history.replaceState(null, '', '#' + id);
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
+
+  tabBtns.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab, true)));
+  document.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => showTab(el.dataset.jump, true));
+  });
+
+  btnAll.addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-all');
+    btnAll.classList.toggle('on', on);
+    btnAll.textContent = on ? '分页浏览' : '全页展开';
+    if (on) {
+      panes.forEach(p => { p.removeAttribute('inert'); p.setAttribute('aria-hidden', 'false'); });
+    } else {
+      const activeBtn = tabBtns.find(b => b.classList.contains('active')) || tabBtns[0];
+      showTab(activeBtn.dataset.tab, false);
+    }
+  });
+
+  const qa = {
+    goal: '<strong>不是去死磕单条策略刷 99% 真机成功率，而是走 SIMPLER（CoRL 2024）排名一致性范式：</strong>把 3–4 个在仿真里表现迥异的策略（如单步 BC、ACT TE、Pure-RL、解耦微调 v14）同台搬上真实 PiPER X，测真实成功率与失败归因，算出 <strong>MMRV（平均最大排名违背度）</strong>与 <strong>Spearman 秩相关 ρ</strong>——用铁证说明“只看理想仿真会选错策略，而按 BiBalance-Bench 压测选出的策略在真机上稳居第一”。',
+    force: '<strong>完全不需要额外买手腕六维力传感器：</strong>PiPER X CAN 总线原生回传 12 路关节电流/力矩（<code>effort</code>）与真实关节角。我们在持物搬运段直接统计两项物理代理指标：① <strong>左右臂关节力矩差模占比</strong>（与仿真 <code>|dm|/|cm|</code> 直接做相关性回归）；② <strong>指令 TCP 间距 vs 实测 TCP 间距偏差 + 夹爪实测开度</strong>（闭链咬合内应力越强、虚抓越严重，这两项立刻暴露）。',
+    gap: '<strong>3 步低成本填平点云 Sim2Real 鸿沟：</strong>① <strong>感知对齐</strong>：用 4090a 已标定外参把 D435i 深度图转入统一桌平系、裁剪桌面并按与仿真一致的 FPS 采 256 点，同时在仿真微调期注入真实 3–5 mm 噪声与遮挡空洞；② <strong>动力学 SysID</strong>：用小幅安全阶跃测 PiPER X 真实 PD 跟踪曲线与关节阻尼；③ <strong>延迟标定</strong>：实测摄像头到 CAN 下发总延迟（通常 33–66 ms），写入 Isaac Lab <code>DelayBuffer</code> 做短微调。',
+    safety: '<strong>用 <code>piperx_safety_kit</code> 的 49 胶囊防碰守卫当“真机互撞 Veto 计数器”：</strong>测试无抓持双掌夹箱滑脱时，绝不让两臂真撞在一起——一旦策略指令驱动两掌间距冲破安全阈值（如 <code>&lt; 18 mm</code>），<code>SafetyGuard</code> 立刻无损急停并记为 1 次真机 Inter-Arm Veto。这样既 <strong>100% 保护硬件与排线</strong>，又能一镜到底清晰对比“单步 BC 0 次急停 vs 长分块/ACT TE 频繁触发急停”！'
+  };
+  const demoTabs = Array.from(document.querySelectorAll('#demoTabs button'));
+  const demoPanel = document.getElementById('demoPanel');
+  demoTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      demoTabs.forEach(b => b.classList.toggle('active', b === btn));
+      demoPanel.innerHTML = qa[btn.dataset.sc] || '';
+    });
+  });
+
+  const hash = (location.hash || '').replace('#', '');
+  const valid = panes.some(p => p.id === hash) ? hash : 'overview';
+  showTab(valid, false);
+})();
+</script>
+</body>
+</html>
