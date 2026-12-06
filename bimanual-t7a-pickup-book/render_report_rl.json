@@ -1,0 +1,87 @@
+{
+  "spec": "carry/bimanual_pickup_book",
+  "videos": [
+    {
+      "name": "rl_s7001_e0_r0.44_th+2deg",
+      "outcome": "success",
+      "frames": 132,
+      "mp4": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/rl_s7001_e0_r0.44_th+2deg_success.mp4",
+      "contact_strip": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/strip_rl_s7001_e0_r0.44_th+2deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 23.558,
+        "overhead": 18.204,
+        "side": 32.959
+      },
+      "per_camera_min_rgb_std": {
+        "main": 18.575,
+        "overhead": 15.077,
+        "side": 30.315
+      },
+      "min_camera_rgb_std": 15.077,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e1_r0.42_th-4deg",
+      "outcome": "success",
+      "frames": 148,
+      "mp4": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/rl_s7001_e1_r0.42_th-4deg_success.mp4",
+      "contact_strip": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/strip_rl_s7001_e1_r0.42_th-4deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 24.723,
+        "overhead": 17.543,
+        "side": 34.165
+      },
+      "per_camera_min_rgb_std": {
+        "main": 16.452,
+        "overhead": 12.885,
+        "side": 31.461
+      },
+      "min_camera_rgb_std": 12.885,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e2_r0.34_th+6deg",
+      "outcome": "success",
+      "frames": 244,
+      "mp4": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/rl_s7001_e2_r0.34_th+6deg_success.mp4",
+      "contact_strip": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/strip_rl_s7001_e2_r0.34_th+6deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 22.472,
+        "overhead": 18.269,
+        "side": 32.482
+      },
+      "per_camera_min_rgb_std": {
+        "main": 17.603,
+        "overhead": 13.607,
+        "side": 30.184
+      },
+      "min_camera_rgb_std": 13.607,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e6_r0.36_th+20deg",
+      "outcome": "success",
+      "frames": 144,
+      "mp4": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/rl_s7001_e6_r0.36_th+20deg_success.mp4",
+      "contact_strip": "/home/zhaobo/.stillfail/remote/sessions/138b12b2308a940b9557308622d77189258e82c43bf9e627e42b7faf33f845f7/work/gate4_v19u_out/videos/strip_rl_s7001_e6_r0.36_th+20deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 23.282,
+        "overhead": 17.962,
+        "side": 32.676
+      },
+      "per_camera_min_rgb_std": {
+        "main": 17.987,
+        "overhead": 12.962,
+        "side": 30.187
+      },
+      "min_camera_rgb_std": 12.962,
+      "threshold": 10.0,
+      "non_black_ok": true
+    }
+  ],
+  "min_camera_rgb_std": 12.885,
+  "non_black_ok": true
+}

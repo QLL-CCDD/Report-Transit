@@ -1,0 +1,28 @@
+{
+  "checkpoint": "rl_2048_v19u_bridge/best.pt (iter=4450, fixed200=198/200=99.0%)",
+  "spec": "carry/bimanual_pickup_book",
+  "frozen_hash": "78f867fc8d272dd3fb38323dc36629dcce1e99bcc4fd2922ce0d8d676fc9fd7f",
+  "physics_hash": "6f0c75414151a339df3ceafed280676921584652ec382b1078c934cca0d2c62d",
+  "bimanual_256_s7001": {
+    "flat_front": {"n": 111, "succ": 111, "fail": 0, "timeout": 0, "sr": 1.0, "mean_steps": 299.3},
+    "flat_back": {"n": 100, "succ": 100, "fail": 0, "timeout": 0, "sr": 1.0, "mean_steps": 299.5},
+    "upright": {"n": 45, "succ": 44, "fail": 0, "timeout": 1, "sr": 0.9778, "mean_steps": 104.0},
+    "flat_total": {"n": 211, "succ": 211, "sr": 1.0},
+    "all_total": {"n": 256, "succ": 255, "sr": 0.9961}
+  },
+  "freeze_left_128_s7001": {
+    "flat_front": {"n": 49, "succ": 0, "fail": 0, "timeout": 49, "sr": 0.0, "mean_steps": null},
+    "flat_back": {"n": 58, "succ": 0, "fail": 1, "timeout": 57, "sr": 0.0, "mean_steps": null},
+    "upright": {"n": 21, "succ": 12, "fail": 0, "timeout": 9, "sr": 0.5714, "mean_steps": 132.9},
+    "flat_total": {"n": 107, "succ": 0, "sr": 0.0},
+    "all_total": {"n": 128, "succ": 12, "sr": 0.0938}
+  },
+  "freeze_right_128_s7001": {
+    "flat_front": {"n": 49, "succ": 0, "fail": 0, "timeout": 49, "sr": 0.0, "mean_steps": null},
+    "flat_back": {"n": 58, "succ": 0, "fail": 0, "timeout": 58, "sr": 0.0, "mean_steps": null},
+    "upright": {"n": 21, "succ": 0, "fail": 0, "timeout": 21, "sr": 0.0, "mean_steps": null},
+    "flat_total": {"n": 107, "succ": 0, "sr": 0.0},
+    "all_total": {"n": 128, "succ": 0, "sr": 0.0}
+  },
+  "elapsed_s": 455.2
+}
