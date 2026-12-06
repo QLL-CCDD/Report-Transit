@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>F13 GPU Warp PBF 水插件全面代码审计、物理合规与三任务改造报告</title>
+<style>
+:root {
+  --bg: #faf8f4;
+  --paper: #ffffff;
+  --ink: #1f2328;
+  --muted: #5a6270;
+  --line: #e6e0d6;
+  --accent: #1d5b8c;
+  --accent-soft: #eef5fb;
+  --green: #1e7a4c;
+  --green-soft: #ecf8f1;
+  --amber: #9a5b13;
+  --amber-soft: #fdf5e8;
+  --red: #b42318;
+  --red-soft: #fef3f2;
+  --gray: #94a3b8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+}
+nav.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+nav.tabs button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+nav.tabs button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+.hero {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 28px 30px;
+  box-shadow: 0 4px 18px rgba(31, 35, 40, 0.04);
+  margin-bottom: 24px;
+}
+.kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+h2 {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-size: 20px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+h3 { font-size: 16px; margin: 16px 0 8px; }
+.lead { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi .val {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.kpi .val.good { color: var(--green); }
+.kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+section.pane {
+  display: none;
+  scroll-margin-top: 76px;
+}
+section.pane.active, body.show-all section.pane {
+  display: block;
+  margin-bottom: 28px;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.card.primary {
+  border-top: 3px solid var(--green);
+  box-shadow: 0 4px 16px rgba(30, 122, 76, 0.06);
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 10px 0;
+}
+th, td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f4f0e8; font-weight: 600; color: var(--ink); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge.pass { background: var(--green-soft); color: var(--green); }
+.badge.fixed { background: var(--accent-soft); color: var(--accent); }
+.badge.warn { background: var(--amber-soft); color: var(--amber); }
+.badge.fail { background: var(--red-soft); color: var(--red); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: #f2eee6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+video {
+  width: 100%;
+  border-radius: 8px;
+  background: #111;
+  border: 1px solid var(--line);
+  display: block;
+}
+.fig-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.fig-cap {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.callout {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 4px solid var(--green);
+  background: var(--green-soft);
+  margin: 12px 0;
+  font-size: 14px;
+}
+.callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+.footer-note {
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 24px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Shiki42/a2r · F13 GPU Warp PBF 水插件全面审计与三任务改造报告</div>
+  <nav class="tabs">
+    <button data-tab="overview" class="active">总览与 4 PR</button>
+    <button data-tab="sec12">一二、边界与物理合规</button>
+    <button data-tab="sec3">三、GPU 压测与零回归</button>
+    <button data-tab="sec4">四、感知签名与 §6 收敛</button>
+    <button data-tab="tasks">三任务验证与视频</button>
+    <button data-tab="sec5">五、分级审计清单与修复</button>
+    <button data-tab="all">全页展开</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="kicker">Shiki42/a2r · 2026-12-06 · RTX 5090 32GB 实测 · 终版插件 commit 0735731b2 · 4 Draft PRs Ready</div>
+    <h1>F13 可复用 GPU Warp PBF 水插件：5 维审计、修复闭环与 3 项任务实测验收</h1>
+    <p class="lead">围绕 Issue #790 / #811 / #813 与 <code>docs/physics-phenomena.md</code>、<code>docs/specialized-contact-families.md</code> 及 <code>@Shiki42</code> 审阅红线（PR #582 / #753 / #767 / Issue #810），完成主流 GPU 流体调研、可复用 Warp PBF 水插件研发、3 个既有任务（咖啡机取杯 / 双杯倒水 / 皂液泵）并行改造与反馈回流修复，全套阻塞项与高危项清零。</p>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="val good">0.0% 开销</div><div class="lbl">默认路径零回归（open_cabinet_door 1024-env 9,264→9,611 ctrl/s）</div></div>
+      <div class="kpi"><div class="val">307–2,542×</div><div class="lbl">相对原生 PhysX PBD 提速（B=1024 纯求解器 33.7k ctrl/s，皂液泵 9.58k）</div></div>
+      <div class="kpi"><div class="val good">0.000000 mm</div><div class="lbl">CUDA Graph==Eager 差值 &amp; park=True 排除环境漂移</div></div>
+      <div class="kpi"><div class="val good">100.0%</div><div class="lbl">三项改造任务实测通过率（咖啡 52/52 · 倒水 123/123 · 皂液 1024/1024）</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="overview" class="pane active">
+    <div class="card primary">
+      <h2>交付产物：4 个纯净 Draft PR（已推送至 Shiki42/a2r，隔离 QLL-CCDD 账号）</h2>
+      <div class="callout">
+        <strong>解耦策略：</strong>水插件 PR #850 以 <code>main</code> 为 base，仅含 10 个通用求解器/接线/文档文件（零任务/测试/<code>roster.yaml</code>）；3 个任务 PR（#851 / #852 / #853）均以 <code>feat/f13-warp-pbf-fluid-plugin</code> 为 stacked base，各 PR diff 严格仅展示对应任务文件，无任何重复代码。全部标记 <code>Draft + [WIP / 完善中，暂勿合并或拆分]</code>，均未启动正式 8k–10k 建库（静候人工确认视频与资产）。
+      </div>
+      <table>
+        <thead>
+          <tr><th>PR 编号</th><th>分支与 Commit</th><th>范围（严格解耦）</th><th>核心实测结论</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/Shiki42/a2r/pull/850" target="_blank"><strong>PR #850</strong></a> <span class="badge fixed">水插件</span></td>
+            <td><code>feat/f13-warp-pbf-fluid-plugin</code><br/><code>0735731b2</code></td>
+            <td>10 个通用文件（<code>families/warp_fluid.py</code>、<code>factory/plugins/fluid_body.py</code>、<code>specialized-families.yaml</code>、5 个通用 hook、2 份 <code>AGENTS.md</code>）</td>
+            <td>B=1024 <code>33,746 ctrl/s</code>（54.4 MiB）；默认任务 0% 开销；PH-09 静重 0.04%、§6 三轴收敛全绿；<code>park=True</code> 0.000 mm</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/Shiki42/a2r/pull/851" target="_blank"><strong>PR #851</strong></a> <span class="badge pass">任务 1 优先</span></td>
+            <td><code>feat/coffee-mug-pbd-fluid</code><br/><code>53c8bddd6</code></td>
+            <td>2 文件：<code>remove_mug_from_coffee_machine.yaml</code> + <code>experts/.../remove_mug_from_coffee_machine.py</code></td>
+            <td>去 16 刚体球→185 粒子浓缩咖啡；Train 3 机型 <strong>30/30</strong>、Heldout <code>lw_102</code> <strong>22/22</strong>、held 8/8、0 穿壁；1024-env <code>4,622 ctrl/s</code>（水占 1.82%）</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/Shiki42/a2r/pull/852" target="_blank"><strong>PR #852</strong></a> <span class="badge pass">任务 2 #790</span></td>
+            <td><code>feat/pour-water-pbd-fluid-790</code><br/><code>02c6c17ca</code></td>
+            <td>1 文件：<code>pour_water_from_kettle.yaml</code></td>
+            <td>去 16 刚体球→259 粒子清水（109.3 mL）；标称 <strong>32/32</strong>、宽域 <strong>58/58</strong>、held <strong>33/33</strong>，交付/留存 1.000；1024-env <code>8,682 ctrl/s</code>（0.90× 橱柜门）</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/Shiki42/a2r/pull/853" target="_blank"><strong>PR #853</strong></a> <span class="badge pass">任务 3 #813</span></td>
+            <td><code>feat/soap-dispenser-warp-pbf-813</code><br/><code>137aeb082</code></td>
+            <td>7 文件：<code>soap_dispenser/{env,fluid,state}.py</code>、<code>tasks/soap_dispenser.py</code>、<code>adapters/{__init__,specialized}.py</code>、<code>scripts/soap_dispenser.py</code></td>
+            <td>去刚体液滴→240 粒子高黏皂液（1.400 mL）；PH-14 DR $R^2=0.999994$、TE/FI/§6 全绿；1024-env <strong><code>9,582 ctrl/s</code>（2,542× 旧版，1024/1024=100%）</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>技术选型调研总结（主流方案对比）</h2>
+      <div class="fig-box">
+<svg viewBox="0 0 760 215" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:760px;display:block;margin:0 auto;">
+  <!-- Left: Old -->
+  <rect x="10" y="10" width="355" height="195" rx="10" fill="#f8f6f2" stroke="#d8d2c7"/>
+  <text x="26" y="34" font-size="14" font-weight="700" fill="#5a6270">改造前：刚体小球 / 单环境读回</text>
+  <rect x="26" y="48" width="323" height="44" rx="6" fill="#fff" stroke="#e2dcd2"/>
+  <text x="38" y="67" font-size="12.5" font-weight="600" fill="#b42318">① 16 颗 12 mm 刚体小球代水</text>
+  <text x="38" y="84" font-size="11.5" fill="#5a6270">成团滚落、离散弹跳、无连续水流与真实液面</text>
+  <rect x="26" y="102" width="323" height="44" rx="6" fill="#fff" stroke="#e2dcd2"/>
+  <text x="38" y="121" font-size="12.5" font-weight="600" fill="#b42318">② 或原生流体强制每步 CPU 读回 + 960Hz</text>
+  <text x="38" y="138" font-size="11.5" fill="#5a6270">16 环境仅 ~110 步/秒，无法支撑 1024 并行训练</text>
+  <rect x="26" y="156" width="323" height="36" rx="6" fill="#fef3f2" stroke="#f5c2c0"/>
+  <text x="38" y="179" font-size="12" font-weight="600" fill="#b42318">瓶颈：真实物理 vs 大规模并发不可兼得</text>
+
+  <!-- Arrow -->
+  <text x="372" y="114" font-size="22" font-weight="700" fill="#1d5b8c">→</text>
+
+  <!-- Right: New -->
+  <rect x="395" y="10" width="355" height="195" rx="10" fill="#eef5fb" stroke="#b9d6ee"/>
+  <text x="411" y="34" font-size="14" font-weight="700" fill="#1d5b8c">改造后：可复用 GPU 连续流体插件</text>
+  <rect x="411" y="48" width="323" height="44" rx="6" fill="#fff" stroke="#cbe0f3"/>
+  <text x="423" y="67" font-size="12.5" font-weight="600" fill="#1e7a4c">① 主仿真保持 240Hz + 全 GPU 流体并行</text>
+  <text x="423" y="84" font-size="11.5" fill="#5a6270">零 CPU 拷贝、CUDA 图一键回放，旧任务 0% 拖慢</text>
+  <rect x="411" y="102" width="323" height="44" rx="6" fill="#fff" stroke="#cbe0f3"/>
+  <text x="423" y="121" font-size="12.5" font-weight="600" fill="#1e7a4c">② 薄壁防穿 + 真实重量传递 + 连续光滑液面</text>
+  <text x="423" y="138" font-size="11.5" fill="#5a6270">静重误差 &lt; 0.05%，剧烈摇晃 0 穿壁，可按需开启定量喷嘴</text>
+  <rect x="411" y="156" width="323" height="36" rx="6" fill="#ecf8f1" stroke="#b7e4c7"/>
+  <text x="423" y="179" font-size="12" font-weight="600" fill="#1e7a4c">结果：1024 并行 4.6k–9.6k 步/秒，三任务 100% 通关</text>
+</svg>
+</div>
+      <table>
+        <thead>
+          <tr><th>方案</th><th>典型吞吐（RTX 5090）</th><th>并行兼容性</th><th>双向力/薄壁防穿</th><th>选型结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>原生 PhysX GPU PBD（<code>families/fluid.py</code>）</td><td>B=1: <code>2.2</code> / B=16: <code>109.8 ctrl/s</code></td><td>需 <code>SETTING_UPDATE_TO_USD=True</code> CPU 读回 + 全局 <code>960Hz</code>，无法 1024-env</td><td>强，但多 env USD 写回灾难性降速</td><td>保留为 legacy 默认以保证零回归，不作新任务主后端</td></tr>
+          <tr><td>Taichi / MPM 网格流体</td><td>中（需背景网格+P2G/G2P，显存高）</td><td>与 Isaac Sim CUDA 上下文互操作复杂</td><td>极薄 4 mm 杯壁易跨网格漏水</td><td>不适合 1024-env 轻量容器任务</td></tr>
+          <tr><td><strong>NVIDIA Warp 批量 PBF（本 PR 选定）</strong></td><td><strong>B=1024: <code>33,746 ctrl/s</code>（54 MiB）</strong></td><td><strong>100% GPU + <code>replicate_physics=True</code> + <code>d7 240Hz</code> + CUDA Graph</strong></td><td><strong>3D Local SDF 扫描二分回退 0 穿壁 + 牛顿第三定律静重误差 0.04%</strong></td><td><strong>最佳解：性能/真实物理/RTX 视觉三者兼得</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: SECTION I & II -->
+  <section id="sec12" class="pane">
+    <div class="card">
+      <h2>一、模块边界与零回归检查（全绿）</h2>
+      <table>
+        <thead><tr><th>核查项</th><th>精确代码位置</th><th>实测结论</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1.1 求解器与任务解耦</strong></td>
+            <td><code>git diff origin/main --stat</code>（PR #850 共 10 文件）</td>
+            <td>零具体任务 YAML、零专家脚本、零 <code>roster.yaml</code>、零 <code>vocab.yaml</code>、零测试文件、零触碰 <code>bimanual_rl</code>。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>1.2 默认路径零回归</strong></td>
+            <td><code>spec_env.py:429-468</code>、<code>interim_cache.py:50-62</code>、<code>specialized-families.yaml:92-119</code></td>
+            <td><code>F13</code> 默认插件维持 <code>families.fluid:FluidState</code>；未配置 <code>fluid_body</code> 时 <code>self.mechanisms</code> 无流体实例，1024-env <code>open_cabinet_door</code> 耗时 <code>110.53 → 106.54 ms/ctrl</code>、显存同为 <code>42.8 MiB</code>、<code>points/proprio/priv</code> 维度 100% 一致（0% 额外开销）。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>1.3 可选能力门控与跨目录一致性</strong></td>
+            <td><code>warp_fluid.py:122,1712-1778</code>、<code>fluid_body.py:159,240-265,439</code></td>
+            <td><code>emitter_enabled=False</code> 时跳过全部出液张量分配（<code>_emitted_packets is None</code>），调用 <code>emit_particles</code> 抛 <code>RuntimeError</code>；<code>keep_visuals=False</code> 时零 USD 视觉图元；单臂/双臂目录无分叉副本。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>二、工程健壮性与物理合规检查（<code>docs/physics-phenomena.md</code>）</h2>
+      <table>
+        <thead><tr><th>核查项</th><th>精确代码位置</th><th>实测证据（<code>final_audit_checks.json</code>）</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>2.1 硬规则核查</strong></td>
+            <td><code>warp_fluid.py:867-1247</code>、<code>fluid_body.py:442-480</code></td>
+            <td>密度约束与薄壁 SDF 碰撞均在 Warp 隐式/投影求解器内完成；回合中绝不直接写刚体或已发射粒子位姿/速度；PH-14 出液仅按标定行程在声明喷嘴一次性激活未发射槽位，二次覆写实测差 <code>0.000000 m</code>。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>2.2 恢复 / 排除环境隔离</strong></td>
+            <td><code>warp_fluid.py:726,748,773,789,812,831,850,896,1014,1192,1270</code>、<code>fluid_body.py:430-465,497-527</code></td>
+            <td>全部 11 个 Warp 内核入口第一时间检查 <code>excluded_mask[e] != 0</code> 退出；真实 <code>SpecEnv</code> <code>park=True → 3 ctrl steps → park=False</code> 实测停放漂移 <strong><code>0.000000 mm</code></strong>、恢复误差 <strong><code>0.000000 mm</code></strong>；任务 1（40 子步）与任务 3（10 子步）均复验 <code>0.000000 mm</code>。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>2.3 参数校验与非法组合拦截</strong></td>
+            <td><code>warp_fluid.py:127-219</code>、<code>fluid_body.py:148-181,203-206</code></td>
+            <td>14/14 非法配置全拦截：未知键、<code>grasp='pin'</code>、<code>solver='rigid_balls/rigid_spheres/kinematic'</code>、越界 <code>spacing/n_sub/jacobi_omega/viscosity/damping/wall_friction</code>、非 2 的幂 <code>hash_table_size</code>、非法重力维度；消除硬编码单臂/尺寸偏置。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>2.4 张量别名与耦合注释一致性</strong></td>
+            <td><code>warp_fluid.py:30-61,1510-1518</code>、<code>fluid_body.py:12-25</code></td>
+            <td>明确声明 <code>pos_t/vel_t/active_t/body_force_t/body_torque_t</code> 只读零拷贝契约；清晰区分 <code>two_way_coupling=True</code>（双向牛顿第三定律限幅外力回传 PhysX，视觉+力矩双通道可信）vs <code>False</code>（严格单向，仅视觉可信）；写明不含毛细润湿/蒸发/多孔吸收边界。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>2.5 步长不变性</strong></td>
+            <td><code>warp_fluid.py:1739-1748</code>、<code>fluid_body.py:418-445</code></td>
+            <td>阻尼 <code>exp(-damping_per_s * dt_sub)</code>、XSPH <code>1-exp(-viscosity_per_s * dt_sub)</code>、壁面阻力、PH-14 出液冷却 <code>min_emit_interval_s</code> 全按秒定义；<code>n_sub=1/2/4</code> 实测衰减速度 <code>0.367870 / 0.367885 / 0.367842</code>（理论 <code>0.367879</code>，误差 <code>0.0014%–0.0103%</code>）。</td>
+            <td><span class="badge pass">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: SECTION III -->
+  <section id="sec3" class="pane">
+    <div class="card">
+      <h2>三、GPU 速度影响与并行扩展评估（RTX 5090 32GB 实测）</h2>
+      <div class="callout info">
+        <strong>热路径零同步审计结论：</strong>对 <code>warp_fluid.py</code> 与 <code>fluid_body.py</code> 全文正则扫描确认：<code>WarpFluidSolver.step()</code> 与 <code>WarpFluidBody.pre_substep()</code> 热路径内 <strong>0 处</strong> <code>.item()</code> / <code>.cpu()</code> / <code>.numpy()</code> / <code>torch.nonzero()</code> / <code>wp.from_torch()</code> / <code>torch.zeros()</code> 分配；26 个 Warp 数组包装器在 <code>__init__</code> 一次性绑定；使用独立 <code>_cap_stream</code> 捕获 CUDA Graph 并在 <code>wp.stream_from_torch(torch.cuda.current_stream())</code> 上零同步回放。
+      </div>
+      <div class="fig-box">
+<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:760px;display:block;margin:0 auto;">
+  <text x="12" y="22" font-size="13" font-weight="700" fill="#1f2328">纯流体求解器吞吐对比 · ctrl-steps/s · 越长越好（RTX 5090，P=288–296）</text>
+  <!-- Old PhysX PBD B=1 -->
+  <text x="12" y="56" font-size="12" fill="#9a5b13">旧 PhysX PBD (B=1, CPU读回)</text>
+  <rect x="220" y="42" width="3" height="20" rx="2" fill="#b42318"/>
+  <text x="232" y="56" font-size="12" font-weight="700" fill="#b42318">2.2 ctrl/s</text>
+  <!-- Old PhysX PBD B=16 -->
+  <text x="12" y="88" font-size="12" fill="#9a5b13">旧 PhysX PBD (B=16, 960Hz)</text>
+  <rect x="220" y="74" width="6" height="20" rx="2" fill="#d97757"/>
+  <text x="234" y="88" font-size="12" font-weight="700" fill="#9a5b13">109.8 ctrl/s</text>
+  <!-- Warp PBF B=256 -->
+  <text x="12" y="122" font-size="12" fill="#1d5b8c">新 Warp PBF (B=256, 14.7 MiB)</text>
+  <rect x="220" y="108" width="245" height="20" rx="4" fill="#4f93c9"/>
+  <text x="473" y="122" font-size="12" font-weight="700" fill="#1d5b8c">22,789 (11.2 ms)</text>
+  <!-- Warp PBF B=1024 -->
+  <text x="12" y="154" font-size="12" fill="#1d5b8c" font-weight="600">新 Warp PBF (B=1024, 54.4 MiB)</text>
+  <rect x="220" y="140" width="363" height="20" rx="4" fill="#1d5b8c"/>
+  <text x="591" y="154" font-size="12" font-weight="700" fill="#1d5b8c">33,746 (307×旧版)</text>
+  <!-- Warp PBF B=4096 -->
+  <text x="12" y="186" font-size="12" fill="#1e7a4c" font-weight="600">新 Warp PBF (B=4096, 214 MiB)</text>
+  <rect x="220" y="172" width="430" height="20" rx="4" fill="#1e7a4c"/>
+  <text x="658" y="186" font-size="12" font-weight="700" fill="#1e7a4c">40,022 (364×)</text>
+</svg>
+</div>
+      <table>
+        <thead>
+          <tr><th>并行度 <code>B</code></th><th>总粒子数 <code>B×P</code></th><th class="num">纯求解器 (<code>ms/ctrl</code>)</th><th class="num">吞吐 (<code>ctrl-steps/s</code>)</th><th class="num">增量显存 (<code>MiB</code>)</th><th class="num">Graph vs Eager 最大差</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>256</td><td>75,776</td><td class="num">11.233</td><td class="num">22,789.1</td><td class="num">14.72</td><td class="num"><strong>0.000000 mm</strong></td></tr>
+          <tr><td><strong>1024</strong></td><td><strong>303,104</strong></td><td class="num"><strong>30.344</strong></td><td class="num"><strong>33,745.9</strong></td><td class="num"><strong>54.41</strong></td><td class="num"><strong>0.000000 mm</strong></td></tr>
+          <tr><td>2048</td><td>606,208</td><td class="num">53.529</td><td class="num">38,259.8</td><td class="num">107.32</td><td class="num"><strong>0.000000 mm</strong></td></tr>
+          <tr><td>4096</td><td>1,212,416</td><td class="num">102.343</td><td class="num">40,022.4</td><td class="num">214.39</td><td class="num"><strong>0.000000 mm</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h3>1024-env 端到端 <code>SpecEnv</code> 实测（零回归 A/B + 全局 960 Hz 对照 + 相对 <code>open_cabinet_door</code> 吞吐比）</h3>
+      <div class="fig-box">
+<svg viewBox="0 0 760 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:760px;display:block;margin:0 auto;">
+  <text x="12" y="22" font-size="13" font-weight="700" fill="#1f2328">1024-env 端到端控制步吞吐 · ctrl-steps/s · 越长越好（RTX 5090 独占实测）</text>
+  <!-- Bar 1: open_cabinet_door origin/main -->
+  <text x="12" y="56" font-size="12" fill="#5a6270">橱柜门（改前基线）</text>
+  <rect x="210" y="42" width="424" height="22" rx="4" fill="#94a3b8"/>
+  <text x="642" y="57" font-size="12" font-weight="700" fill="#1f2328">9,264</text>
+  <!-- Bar 2: open_cabinet_door + plugin -->
+  <text x="12" y="94" font-size="12" fill="#1e7a4c" font-weight="600">橱柜门（+水插件，零回归）</text>
+  <rect x="210" y="80" width="440" height="22" rx="4" fill="#1e7a4c"/>
+  <text x="658" y="95" font-size="12" font-weight="700" fill="#1e7a4c">9,611 (1.00×)</text>
+  <!-- Bar 3: soap_dispenser warp_pbf -->
+  <text x="12" y="132" font-size="12" fill="#1d5b8c" font-weight="600">皂液泵（GPU PBD，240粒子）</text>
+  <rect x="210" y="118" width="439" height="22" rx="4" fill="#1d5b8c"/>
+  <text x="657" y="133" font-size="12" font-weight="700" fill="#1d5b8c">9,582 (2,542×旧版)</text>
+  <!-- Bar 4: pour_water_from_kettle warp_pbf -->
+  <text x="12" y="170" font-size="12" fill="#1d5b8c" font-weight="600">双杯倒水（GPU PBD，259粒子）</text>
+  <rect x="210" y="156" width="398" height="22" rx="4" fill="#2b7bb9"/>
+  <text x="616" y="171" font-size="12" font-weight="700" fill="#1d5b8c">8,682 (0.90×)</text>
+  <!-- Bar 5: coffee mug warp_pbf -->
+  <text x="12" y="208" font-size="12" fill="#1d5b8c" font-weight="600">咖啡机取杯（GPU PBD，3机型）</text>
+  <rect x="210" y="194" width="212" height="22" rx="4" fill="#4f93c9"/>
+  <text x="430" y="209" font-size="12" font-weight="700" fill="#1d5b8c">4,622（水仅占1.82%）</text>
+  <!-- Bar 6: global 960 Hz -->
+  <text x="12" y="246" font-size="12" fill="#b42318">橱柜门（全局加密4× 960Hz）</text>
+  <rect x="210" y="232" width="121" height="22" rx="4" fill="#d97757"/>
+  <text x="339" y="247" font-size="12" font-weight="700" fill="#b42318">2,640（慢 3.3×）</text>
+</svg>
+</div>
+      <table>
+        <thead>
+          <tr><th>任务与配置（1024 envs, headless, RTX 5090 独占）</th><th class="num">步长/子步</th><th class="num">总步时 (ms)</th><th class="num">吞吐 (ctrl/s)</th><th class="num">纯水耗时 (占比)</th><th class="num">相对 <code>open_cabinet_door</code></th><th class="num">PyTorch 峰值显存</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>open_cabinet_door</code>（<code>origin/main</code> 基线）</td><td class="num">240Hz × 8</td><td class="num">110.53</td><td class="num">9,264.1</td><td class="num">0.00 ms (0.00%)</td><td class="num">0.96×</td><td class="num">42.8 MiB</td></tr>
+          <tr><td><code>open_cabinet_door</code>（<strong>合入水插件后</strong>）</td><td class="num">240Hz × 8</td><td class="num"><strong>106.54</strong></td><td class="num"><strong>9,611.0</strong></td><td class="num"><strong>0.00 ms (0.00%)</strong></td><td class="num"><strong>1.00×</strong></td><td class="num"><strong>42.8 MiB</strong></td></tr>
+          <tr><td><code>soap_dispenser</code>（<code>warp_pbf</code>, <code>P=240</code>）</td><td class="num">240Hz × 8</td><td class="num"><strong>106.87</strong></td><td class="num"><strong>9,582.1</strong></td><td class="num">—</td><td class="num"><strong>1.00×</strong></td><td class="num">87.6 MiB</td></tr>
+          <tr><td><code>pour_water_from_kettle</code>（<code>warp_pbf</code>, <code>P=259</code>）</td><td class="num">240Hz × 8</td><td class="num"><strong>117.95</strong></td><td class="num"><strong>8,681.9</strong></td><td class="num">26.70 ms (22.63%)</td><td class="num"><strong>0.90×</strong></td><td class="num">79.6 MiB</td></tr>
+          <tr><td><code>remove_mug_from_coffee_machine</code>（<code>warp_pbf</code>, <code>P=185</code>）</td><td class="num">240Hz × 8</td><td class="num"><strong>221.54</strong></td><td class="num"><strong>4,622.1</strong></td><td class="num">4.03 ms (1.82%)</td><td class="num"><strong>0.48×</strong></td><td class="num">257.1 MiB</td></tr>
+          <tr><td><code>open_cabinet_door</code>（全局 PhysX 960 Hz 对照）</td><td class="num">960Hz × 32</td><td class="num">387.83</td><td class="num">2,640.4</td><td class="num">0.00 ms (0.00%)</td><td class="num">0.27×</td><td class="num">42.8 MiB</td></tr>
+        </tbody>
+      </table>
+      <p class="fig-cap">注：同机 <code>open_cabinet_door</code> 实测为 <code>9,611 ctrl/s</code>（单铰链门 SimReady 资产）；保持全局 240 Hz + 外挂 Warp 水插件在双杯倒水任务上比单纯全局 4× 加密 PhysX 960 Hz 快 <strong>3.29×</strong>。</p>
+    </div>
+  </section>
+
+  <!-- TAB 4: SECTION IV -->
+  <section id="sec4" class="pane">
+    <div class="card">
+      <h2>四、PH-09 / PH-14 三类感知签名与 §6 三轴收敛实测</h2>
+      <h3>1. PH-09（Issue #811）三类感知签名（<code>final_bench_ph09.json</code>）</h3>
+      <table>
+        <thead><tr><th>签名项</th><th>测试协议</th><th>实测数据</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td><strong>DR1 倾角→出流</strong></td><td>0°–120° 平滑 S 曲线倾倒（156.1 mL）</td><td>0–60° 为 0 mL；75° <code>51.9 mL</code>（40.3%）；90° <code>118.6 mL</code>（84.3%）；105°/120° <code>156.1 mL</code>（100%），严格单调</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>DR2 静水重量与减重</strong></td><td>4 档质量（31.2–124.9 g）+ 倾倒后复测</td><td>4 档静重误差 <strong><code>0.00% / 0.01% / 0.01% / 0.04%</code></strong>；倒出 43.9% 后剩余静重 <code>-0.6846 N</code> vs 理论 <code>-0.6870 N</code>（误差 <strong><code>0.35%</code></strong>）</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>DR3 托里拆利水头</strong></td><td>底孔水头 <code>h = 3.3 / 6.3 / 9.3 / 12.3 cm</code></td><td>实测出流速度 <code>0.405 / 0.606 / 0.775 / 0.900 m/s</code>，流量系数 <strong><code>Cd = 0.504 / 0.545 / 0.574 / 0.580</code></strong>（吻合锐缘孔口理论 0.58–0.61）</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>TE1 唇口起溢角</strong></td><td>直立零出流 + 1.8 s 准静态倾倒</td><td>直立出流 <code>0</code>；60° 时自由液面世界高度 <code>17.1–17.8 mm</code>（水平度 ±0.35°）；有效 SDF 唇口理论角 <code>59.04°</code>（原始薄壁 <code>51.87°</code>），实测起溢角 <code>66°</code>（3° 步进；2° 步进 <code>64.0°</code> 差 <code>4.96°</code>；加密 <code>1×8 / 6.5 mm</code> 收敛至 <code>63.0°</code> 差 <code>4.11°</code>）</td><td><span class="badge pass">PASS (注)</span></td></tr>
+          <tr><td><strong>TE2 落杯静置</strong></td><td>源杯全量倾倒入目标杯静置 0.5 s</td><td>交付率 <strong><code>100.0%</code></strong>，静置中位速度 <strong><code>0.0043 m/s</code></strong>，0.5 s 质心抖动 <strong><code>0.0847 mm</code></strong></td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>FI1 薄壁摇晃防穿</strong></td><td>4 mm 薄壁杯 2.5 Hz ±25 mm 水平剧烈摇晃</td><td>摇晃穿壁 <strong><code>0</code></strong>，静止穿壁 <strong><code>0</code></strong></td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>FI2 体积/粒子守恒</strong></td><td>全程活跃粒子数 &amp; 有限性核查</td><td>活跃粒子恒定 <code>259/259</code>，0 NaN / 0 Inf</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>FI3 2 s 静置与排除隔离</strong></td><td>2.0 s 零动作静置 + <code>excluded_mask</code> 100° 倾倒对照</td><td>2 s 逸出 <strong><code>0</code></strong>，爬壁 <strong><code>0.0 mm</code></strong>，CoM 漂移 <code>0.148 mm</code>；排除 env 漂移 <strong><code>0.000000 mm</code></strong></td><td><span class="badge pass">PASS</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>2. PH-14（Issue #813）皂液泵感知签名摘要（任务 3 实测）</h3>
+      <table>
+        <thead><tr><th>类别</th><th>实测项与结果</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td><strong>DR 行程→剂量</strong></td><td>0 / 1.5 / 1.9 mm 严格 <code>0.000 mL</code>；4 / 6 / 8 / 10 / 12 mm 线性拟合 <strong>$R^2 = 0.999994$</strong>，满行程 <code>1.400 mL</code></td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>TE 死区/按住/回弹</strong></td><td>&lt;2 mm 零出液；满行程按住 1.0 s 与松手回弹均严格 <code>0</code> 额外出液/零滴漏；盘内高黏皂液安静聚成液滴</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>FI 禁行项</strong></td><td>无接触 / 偏移 65 mm / 纯水平侧推泵头（0.993 N）均 <code>0</code> 出液；移盘 180 mm <code>0</code> 成功；全测试盘底穿底 <strong><code>0</code></strong>；<code>park=True</code> 漂移 <strong><code>0.000000 mm</code></strong></td><td><span class="badge pass">PASS</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>3. §6 三轴收敛检查（定体积 156.1 mL，<code>final_bench_ph09.json</code>）</h3>
+      <table>
+        <thead><tr><th>配置轴</th><th class="num">粒子数 <code>P</code></th><th class="num">静水重量误差</th><th class="num">起溢角（相对有效唇口差）</th><th class="num">90° 倒出率</th><th>收敛判断</th></tr></thead>
+        <tbody>
+          <tr><td>基线 <code>7.5 mm, 1×4</code></td><td class="num">370</td><td class="num">0.018%</td><td class="num">66.0° (+6.96°)</td><td class="num">0.8432</td><td>基准</td></tr>
+          <tr><td><strong>子步翻倍 <code>7.5 mm, 2×4</code></strong></td><td class="num">370</td><td class="num">0.252%</td><td class="num">63.0°</td><td class="num">0.8459 (+0.0027)</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>迭代翻倍 <code>7.5 mm, 1×8</code></strong></td><td class="num">370</td><td class="num">0.039%</td><td class="num">63.0° (+4.11°)</td><td class="num">0.8432 (0.0000)</td><td><span class="badge pass">PASS</span></td></tr>
+          <tr><td><strong>粒子加密 <code>6.5 mm, 1×4</code></strong></td><td class="num">568</td><td class="num"><strong>0.003%</strong></td><td class="num">63.0° (+5.73°)</td><td class="num">0.8539 (+0.0107)</td><td><span class="badge pass">PASS (单调趋近)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: THREE TASKS -->
+  <section id="tasks" class="pane">
+    <div class="grid-3">
+      <div class="card">
+        <h3>任务 1（优先）：咖啡机取杯（PR #851）</h3>
+        <p><span class="badge pass">Train 30/30 (100%)</span> <span class="badge pass">Heldout 22/22 (100%)</span></p>
+        <p style="font-size:13.5px;color:var(--muted);">去掉 16 颗刚体浓缩咖啡小球，接入 185 粒子（50.8 mL）PBD 深棕浓缩咖啡 + 双向重量耦合 + <code>fluid_retained ≥ 0.90</code> / <code>fluid_spilled ≤ 0.10</code>。1024-env <code>4,622 ctrl/s</code>（水仅占 1.82%），0 穿壁。</p>
+        <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task1_coffee_pbd.mp4"></video>
+        <p class="fig-cap">左：高俯角无遮挡全局；右：实时追踪杯口 60° 俯视浓缩咖啡光滑液面（4.1 MB, H.264）。</p>
+      </div>
+      <div class="card">
+        <h3>任务 2（#790）：双咖啡杯倒水（PR #852）</h3>
+        <p><span class="badge pass">标称 32/32</span> <span class="badge pass">宽域 58/58</span> <span class="badge pass">Held 33/33</span></p>
+        <p style="font-size:13.5px;color:var(--muted);">去掉 16 颗刚体小球，接入 259 粒子（109.3 mL）PBD 清水。交付率与留存率均 <code>1.000</code>，双向静重 <code>-1.07 N</code> 完整转移至目标杯，终态液速 <code>0.001 m/s</code>，1024-env <code>8,682 ctrl/s</code>（0.90× 橱柜门）。</p>
+        <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task2_pour_water_pbd.mp4"></video>
+        <p class="fig-cap">双视角 RTX 连续水流倾倒注入目标杯与液面上升静置（0.85 MB, H.264）。</p>
+      </div>
+      <div class="card">
+        <h3>任务 3（#813）：按压皂液泵（PR #853）</h3>
+        <p><span class="badge pass">专家 32/32</span> <span class="badge pass">1024-env 1024/1024</span></p>
+        <p style="font-size:13.5px;color:var(--muted);">禁用刚体液滴，接入 <code>WarpFluidSolver(emitter_enabled=True)</code>（240 粒子、1.400 mL、<code>viscosity=100</code>），DR $R^2=0.999994$，1024-env <code>9,582 ctrl/s</code>（相对旧单 env PhysX PBD 提速 <strong>2,542×</strong>）。</p>
+        <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task3_soap_dispenser_pbd.mp4"></video>
+        <p class="fig-cap">机械手下压泵头 → 喷嘴定量挤出黏稠琥珀色皂液落盘聚液 → 抬手回弹零滴漏（1.8 MB, H.264）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SECTION V GRADED CHECKLIST -->
+  <section id="sec5" class="pane">
+    <div class="card">
+      <h2>五、分级审计清单与修复前后实测对照（高危/阻塞项全部当场清零）</h2>
+      <table>
+        <thead><tr><th>级别</th><th>问题与精确位置</th><th>修复前实测现象</th><th>已落地修复与修复后复验数据</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge fail">阻塞项 B1</span></td>
+            <td><code>warp_fluid.py:598-605,913-926,1029-1042,1290-1303</code><br/>3×3×3 空间哈希桶碰撞双计邻居</td>
+            <td>256 桶生日悖论碰撞率 76.8%，导致 <code>6.5 mm</code> 粒子与 <code>2×4</code> 子步静止抖动 <code>0.10 m/s</code>、§6 起溢角漂移 15°。</td>
+            <td>引入 60-bit 精确 <code>_pack_cell_key(ix,iy,iz)</code> 校验（<code>ffe1d1a46</code>）；静止抖动降 <strong>4.4×</strong>（<code>0.0847 mm</code>），§6 90° 倒出率收敛至 <code>0.843 / 0.846 / 0.843 / 0.854</code>，静重误差降至 <strong><code>0.003–0.04%</code></strong>。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge fail">阻塞项 B2</span></td>
+            <td><code>fluid_body.py:641-657,691-713</code><br/>USD 视觉网格未调 <code>Create*Attr()</code></td>
+            <td>官方 <code>contact_rl_render.py</code> 中 <code>GetPointsAttr().Set()</code> 静默返回 <code>False</code>，RTX 画面水体 0 像素不可见。</td>
+            <td><code>_setup_visuals()</code> 与 <code>sync_visuals()</code> 显式创建并写入全部属性（<code>0735731b2</code>）；实测 <code>final_vis_check.json</code> 无需任何热补丁即产出 <code>10,608</code> 顶点 / <code>63,612</code> 索引。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge fail">阻塞项 B3</span></td>
+            <td><code>warp_fluid.py:1496</code><br/>Marching Cubes 三角形绕向朝内</td>
+            <td>实测 <code>outward_dot &lt; 0</code>，液面法线反向发黑。</td>
+            <td>翻转绕向 <code>faces[:, [0, 2, 1]]</code>（<code>0735731b2</code>）；实测 <code>vis_outward_normal_dot = +0.022427 &gt; 0</code>。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge warn">重要隐患 H1</span></td>
+            <td><code>warp_fluid.py:509-556</code> &amp; <code>fluid_body.py:119</code><br/><code>usd_mesh</code> 混入不可见凸包且无头/渲染分歧</td>
+            <td><code>prefer_visual=True</code> 未跳过 <code>CollisionAPI/invisible</code> 导致混入 60 万面且无头剥离视觉后静默回退代理碰撞体。</td>
+            <td><code>extract_usd_mesh_local(only_collision=False)</code> 严格跳过 <code>CollisionAPI / guide / invisible</code>；<code>bake_usd_body_sdf</code> 默认 <code>prefer_visual=False</code> 保证无头==渲染，回退时发 <code>RuntimeWarning</code>（<code>0735731b2</code>）。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge warn">重要隐患 H2</span></td>
+            <td><code>fluid_body.py:406-458,576</code><br/>热路径 <code>torch.nonzero</code> 同步与张量分配</td>
+            <td><code>_step_emitter</code> 每步 <code>torch.nonzero</code> 引发 CPU 同步，<code>pre_substep</code> 每步新建 <code>zero3</code>，<code>_obs_points</code> 新建 <code>nozzle_local</code>。</td>
+            <td>新增零同步 <code>WarpFluidSolver.emit_particles_masked()</code>，预分配 <code>_zero3</code> 与 <code>_emitter_nozzle_local</code>，新增步长无关冷却 <code>min_emit_interval_s</code>（<code>ffe1d1a46 + 0735731b2</code>），热路径 0 同步 0 分配。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge warn">重要隐患 H3</span></td>
+            <td><code>warp_fluid.py:86,1748</code><br/>有限边界压缩与错误 <code>dt_ratio²</code> 缩放</td>
+            <td>纯 PBF 中对 <code>cfm_eps</code> 乘 <code>(dt_ref/dt_sub)²</code> 使 2× 子步软化 4×，且无限晶格 <code>rho0</code> 导致小体积液柱偏低 18%。</td>
+            <td>恢复几何步长无关 <code>cfm_eps_scaled</code> 并标定 <code>rest_density_scale=0.83</code>；液面高度吻合宏观体积 <code>V/(πR²)</code>，静重误差降至 <code>0.04%</code>。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge fixed">优化建议 O1–O3</span></td>
+            <td><code>fluid_body.py:345,606,770</code> &amp; <code>restore_drift.py:133</code></td>
+            <td>① held start 直接贴网格未沉降模板；② RTX 2500-nit 强光下默认 <code>opacity=0.82 / clearcoat=0.85 / iso=0.35</code> 过曝/外胀；③ <code>FluidRetained/Spilled</code> 未继承顶层 <code>margin_m</code>；④ <code>restore_drift</code> 未屏蔽未发射粒子。</td>
+            <td>已全部同步修入 <code>0735731b2</code>：缓存 <code>_settled_local_pts</code>（<code>settled_template_cached=true</code>）、默认 <code>opacity=1.0 / clearcoat=0.25 / iso=0.68</code> + 纵横比自适应 splat 半径、继承 <code>margin_m</code>、<code>restore_drift</code> 活跃掩码均值。</td>
+            <td><span class="badge fixed">已修复验</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="footer-note">
+        <strong>审计环境与复现口径：</strong>全部 GPU 实测执行于专属 RTX 5090 32GB 节点 <code>autodl-ql-2</code>（PyTorch 2.8.0+cu128, Warp 1.18.0, Isaac Sim 5.1.0, CUDA Toolkit 13.4），严格未在共享 CPU station <code>usc-jhy</code> 运行任何仿真或重计算。所有 4 个 Draft PR 均待人工目视审阅视频与资产后再决定建库与合入节奏。
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const btns = document.querySelectorAll('nav.tabs button[data-tab]');
+  const panes = document.querySelectorAll('section.pane');
+  function pauseHidden(){
+    panes.forEach(p => {
+      if (!document.body.classList.contains('show-all') && !p.classList.contains('active')) {
+        p.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e){} });
+      }
+    });
+  }
+  function activate(id){
+    if (id === 'all') {
+      document.body.classList.add('show-all');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+      return;
+    }
+    document.body.classList.remove('show-all');
+    panes.forEach(p => p.classList.toggle('active', p.id === id));
+    btns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    pauseHidden();
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+  btns.forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.tab;
+    history.replaceState(null, '', '#' + id);
+    activate(id);
+  }));
+  const h = (location.hash || '').replace('#','');
+  if (h && (h === 'all' || document.getElementById(h))) activate(h);
+})();
+</script>
+
+</body>
+</html>

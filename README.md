@@ -93,3 +93,8 @@
 
 桌面浏览器默认是翻页演示（← / → 翻页），右上角可以切换成连续阅读；窄屏自动使用连续阅读。
 | `2026-12-06` | `cloth/bimanual_lift_drawstring_trash_bag` (#674) | Gate ④ PASS 92.58% (237/256), Heldout 92.19%, Fixed-200 94.0%, 3×RL RTX 视频 | [bimanual-lift-drawstring-trash-bag-674-2026-12-04.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lift-drawstring-trash-bag-674-2026-12-04.html) |
+
+### 2026-12-06 — F13 GPU Warp PBF 水插件全面审计与三任务改造（PR #850 / #851 / #852 / #853）
+- 工程详版审计报告：[f13-warp-pbf-fluid-audit-2026-12-06.html](f13-warp-pbf-fluid-audit-2026-12-06.html)
+- 省流版汇报：[f13-warp-pbf-fluid-brief-2026-12-06.html](f13-warp-pbf-fluid-brief-2026-12-06.html)
+- 实拍视频目录：`f13-warp-pbf-media/`（`task1_coffee_pbd.mp4`、`task2_pour_water_pbd.mp4`、`task3_soap_dispenser_pbd.mp4`）

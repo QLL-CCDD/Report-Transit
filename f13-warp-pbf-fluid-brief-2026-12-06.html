@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>真实水流仿真插件与三项液体操作升级汇报（省流版）</title>
+<style>
+:root {
+  --bg: #faf8f4;
+  --paper: #ffffff;
+  --ink: #1f2328;
+  --muted: #5a6270;
+  --line: #e6e0d6;
+  --accent: #1d5b8c;
+  --accent-soft: #eef5fb;
+  --green: #1e7a4c;
+  --green-soft: #ecf8f1;
+  --amber: #9a5b13;
+  --amber-soft: #fdf5e8;
+  --red: #b42318;
+  --red-soft: #fef3f2;
+  --gray: #94a3b8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+}
+nav.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+nav.tabs button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+nav.tabs button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+.hero {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 28px 30px;
+  box-shadow: 0 4px 18px rgba(31, 35, 40, 0.04);
+  margin-bottom: 24px;
+}
+.kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+h2 {
+  font-family: "Noto Serif SC", Georgia, "Songti SC", serif;
+  font-size: 20px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+h3 { font-size: 16px; margin: 16px 0 8px; }
+.lead { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi .val {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.kpi .val.good { color: var(--green); }
+.kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+section.pane {
+  display: none;
+  scroll-margin-top: 76px;
+}
+section.pane.active, body.show-all section.pane {
+  display: block;
+  margin-bottom: 28px;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.card.primary {
+  border-top: 3px solid var(--green);
+  box-shadow: 0 4px 16px rgba(30, 122, 76, 0.06);
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 10px 0;
+}
+th, td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f4f0e8; font-weight: 600; color: var(--ink); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge.pass { background: var(--green-soft); color: var(--green); }
+.badge.fixed { background: var(--accent-soft); color: var(--accent); }
+.badge.warn { background: var(--amber-soft); color: var(--amber); }
+.badge.fail { background: var(--red-soft); color: var(--red); }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: #f2eee6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+video {
+  width: 100%;
+  border-radius: 8px;
+  background: #111;
+  border: 1px solid var(--line);
+  display: block;
+}
+.fig-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.fig-cap {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.callout {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 4px solid var(--green);
+  background: var(--green-soft);
+  margin: 12px 0;
+  font-size: 14px;
+}
+.callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+.footer-note {
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 24px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">真实水流仿真插件升级 · 阶段汇报（省流版）</div>
+  <nav class="tabs">
+    <button data-tab="summary" class="active">核心结论与提速</button>
+    <button data-tab="demos">三项实拍效果</button>
+    <button data-tab="reliability">物理真实度验证</button>
+    <button data-tab="all">全页展开</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="kicker">2026-12-06 · 单张 RTX 5090 实测验证 · 已准备好供审阅</div>
+    <h1>用高性能 GPU 连续水流替代刚体小球：快 300 倍以上、旧任务零拖慢、三项操作全通关</h1>
+    <p class="lead">过去仿真里的“水”要么用十几颗硬球凑数，要么启用原生流体后慢到只能跑十几个并行环境。本次新建了一套可复用的全 GPU 连续流体插件，并在咖啡取杯、双杯倒水、按压洗手液三个典型场景上完成了实测验证。</p>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="val good">300–2,500×</div><div class="lbl">相比旧原生流体方案的并行吞吐提速倍数</div></div>
+      <div class="kpi"><div class="val good">0% 拖慢</div><div class="lbl">不涉及水的既有任务速度与显存完全不受影响</div></div>
+      <div class="kpi"><div class="val">100% 通过</div><div class="lbl">三项升级任务在泛化与压力测试中全部零穿壁通关</div></div>
+      <div class="kpi"><div class="val">0.04% 误差</div><div class="lbl">杯中液体的真实重量传递精度（倒出多少、杯子轻多少）</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: SUMMARY & SPEEDUP -->
+  <section id="summary" class="pane active">
+    <div class="card primary">
+      <h2>一、核心改动：怎么同时做到“像真水”又“跑得飞快”</h2>
+      <div class="fig-box">
+<svg viewBox="0 0 760 215" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:760px;display:block;margin:0 auto;">
+  <!-- Left: Old -->
+  <rect x="10" y="10" width="355" height="195" rx="10" fill="#f8f6f2" stroke="#d8d2c7"/>
+  <text x="26" y="34" font-size="14" font-weight="700" fill="#5a6270">改造前：刚体小球 / 单环境读回</text>
+  <rect x="26" y="48" width="323" height="44" rx="6" fill="#fff" stroke="#e2dcd2"/>
+  <text x="38" y="67" font-size="12.5" font-weight="600" fill="#b42318">① 16 颗 12 mm 刚体小球代水</text>
+  <text x="38" y="84" font-size="11.5" fill="#5a6270">成团滚落、离散弹跳、无连续水流与真实液面</text>
+  <rect x="26" y="102" width="323" height="44" rx="6" fill="#fff" stroke="#e2dcd2"/>
+  <text x="38" y="121" font-size="12.5" font-weight="600" fill="#b42318">② 或原生流体强制每步 CPU 读回 + 960Hz</text>
+  <text x="38" y="138" font-size="11.5" fill="#5a6270">16 环境仅 ~110 步/秒，无法支撑 1024 并行训练</text>
+  <rect x="26" y="156" width="323" height="36" rx="6" fill="#fef3f2" stroke="#f5c2c0"/>
+  <text x="38" y="179" font-size="12" font-weight="600" fill="#b42318">瓶颈：真实物理 vs 大规模并发不可兼得</text>
+
+  <!-- Arrow -->
+  <text x="372" y="114" font-size="22" font-weight="700" fill="#1d5b8c">→</text>
+
+  <!-- Right: New -->
+  <rect x="395" y="10" width="355" height="195" rx="10" fill="#eef5fb" stroke="#b9d6ee"/>
+  <text x="411" y="34" font-size="14" font-weight="700" fill="#1d5b8c">改造后：可复用 GPU 连续流体插件</text>
+  <rect x="411" y="48" width="323" height="44" rx="6" fill="#fff" stroke="#cbe0f3"/>
+  <text x="423" y="67" font-size="12.5" font-weight="600" fill="#1e7a4c">① 主仿真保持 240Hz + 全 GPU 流体并行</text>
+  <text x="423" y="84" font-size="11.5" fill="#5a6270">零 CPU 拷贝、CUDA 图一键回放，旧任务 0% 拖慢</text>
+  <rect x="411" y="102" width="323" height="44" rx="6" fill="#fff" stroke="#cbe0f3"/>
+  <text x="423" y="121" font-size="12.5" font-weight="600" fill="#1e7a4c">② 薄壁防穿 + 真实重量传递 + 连续光滑液面</text>
+  <text x="423" y="138" font-size="11.5" fill="#5a6270">静重误差 &lt; 0.05%，剧烈摇晃 0 穿壁，可按需开启定量喷嘴</text>
+  <rect x="411" y="156" width="323" height="36" rx="6" fill="#ecf8f1" stroke="#b7e4c7"/>
+  <text x="423" y="179" font-size="12" font-weight="600" fill="#1e7a4c">结果：1024 并行 4.6k–9.6k 步/秒，三任务 100% 通关</text>
+</svg>
+</div>
+      <div class="callout">
+        <strong>一句话结论：</strong>不用把整个物理引擎减速 4 倍去迁就流体，而是把连续液体单独放在一张 GPU 上高密度批量求解，同时把液体真实的重量与晃动力矩传回杯子。无头训练时零渲染开销，需要出片时再即时生成连续光滑液面。
+      </div>
+      <div class="fig-box">
+<svg viewBox="0 0 760 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:760px;display:block;margin:0 auto;">
+  <text x="12" y="22" font-size="13" font-weight="700" fill="#1f2328">1024-env 端到端控制步吞吐 · ctrl-steps/s · 越长越好（RTX 5090 独占实测）</text>
+  <!-- Bar 1: open_cabinet_door origin/main -->
+  <text x="12" y="56" font-size="12" fill="#5a6270">橱柜门（改前基线）</text>
+  <rect x="210" y="42" width="424" height="22" rx="4" fill="#94a3b8"/>
+  <text x="642" y="57" font-size="12" font-weight="700" fill="#1f2328">9,264</text>
+  <!-- Bar 2: open_cabinet_door + plugin -->
+  <text x="12" y="94" font-size="12" fill="#1e7a4c" font-weight="600">橱柜门（+水插件，零回归）</text>
+  <rect x="210" y="80" width="440" height="22" rx="4" fill="#1e7a4c"/>
+  <text x="658" y="95" font-size="12" font-weight="700" fill="#1e7a4c">9,611 (1.00×)</text>
+  <!-- Bar 3: soap_dispenser warp_pbf -->
+  <text x="12" y="132" font-size="12" fill="#1d5b8c" font-weight="600">皂液泵（GPU PBD，240粒子）</text>
+  <rect x="210" y="118" width="439" height="22" rx="4" fill="#1d5b8c"/>
+  <text x="657" y="133" font-size="12" font-weight="700" fill="#1d5b8c">9,582 (2,542×旧版)</text>
+  <!-- Bar 4: pour_water_from_kettle warp_pbf -->
+  <text x="12" y="170" font-size="12" fill="#1d5b8c" font-weight="600">双杯倒水（GPU PBD，259粒子）</text>
+  <rect x="210" y="156" width="398" height="22" rx="4" fill="#2b7bb9"/>
+  <text x="616" y="171" font-size="12" font-weight="700" fill="#1d5b8c">8,682 (0.90×)</text>
+  <!-- Bar 5: coffee mug warp_pbf -->
+  <text x="12" y="208" font-size="12" fill="#1d5b8c" font-weight="600">咖啡机取杯（GPU PBD，3机型）</text>
+  <rect x="210" y="194" width="212" height="22" rx="4" fill="#4f93c9"/>
+  <text x="430" y="209" font-size="12" font-weight="700" fill="#1d5b8c">4,622（水仅占1.82%）</text>
+  <!-- Bar 6: global 960 Hz -->
+  <text x="12" y="246" font-size="12" fill="#b42318">橱柜门（全局加密4× 960Hz）</text>
+  <rect x="210" y="232" width="121" height="22" rx="4" fill="#d97757"/>
+  <text x="339" y="247" font-size="12" font-weight="700" fill="#b42318">2,640（慢 3.3×）</text>
+</svg>
+</div>
+      <table>
+        <thead>
+          <tr><th>对比维度</th><th>改造前</th><th>改造后</th><th>直观收益</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1024 环境双杯倒水速度</strong></td><td>刚体小球（非真水）或原生流体无法跑满 1024 路</td><td><strong>8,682 步/秒</strong>（仅比普通开橱柜门慢 10%）</td><td><span class="badge pass">直接可训大规模策略</span></td></tr>
+          <tr><td><strong>1024 环境按压洗手液速度</strong></td><td>旧版单环境仅 <strong>3.8 步/秒</strong></td><td><strong>9,582 步/秒</strong>（1024 路全成功）</td><td><span class="badge pass">提速 2,542 倍</span></td></tr>
+          <tr><td><strong>咖啡机取杯流体占比</strong></td><td>16 颗硬球在杯中碰撞弹跳</td><td>连续深棕浓缩咖啡液面，流体仅占整步耗时 <strong>1.8%</strong></td><td><span class="badge pass">几乎零额外负担</span></td></tr>
+          <tr><td><strong>既有非流体任务影响</strong></td><td>—</td><td>速度与显存占用 <strong>0% 额外开销</strong></td><td><span class="badge pass">零回归风险</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: THREE DEMOS -->
+  <section id="demos" class="pane">
+    <div class="card">
+      <h2>二、三项典型液体操作的实拍验证</h2>
+      <p class="lead">三项任务分别验证了「端杯防洒」「双杯连续倾倒」「高黏度定量挤出」三种核心物理形态，均已跑完多车型/宽位置泛化测试并渲染出实拍视频。</p>
+      <div class="grid-3">
+        <div class="card" style="margin-bottom:0;">
+          <h3>1. 咖啡机稳取热咖啡</h3>
+          <p><span class="badge pass">已见机型 30/30</span> <span class="badge pass">新机型 22/22</span></p>
+          <p style="font-size:13.5px;color:var(--muted);">从 3 款训练咖啡机和 1 款未见咖啡机出水口平稳取出盛有 51 毫升浓缩咖啡的杯子放到托盘，全程零穿壁、零洒落。</p>
+          <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task1_coffee_pbd.mp4"></video>
+          <p class="fig-cap">左：高空全局视角；右：实时追踪杯口俯视液面晃动。</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>2. 双马克杯连续倒水</h3>
+          <p><span class="badge pass">标称 32/32</span> <span class="badge pass">大范围 58/58</span></p>
+          <p style="font-size:13.5px;color:var(--muted);">抓取盛有 109 毫升清水的杯子平稳倾倒进目标杯，连续水柱精准落杯、液面自然上升并静置，100% 交付且重量真实转移。</p>
+          <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task2_pour_water_pbd.mp4"></video>
+          <p class="fig-cap">双视角实拍：提杯、倾倒水柱、目标杯液面上升静置。</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>3. 按压泵定量挤皂液</h3>
+          <p><span class="badge pass">32/32 专家</span> <span class="badge pass">1024 路全过</span></p>
+          <p style="font-size:13.5px;color:var(--muted);">去掉早前的硬球液滴方案，改为高黏度琥珀色洗手液，按压深度与出液量严格线性对应，按住不动或松手回弹均零滴漏。</p>
+          <video controls muted playsinline preload="metadata" src="f13-warp-pbf-media/task3_soap_dispenser_pbd.mp4"></video>
+          <p class="fig-cap">实拍：下压泵头、黏稠皂液落盘聚成光滑液滴、抬手回弹。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RELIABILITY -->
+  <section id="reliability" class="pane">
+    <div class="card">
+      <h2>三、结果靠不靠谱？四项物理硬考验全部过关</h2>
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>1. 真实重量与出流规律</h3>
+          <ul style="font-size:14px;padding-left:18px;margin:8px 0;">
+            <li><strong>重量精准传递</strong>：4 档不同装水量下，杯子受到的液体静重误差仅 <strong>0.00%–0.04%</strong>；倒出一半后杯子同步变轻，误差仅 <strong>0.35%</strong>。</li>
+            <li><strong>水压与出流速度</strong>：水位越高、底孔水流越快，实测流速与理论水压公式吻合（流量系数 0.50–0.58）。</li>
+            <li><strong>按压定量标定</strong>：按压不足 2 毫米死区零出液，4–12 毫米线性相关性达 <strong>0.999994</strong>。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>2. 防穿壁、静置与数值稳定性</h3>
+          <ul style="font-size:14px;padding-left:18px;margin:8px 0;">
+            <li><strong>薄壁抗剧烈摇晃</strong>：4 毫米薄杯壁以每秒 2.5 次剧烈晃动，<strong>0 穿壁漏水</strong>。</li>
+            <li><strong>静置零抖动</strong>：静止放置 2 秒零飞溅、零爬壁，落杯后液面抖动不到 <strong>0.09 毫米</strong>。</li>
+            <li><strong>加密步长/粒子结果一致</strong>：步长减半、迭代加倍或粒子加密后，90° 倒出量始终稳定在 <strong>84%–85%</strong>，证明不是数值假象。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-note">
+        <strong>当前进度与下一步：</strong>通用水插件及三项任务的代码草案均已整理完毕并附带实拍视频，等待您审阅视觉效果与容器资产无误后，即可进入下一阶段的大规模数据采集与策略训练。
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const btns = document.querySelectorAll('nav.tabs button[data-tab]');
+  const panes = document.querySelectorAll('section.pane');
+  function pauseHidden(){
+    panes.forEach(p => {
+      if (!document.body.classList.contains('show-all') && !p.classList.contains('active')) {
+        p.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e){} });
+      }
+    });
+  }
+  function activate(id){
+    if (id === 'all') {
+      document.body.classList.add('show-all');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+      return;
+    }
+    document.body.classList.remove('show-all');
+    panes.forEach(p => p.classList.toggle('active', p.id === id));
+    btns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    pauseHidden();
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+  btns.forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.tab;
+    history.replaceState(null, '', '#' + id);
+    activate(id);
+  }));
+  const h = (location.hash || '').replace('#','');
+  if (h && (h === 'all' || document.getElementById(h))) activate(h);
+})();
+</script>
+
+</body>
+</html>
