@@ -92,3 +92,4 @@
 | 2026-11-13 | [robotwin-central-render-2026-11-13.html](robotwin-central-render-2026-11-13.html) | RoboTwin 每卡一个渲染进程：50 任务 × 500 集，吞吐 +25%，墙钟 1.23×，动作逐集一致 |
 
 桌面浏览器默认是翻页演示（← / → 翻页），右上角可以切换成连续阅读；窄屏自动使用连续阅读。
+| `2026-12-06` | `cloth/bimanual_lift_drawstring_trash_bag` (#674) | Gate ④ PASS 92.58% (237/256), Heldout 92.19%, Fixed-200 94.0%, 3×RL RTX 视频 | [bimanual-lift-drawstring-trash-bag-674-2026-12-04.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lift-drawstring-trash-bag-674-2026-12-04.html) |
