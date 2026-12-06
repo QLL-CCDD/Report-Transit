@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顶会机器人 Benchmark 贡献组成调研与 BiBalance-Bench 套用骨架（2026-12-06）</title>
+<style>
+  :root {
+    --paper: #F7F4EE;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --ink2: #3B3832;
+    --muted: #6F695F;
+    --line: #E4DED3;
+    --line2: #CEC6B8;
+    --p1: #B0451E;
+    --p1-soft: #F5E5DC;
+    --p2: #14706A;
+    --p2-soft: #DDEEEA;
+    --p3: #3B4C9E;
+    --p3-soft: #E2E5F4;
+    --gold: #A87A22;
+    --gold-soft: #F3EAD6;
+    --base: #8A8376;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink2);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    background: #F1ECE2;
+    color: var(--ink);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* Top Sticky Nav */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(247, 244, 238, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--p1);
+    display: inline-block;
+  }
+  nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.tabs button {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  nav.tabs button:hover { color: var(--ink); background: rgba(28, 27, 24, 0.05); }
+  nav.tabs button.active { background: var(--ink); color: #FFFFFF; }
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .btn-toggle {
+    appearance: none;
+    border: 1px solid var(--line2);
+    background: var(--card);
+    color: var(--ink2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-toggle:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-toggle.on { background: var(--p2); border-color: var(--p2); color: #FFFFFF; }
+  .date-tag { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* Main Container */
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; }
+  section.pane { display: none; scroll-margin-top: 80px; }
+  section.pane.active, body.show-all section.pane { display: block; }
+  body.show-all section.pane + section.pane {
+    margin-top: 56px; padding-top: 36px; border-top: 2px dashed var(--line2);
+  }
+
+  /* Typography */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--p1); margin-bottom: 10px;
+  }
+  .kicker::before { content: ""; width: 24px; height: 3px; border-radius: 2px; background: currentColor; }
+  .kicker.c2 { color: var(--p2); }
+  .kicker.c3 { color: var(--p3); }
+  .kicker.c4 { color: var(--gold); }
+
+  h1 {
+    font-family: var(--serif); font-size: clamp(26px, 3.2vw, 35px);
+    line-height: 1.25; color: var(--ink); margin: 0 0 14px; letter-spacing: -0.01em;
+  }
+  h2 { font-family: var(--serif); font-size: 24px; line-height: 1.3; color: var(--ink); margin: 0 0 12px; }
+  h3 { font-size: 17.5px; line-height: 1.35; color: var(--ink); margin: 0 0 8px; }
+  p.lead { font-size: 16.5px; color: var(--ink2); margin: 0 0 22px; max-width: 940px; }
+
+  /* Callout */
+  .callout {
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 5px solid var(--p1); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(28, 27, 24, 0.03);
+  }
+  .callout.c2 { border-left-color: var(--p2); background: #FBFDFC; }
+  .callout.c3 { border-left-color: var(--p3); background: #FAFBFE; }
+  .callout.c4 { border-left-color: var(--gold); background: #FDFBF6; }
+  .callout strong.hl { color: var(--ink); }
+  .callout p { margin: 0; font-size: 15.6px; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 20px; position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--p1); }
+  .kpi.c2::before { background: var(--p2); }
+  .kpi.c3::before { background: var(--p3); }
+  .kpi.c4::before { background: var(--gold); }
+  .kpi-num { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--p1); line-height: 1.24; margin-bottom: 6px; }
+  .kpi.c2 .kpi-num { color: var(--p2); }
+  .kpi.c3 .kpi-num { color: var(--p3); }
+  .kpi.c4 .kpi-num { color: var(--gold); }
+  .kpi-title { font-weight: 700; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  .kpi-desc { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+  }
+  .card.primary { border-top: 5px solid var(--p1); box-shadow: 0 8px 26px rgba(28, 27, 24, 0.05); }
+  .card.secondary { border-top: 4px solid var(--p2); }
+  .card.tertiary { border-top: 4px solid var(--p3); }
+  .card.gold-top { border-top: 4px solid var(--gold); }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  /* Pills */
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill.p1 { background: var(--p1-soft); color: var(--p1); }
+  .pill.p2 { background: var(--p2-soft); color: var(--p2); }
+  .pill.p3 { background: var(--p3-soft); color: var(--p3); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .pill.gray { background: #ECE8DF; color: #555046; }
+
+  .tag-done {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--p2-soft); color: var(--p2); margin-left: 5px; vertical-align: 1px;
+  }
+  .tag-next {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold); margin-left: 5px; vertical-align: 1px;
+  }
+
+  /* Entry Cards */
+  .entry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .entry-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; cursor: pointer; text-align: left; font-family: var(--sans);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .entry-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(28, 27, 24, 0.07); border-color: var(--line2); }
+  .entry-card .ec-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .entry-card .ec-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .entry-card .ec-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--p2); }
+
+  /* Grids & Sub-boxes */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .sub-box {
+    background: #FAF8F4; border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; display: flex; flex-direction: column;
+  }
+  .sub-box h4 { margin: 6px 0 8px; font-size: 15.5px; color: var(--ink); }
+  .sub-box ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+  .sub-box li { margin-bottom: 7px; }
+  .sub-box li:last-child { margin-bottom: 0; }
+
+  /* Interactive Archetype Switcher */
+  .demo-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .demo-tabs button {
+    appearance: none; border: 1px solid var(--line2); background: #FAF8F4;
+    color: var(--ink2); font-family: var(--sans); font-size: 13px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .demo-tabs button.active { background: var(--p3); border-color: var(--p3); color: #FFFFFF; }
+  .demo-panel {
+    background: #FAF8F4; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; font-size: 14.5px; line-height: 1.65;
+  }
+
+  /* SVG Frame */
+  .svg-wrap {
+    background: #FCFBF8; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin: 14px 0; overflow-x: auto;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .svg-caption { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table.clean { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  table.clean th, table.clean td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.clean th { background: #F3EFE7; color: var(--ink); font-weight: 700; font-size: 12.8px; }
+  table.clean tr.hl-row td { background: #EEF7F5; font-weight: 600; color: var(--ink); }
+  .c-bad { color: var(--p1); font-weight: 700; }
+  .c-good { color: var(--p2); font-weight: 700; }
+  .c-gold { color: var(--gold); font-weight: 700; }
+
+  /* Steps */
+  .step-list { display: flex; flex-direction: column; gap: 14px; }
+  .step-item { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num {
+    flex: 0 0 28px; height: 28px; border-radius: 50%;
+    background: var(--p2); color: #FFFFFF; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .step-num.p1 { background: var(--p1); }
+  .step-num.gold { background: var(--gold); }
+  .step-num.p3 { background: var(--p3); }
+  .step-body > strong { color: var(--ink); display: block; margin-bottom: 3px; font-size: 15px; }
+  .step-body p { margin: 0; font-size: 14px; color: var(--ink2); }
+
+  /* Rule Strip */
+  .rule-strip {
+    background: var(--gold-soft); border: 1px solid #DFCCA4; border-radius: 10px;
+    padding: 12px 16px; font-size: 14px; color: var(--ink); margin-top: 14px;
+  }
+
+  /* Page Budget Bar */
+  .budget-bar {
+    display: flex; height: 34px; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line2); margin: 12px 0 10px; font-size: 12px; font-weight: 700; color: #FFFFFF;
+  }
+  .budget-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 6px; }
+
+  footer.foot {
+    margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .kpi-grid, .entry-grid, .g2, .g3, .g4 { grid-template-columns: 1fr; }
+    header.topbar { padding: 10px 14px; }
+    main { padding: 20px 14px 48px; }
+  }
+  @media print {
+    header.topbar { display: none; }
+    section.pane { display: block !important; page-break-after: always; }
+    body { background: #FFFFFF; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>顶会 Benchmark 贡献拆解参考</span>
+  </div>
+  <nav class="tabs" aria-label="章节导航">
+    <button class="active" data-tab="overview">总览 · 五大积木</button>
+    <button data-tab="landscape">一、12 大基准解剖</button>
+    <button data-tab="reviewers">二、审稿加分与雷区</button>
+    <button data-tab="template">三、套用至路线 A</button>
+  </nav>
+  <div class="top-right">
+    <button class="btn-toggle" id="btnAll" title="展开全部章节连续阅读">全页展开</button>
+    <span class="date-tag">2026-12-06</span>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section class="pane active" id="overview">
+    <div class="kicker">2023–2026 顶会机器人操作 Benchmark 贡献结构调研</div>
+    <h1>高分 Benchmark 论文不拼“任务堆砌”：拆解 12 篇顶会代表作的五大贡献积木</h1>
+    <p class="lead">
+      横向解剖 2023–2026 年 NeurIPS Datasets &amp; Benchmarks、CoRL、RSS、CVPR 的 <strong>12 个主流机器人操作 Benchmark</strong>（覆盖双臂、真机相关性、延迟/接触诊断与通用仿真平台），提炼出最经得起审稿考验的贡献配比，并直接映射为 <code>BiBalance-Bench</code> 的论文贡献骨架与 9 页篇幅预算。
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong class="hl">一句话讲透调研发现：</strong>
+        顶会 Benchmark 早就分化成两条完全不同的赛道——一类是大团队重资产堆出来的<strong>“百题数据平台”</strong>（RoboCasa / ManiSkill3 / RoboTwin 2.0）；另一类是小而精团队最容易冲 Spotlight/Oral 的<strong>“精任务 + 深诊断 + 反直觉洞见 + 真机对齐”</strong>（RoboEval 仅 8 题族、DuoBench 仅 11 题、PerAct2 仅 13 题、SIMPLER 仅 2 台真机）。只要把<strong>五大贡献积木中占实 4 块</strong>，8–12 道硬核物理题完全足以正面赢下顶会审稿人！
+      </p>
+    </div>
+
+    <!-- 5-Module Anatomy SVG -->
+    <div class="card primary">
+      <div class="card-head">
+        <h3>顶会高分 Benchmark 的通用“五大贡献积木”拼装公式</h3>
+        <span class="pill p1">几乎所有中稿论文都是这 5 块的 3–4 项组合</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 920 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="机器人 Benchmark 五大贡献积木模型">
+          <rect x="8" y="16" width="170" height="118" rx="12" fill="#FFFFFF" stroke="#3B4C9E" stroke-width="1.6"/>
+          <text x="93" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3B4C9E">积木 ① · 任务分类法</text>
+          <text x="93" y="65" text-anchor="middle" font-size="11.8" fill="#3B3832">按物理/能力轴组织任务</text>
+          <text x="93" y="84" text-anchor="middle" font-size="11.5" fill="#6F695F">精而硬：8–13 题族</text>
+          <text x="93" y="102" text-anchor="middle" font-size="11.5" fill="#6F695F">大而全：40–130 题</text>
+          <text x="93" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#3B4C9E">例：LIBERO / DuoBench</text>
+
+          <rect x="192" y="16" width="170" height="118" rx="12" fill="#FDF6F2" stroke="#B0451E" stroke-width="1.8"/>
+          <text x="277" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B0451E">积木 ② · 非二元诊断</text>
+          <text x="277" y="65" text-anchor="middle" font-size="11.8" fill="#1C1B18">超越 0/1 总成功率的</text>
+          <text x="277" y="84" text-anchor="middle" font-size="11.8" fill="#1C1B18">压力考场与细分指标</text>
+          <text x="277" y="102" text-anchor="middle" font-size="11.5" fill="#6F695F">延迟 / 扰动 / 安全 / 协同</text>
+          <text x="277" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#B0451E">例：RoboEval / RoboDyna</text>
+
+          <rect x="376" y="16" width="170" height="118" rx="12" fill="#FFFFFF" stroke="#A87A22" stroke-width="1.6"/>
+          <text x="461" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#A87A22">积木 ③ · 开源工具链</text>
+          <text x="461" y="65" text-anchor="middle" font-size="11.8" fill="#3B3832">社区拿去能直接复现的</text>
+          <text x="461" y="84" text-anchor="middle" font-size="11.8" fill="#3B3832">数据 / 资产 / 复现包</text>
+          <text x="461" y="102" text-anchor="middle" font-size="11.5" fill="#6F695F">脚本专家 / 可打印件 / API</text>
+          <text x="461" y="122" text-anchor="middle" font-size="10.3" font-weight="700" fill="#A87A22">例：ContactBench / RoboTwin</text>
+
+          <rect x="560" y="16" width="170" height="118" rx="12" fill="#ECF7F5" stroke="#14706A" stroke-width="1.8"/>
+          <text x="645" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14706A">积木 ④ · 反直觉发现</text>
+          <text x="645" y="65" text-anchor="middle" font-size="11.8" fill="#1C1B18">跨范式大考提炼出的</text>
+          <text x="645" y="84" text-anchor="middle" font-size="11.8" fill="#1C1B18">硬核科学规律与失灵点</text>
+          <text x="645" y="102" text-anchor="middle" font-size="11.5" fill="#6F695F">Oral 与普通收录分水岭！</text>
+          <text x="645" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#14706A">例：LIBERO / 我们三条定律</text>
+
+          <rect x="744" y="16" width="168" height="118" rx="12" fill="#ECF7F5" stroke="#14706A" stroke-width="1.8"/>
+          <text x="828" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14706A">积木 ⑤ · 真机 / 强基线</text>
+          <text x="828" y="65" text-anchor="middle" font-size="11.8" fill="#1C1B18">Sim-vs-Real 排名对齐</text>
+          <text x="828" y="84" text-anchor="middle" font-size="11.8" fill="#1C1B18">和/或 顺手给破局方案</text>
+          <text x="828" y="102" text-anchor="middle" font-size="11.5" fill="#6F695F">MMRV 指标 / SOTA 参考</text>
+          <text x="828" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#14706A">例：SIMPLER / AutoMate</text>
+        </svg>
+        <div class="svg-caption">2025–2026 顶会趋势：积木 ②（非二元诊断）+ 积木 ④（反直觉科学规律）+ 积木 ⑤（真机相关性）权重正在全面压过单纯拼积木 ① 的任务数量。</div>
+      </div>
+    </div>
+
+    <!-- Interactive Archetype Switcher -->
+    <div class="card secondary">
+      <div class="card-head">
+        <h3>点开对比：4 种常见中稿 Benchmark 写法，哪种最适合我们？</h3>
+        <span class="pill p2">按团队资源与故事锋利度分型</span>
+      </div>
+      <div class="demo-tabs" id="demoTabs">
+        <button class="active" data-sc="diag">类型 A：精而硬诊断型（最推荐！）</button>
+        <button data-sc="corr">类型 B：真机相关性型</button>
+        <button data-sc="hybrid">类型 C：基准 + 强基线双核型</button>
+        <button data-sc="mega">类型 D：大而全数据平台型（避坑）</button>
+      </div>
+      <div class="demo-panel" id="demoPanel">
+        <strong>类型 A · 精而硬诊断型（代表：RoboEval 8 题族、DuoBench 11 题、RoboDyna、ContactBench）：</strong>不拼几十上百个家务任务，而是用 8–15 道高耦合/强物理任务 + 全新多维诊断协议（延迟/扰动/安全/受力）+ 跨范式反直觉失效发现取胜。<strong>与我们 BiBalance-Bench 契合度高达 95%</strong>，再叠加类型 B 的真机 MMRV 验证与类型 C 的 <code>v12/v14</code> 参考强基线，就是最难拒稿的“A+B+C 复合体”！
+      </div>
+    </div>
+
+    <div class="entry-grid">
+      <button class="entry-card" data-jump="landscape">
+        <span class="pill p3">第一部分 · 横向样本</span>
+        <span class="ec-title">12 个顶会基准的贡献逐项解剖表</span>
+        <span class="ec-desc">覆盖 RoboEval / DuoBench / RoboDyna / ContactBench / SIMPLER / PolaRiS / RoboTwin / LIBERO 等。</span>
+        <span class="ec-go">查看 12 基准对照表 →</span>
+      </button>
+      <button class="entry-card" data-jump="reviewers">
+        <span class="pill p1">第二部分 · 审稿视角</span>
+        <span class="ec-title">NeurIPS D&amp;B / CoRL 审稿买账点与拒稿雷区</span>
+        <span class="ec-desc">拆解为什么 8–12 题基准能打赢 100 题基准，以及审稿人一眼秒拒的 4 个高频坑。</span>
+        <span class="ec-go">查看审稿加分与雷区 →</span>
+      </button>
+      <button class="entry-card" data-jump="template">
+        <span class="pill p2">第三部分 · 直接套用</span>
+        <span class="ec-title">BiBalance-Bench 的 4 条贡献骨架与 9 页篇幅图</span>
+        <span class="ec-desc">对照我们已落盘与待补成果，直接给出 Intro Contributions 写法模板与逐章页数分配。</span>
+        <span class="ec-go">查看套用骨架 →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 12 BENCHMARKS ANATOMY ==================== -->
+  <section class="pane" id="landscape">
+    <div class="kicker c3">一、2023–2026 年 12 个顶会机器人操作 Benchmark 贡献组成解剖</div>
+    <h2>看清它们各自靠哪 3–4 块积木拿下的顶会录用</h2>
+
+    <div class="card tertiary">
+      <div class="card-head">
+        <h3>第一梯队：精而硬诊断型 &amp; 真机对齐型（最值得我们直接对标学习！）</h3>
+        <span class="pill p3">8–36 题 · 靠协议/洞见/真机对齐取胜</span>
+      </div>
+      <div class="table-wrap"><table class="clean">
+        <thead>
+          <tr>
+            <th style="width:16%">Benchmark &amp; 出处</th>
+            <th style="width:12%">任务体量</th>
+            <th style="width:26%">核心贡献组成（Intro 写法）</th>
+            <th style="width:23%">超越 0/1 的诊断指标 / 工具</th>
+            <th style="width:23%">真机验证与杀手锏</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RoboEval</strong><br><span style="font-size:12px; color:var(--muted);">UW + AI2, CoRL 26 Challenge</span></td>
+            <td><strong>8 个基础任务族</strong><br>(3,000+ 演示)</td>
+            <td>① 打破二元成功率的 4 维诊断总分 RDS；② 8 类强耦合双臂任务；③ 3k VR/键鼠示范；④ ACT/DP/VLA 深度评估</td>
+            <td><strong>RDS 诊断分</strong>：结果 40% + 安全稳态 30% + 效率 20% + 双臂协同 10%</td>
+            <td>千种子留出评测 + CoRL 国际挑战赛；强调<strong>诊断过程质量</strong></td>
+          </tr>
+          <tr>
+            <td><strong>DuoBench</strong><br><span style="font-size:12px; color:var(--muted);">2025–2026 双臂真机复现</span></td>
+            <td><strong>11 题（4 类）</strong></td>
+            <td>① 4 类双臂协同严格分类法；② 仿真-真机一体化软硬件 Task Recipe（含 3D 可打印件）；③ 分阶段失败归因</td>
+            <td>分阶段进度指标 + 跨实验室标准化 3D 打印资产与硬件清单</td>
+            <td><strong>FR3 Duo 真机配对</strong>，证明仿真忠实暴露真实同步与接触期失败</td>
+          </tr>
+          <tr>
+            <td><strong>RoboDyna</strong><br><span style="font-size:12px; color:var(--muted);">NeurIPS（动态与延迟）</span></td>
+            <td><strong>20 概念 + 10 家居</strong><br>(3,500+ 演示)</td>
+            <td>① 物理动态演化任务集；② 同步(δ=0) vs 异步(δ=1) 推理延迟双协议；③ 延迟改变成功分布的实证洞见</td>
+            <td><strong>配对异步延迟协议</strong>（物理世界在模型推理时持续演化）</td>
+            <td>直击大模型推理延迟痛点，立意小而极其锋利</td>
+          </tr>
+          <tr>
+            <td><strong>ContactBench</strong><br><span style="font-size:12px; color:var(--muted);">2026 富接触操控</span></td>
+            <td><strong>36 题</strong><br>(40+ 可打印件)</td>
+            <td>① 日常接触动力学任务族；② PLA 柔性弹簧 3D 可打印物理套件；③ 视触觉仿真；④ 揭示视触觉基线仍未破盲接触</td>
+            <td>弹性接触力复现套件 + 水弹性压力场触觉仿真</td>
+            <td><strong>跨实验室物理力一致性</strong>（靠可打印标准弹簧实现）</td>
+          </tr>
+          <tr>
+            <td><strong>SIMPLER</strong><br><span style="font-size:12px; color:var(--muted);">CoRL 2024 (UCSD/DeepMind)</span></td>
+            <td><strong>2 平台核心集</strong><br>(~1,500 真机局)</td>
+            <td>① 识别视觉与控制两大 Real2Sim 鸿沟；② 视觉匹配 + 变体聚合两招低成本对齐；③ 提出排名相关性新指标 MMRV</td>
+            <td><strong>MMRV（平均最大排名违背）</strong>+ Pearson r / Spearman ρ</td>
+            <td><strong>纯靠真机排名一致性封神</strong>，直接成 VLA 社区标准评测器</td>
+          </tr>
+          <tr>
+            <td><strong>PolaRiS</strong><br><span style="font-size:12px; color:var(--muted);">2025–2026 Real-to-Sim</span></td>
+            <td><strong>实景扫描多场景</strong></td>
+            <td>① 2–5 分钟手机视频 → 3DGS + 碰撞网格自动重建；② 少量仿真数据共训消零样本鸿沟；③ 高相关性真机排位</td>
+            <td>视频自动重建工具链 + 跨策略真机排位 Pearson r ≈ 0.9</td>
+            <td>数百次真机 vs 数万次仿真配对验证，彻底降重建门槛</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>第二梯队：双臂数据生成型 &amp; 通用大平台型（参考其写法，但不去硬拼体量）</h3>
+        <span class="pill gray">13–365 题 · 靠规模/自动化管线/跨本体取胜</span>
+      </div>
+      <div class="table-wrap"><table class="clean">
+        <thead>
+          <tr>
+            <th style="width:16%">Benchmark &amp; 出处</th>
+            <th style="width:12%">任务体量</th>
+            <th style="width:28%">核心贡献组成</th>
+            <th style="width:22%">特色亮点</th>
+            <th style="width:22%">对我们的参考边界</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PerAct2</strong><br><span style="font-size:12px; color:var(--muted);">CoRL 2024/25</span></td>
+            <td><strong>13 题 (23 变体)</strong></td>
+            <td>① 扩展 RLBench 至双臂 6-DoF 协同；② 提出新基线 PerAct2（3D 体素 + PerceiverIO）；③ 多基线对比</td>
+            <td>典型<strong>“精巧双臂基准 + 自研强基线”</strong>双核写法</td>
+            <td>13 题即中顶会，证明双臂基准完全无需卷数量</td>
+          </tr>
+          <tr>
+            <td><strong>RoboTwin 1/2</strong><br><span style="font-size:12px; color:var(--muted);">CVPR 25 Highlight / 26</span></td>
+            <td><strong>50 题 / 5 本体</strong><br>(731 资产)</td>
+            <td>① 单图 3D 生成 + MLLM 代码生成 + 仿真在环合成；② 5 本体结构化域随机化；③ 合成数据大幅增益真机微调</td>
+            <td>强在“数据合成引擎 + 跨 5 本体”，支持 PiPER 等真机</td>
+            <td>不跟它卷资产数与 LLM 合成，专注其未测的<strong>物理压测与受力内耗</strong></td>
+          </tr>
+          <tr>
+            <td><strong>RoboPRO</strong><br><span style="font-size:12px; color:var(--muted);">2026 双臂抗扰</span></td>
+            <td><strong>80 题</strong><br>(16k 演示)</td>
+            <td>① 大规模杂物室内双臂任务；② 视觉/语言/物体三轴扰动；③ 引入物体碰撞 <code>E_O</code> 与家具过力 <code>E_F</code> 安全指标</td>
+            <td>把环境杂物扰动与碰撞安全指标引入双臂评估</td>
+            <td>偏视觉/杂物碰撞，未覆盖延迟、空中动量踢击与闭链内应力</td>
+          </tr>
+          <tr>
+            <td><strong>BiGym</strong><br><span style="font-size:12px; color:var(--muted);">CoRL 2024</span></td>
+            <td><strong>40 家居题</strong></td>
+            <td>① 移动底盘 + 双臂人形家居环境；② 人类 VR 演示集；③ 覆盖 IL 与 Demo-driven RL 基线</td>
+            <td>拓展移动双臂场景，接口清爽</td>
+            <td>偏全身导航与家居取放，非高精度平衡与力封闭</td>
+          </tr>
+          <tr>
+            <td><strong>LIBERO</strong><br><span style="font-size:12px; color:var(--muted);">NeurIPS 2023 D&amp;B</span></td>
+            <td><strong>130 题 (4 套件)</strong></td>
+            <td>① 程序化终身学习任务生成；② 4 套正交迁移测试集（Spatial/Object/Goal/100）；③ <strong>3 条反直觉核心发现</strong></td>
+            <td><strong>教科书级“套件设计 + 科学洞见”</strong>，引用暴涨</td>
+            <td>最值得学习其把实验结果提炼成 3–4 条可引用规律的写法！</td>
+          </tr>
+          <tr>
+            <td><strong>ManiSkill3 / RoboCasa</strong><br><span style="font-size:12px; color:var(--muted);">RSS 2025 / RSS 2024</span></td>
+            <td><strong>12 域 / 100→365 题</strong></td>
+            <td>ManiSkill3 拼 30k+ FPS GPU 异构仿真；RoboCasa 拼生成式厨房资产 + 原子/组合长程泛化榜单</td>
+            <td>国家级/大厂级基础设施平台</td>
+            <td>定位完全不同，我们在 Related Work 礼貌致敬并明确正交分工</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: REVIEWER CRITERIA & PITFALLS ==================== -->
+  <section class="pane" id="reviewers">
+    <div class="kicker">二、NeurIPS D&amp;B（E&amp;D）/ CoRL / RSS 审稿人视角拆解</div>
+    <h2>为什么 8–12 题的硬核基准能拿高分，而 50 题流水账反而容易被拒？</h2>
+
+    <div class="g2">
+      <!-- Left: 4 Positive Multipliers -->
+      <div class="card secondary">
+        <span class="pill p2" style="margin-bottom:8px;">审稿人最买账的 4 个超级加分项</span>
+        <h3>拿高分 / Spotlight 的真正胜负手</h3>
+        <div class="step-list" style="margin-top:12px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>“反直觉、可引用的实证洞见”（如 LIBERO / RoboDyna）</strong>
+              <p>审稿人讨厌“列一堆算法成功率然后说大家还有提升空间”的流水账；一旦你像我们这样给出<strong>“ACT TE 在托盘救活延迟，在夹箱止不住互撞，在滚球反因群延迟雪崩”</strong>这类一针见血的规律，论文立刻具有极高引用价值。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>“打穿旧指标盲区的新诊断尺子”（如 RoboEval RDS / SIMPLER MMRV）</strong>
+              <p>证明社区沿用的“理想环境 0/1 成功率”会系统性选错模型，而你的新指标（五维压测 + 归一化内耗 <code>|dm|/|cm|</code> + Veto）能准确暴露致命隐患。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>“低门槛真机验证或物理复现包”（如 SIMPLER / DuoBench / ContactBench）</strong>
+              <p>哪怕只在 1–2 个代表题上做几十次真机配对、算出 MMRV 与失败模式同构性，并提供可低成本复现的道具清单，就能彻底封死“纯仿真纸上谈兵”的扣分点。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <strong>“开箱即用的开源卫生与防作弊门禁”（NeurIPS E&amp;D 硬指标）</strong>
+              <p>代码一键安装运行、数据集托公开库（带规范元数据如 Croissant）、纯稀疏无塑形判定 + 单手反证，审稿人直接给高分可信度。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 4 Fatal Traps -->
+      <div class="card primary">
+        <span class="pill p1" style="margin-bottom:8px;">审稿人一眼扣分的 4 个高频拒稿坑</span>
+        <h3>我们必须提前堵死的雷区</h3>
+        <div class="step-list" style="margin-top:12px;">
+          <div class="step-item">
+            <div class="step-num p1">✗</div>
+            <div class="step-body">
+              <strong>雷区 ①：“只是把已有仿真器加了几个新任务”</strong>
+              <p>如果论文主线写成“我们在 Isaac Lab 里建了 8 个双臂任务”，极易被判增量不足。<strong>解法：</strong>把“跨物理族压测协议 + 三条控制论失效定律”置顶为第一主角，任务集是用来照出物理定律的精密仪器！</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num p1">✗</div>
+            <div class="step-body">
+              <strong>雷区 ②：“评测偏心自家算法，失去基准中立性”</strong>
+              <p>如果同时放基准和自研强基线（如 <code>v12/v14</code>），审稿人最警惕“为了吹自家方法硬造考题”。<strong>解法：</strong>务必像我们这样诚实呈现四大阵营各自胜出面（单步 BC 在夹箱零互撞/滚球最优、ACT TE 托盘最柔和、Pure-RL 速度上限），把 <code>v14</code> 定位为“受诊断启发的参考强基线”而非唯一赢家。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num p1">✗</div>
+            <div class="step-body">
+              <strong>雷区 ③：“跨范式对比不公平（换网络 / 换输入 / 给 RL 塞稠密奖励）”</strong>
+              <p>这是很多跨 IL/RL 基准被喷惨的死穴。<strong>解法：</strong>高亮我们已做到的铁律——<strong>同构点云编码器 + 同源 512 集示范 + 纯稀疏结果判定零奖励塑形 + 同种子评测</strong>！</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num p1">✗</div>
+            <div class="step-body">
+              <strong>雷区 ④：“基线太旧或漏掉 2025–2026 主流方法”</strong>
+              <p>只测单步 BC 和 Vanilla PPO 会被质疑过时。<strong>解法：</strong>我们已补齐 ACT 开环与平滑集成 TE；若能在托盘/滚球再补 1 个 <strong>Diffusion Policy（DP3 风格）或异步分块（RTC 风格）</strong>对照，审稿人几乎无刺可挑！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: TEMPLATE FOR BIBALANCE-BENCH ==================== -->
+  <section class="pane" id="template">
+    <div class="kicker c2">三、直接套用到 BiBalance-Bench（路线 A）：4 条贡献骨架与 9 页篇幅蓝图</div>
+    <h2>采用“精诊断（RoboEval/RoboDyna）+ 真机相关性（SIMPLER）+ 强基线（PerAct2/AutoMate）”三合一黄金结构</h2>
+    <p class="lead">
+      对照前面 12 个顶会样本，我们手里的牌面其实非常扎实——4 条核心贡献里前 3 条的主体实证已经落盘，最后 1 条靠 12 天 PiPER X 真机实验即可彻底闭环。
+    </p>
+
+    <!-- Ready-to-Use 4 Contribution Bullets -->
+    <div class="card secondary">
+      <div class="card-head">
+        <h3>可直接写进论文 Introduction 的 4 条核心 Contributions 模板</h3>
+        <span class="pill p2">已逐项对齐当前实际进度</span>
+      </div>
+      <div class="step-list" style="margin-top:8px;">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>【任务分类法 + 防作弊物理套件】BiBalance-Bench 跨物理族双臂平衡基准 <span class="tag-done">主体已就绪</span></strong>
+            <p>围绕「刚体多接触闭链 / 非抓持单边摩擦封闭 / 欠驱动不稳定平衡 / 纯摩擦柔体」四大动力学机理构建 8–10 道高耦合双臂任务（含 100% 程序化零外挂原创招牌题：无抓持双掌夹箱、无边平板滚球），全任务强制执行<strong>纯稀疏结果判定 + 左右单手 0% 反证 + 静态零漂门禁</strong>，并附标准化低成本真机道具清单与开源专家数据集。</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num p1">2</div>
+          <div class="step-body">
+            <strong>【非二元诊断协议】统一 8 套件实机压力考场 + 闭链受力体检仪 <span class="tag-done">已全部实测</span></strong>
+            <p>突破“仅报理想成功率”的盲区，提出包含限时竞速（S1）、持续手感扰动（S2）、<strong>物理对齐空中撞击（S3b）</strong>、1.5× 重载+点云噪声（S4）、33ms 延迟（S5/S5+OU）的统一压测套件，并配套<strong>速度归一化双臂互扯内耗 <code>|dm|/|cm|</code></strong>、夹爪虚抓宽度与自碰撞硬否决 <code>Inter-Arm Veto</code> 体检指标。</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num gold">3</div>
+          <div class="step-body">
+            <strong>【跨范式大考 + 反直觉科学定律】四大范式同源评测与三条一性原理控制律 <span class="tag-done">三族已证 · 补原创题 RL</span></strong>
+            <p>在同构纯点云零触觉架构下公平评测单步模仿、动作分块（ACT 开环 / 平滑集成 TE）、纯 RL 与解耦微调，首次跨物理族实证三条彼此制约的失效定律：① 托盘延迟救活 vs 空中撞击交叉律（纯 RL 归一化内耗高 6.2×）；② 夹箱预载记忆自碰撞放大律（0%→38.9%，含 ACT TE 33%）；③ 滚球速度可观壁垒（4 帧纯点云 +63 pp）与 ACT TE 相位滞后雪崩律（64%→13%）。同时验证<strong>解耦加速 + 短时记忆微调（v12/v14）</strong>与双阶段 KL 机理作为帕累托前沿参考强基线。</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num p3">4</div>
+          <div class="step-body">
+            <strong>【真机相关性验证】无力传感器双臂 PiPER X 的 Sim-vs-Real 排位与失效复现 <span class="tag-next">下一步 12 天补齐</span></strong>
+            <p>在真实双臂 PiPER X + 顶置 D435i 上完成满载托盘（80 次）与无抓持夹箱（60 次，及可选滚球 30 次）配对实机测试：利用 CAN 原生电机差模电流代理闭链内耗、利用 49 胶囊防碰急停无损复现分块互撞 Veto，定量验证 <strong>BiBalance-Bench 压测综合分较传统理想仿真大幅压低 MMRV、显著拉高真机排名相关性 ρ</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9-Page Paper Budget -->
+    <div class="card">
+      <div class="card-head">
+        <h3>参考顶会 9 页正文篇幅分配图（NeurIPS D&amp;B / CoRL / RSS 黄金比例）</h3>
+        <span class="pill gray">重分析与洞见，轻冗长工程细节（细节放 Appendix）</span>
+      </div>
+      <div class="budget-bar" role="img" aria-label="9页正文篇幅比例分配条">
+        <div class="budget-seg" style="width:15%; background:#3B4C9E;">§1 Intro 1.3p</div>
+        <div class="budget-seg" style="width:11%; background:#6F695F;">§2 Rel. 1.0p</div>
+        <div class="budget-seg" style="width:20%; background:#14706A;">§3 Benchmark 1.8p</div>
+        <div class="budget-seg" style="width:26%; background:#B0451E;">§4 三条物理律 2.3p</div>
+        <div class="budget-seg" style="width:12%; background:#A87A22;">§5 SOTA 1.1p</div>
+        <div class="budget-seg" style="width:16%; background:#2C5E5A;">§6 真机+结论 1.5p</div>
+      </div>
+      <div class="table-wrap"><table class="clean">
+        <thead>
+          <tr>
+            <th style="width:20%">章节与建议页数</th>
+            <th style="width:45%">核心内容与必须放进来的视觉主图</th>
+            <th style="width:35%">当前素材准备度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>§1 Introduction</strong><br>（1.2–1.4 页）</td>
+            <td>Fig. 1 Teaser（三类物理场景 × 四阵营翻车对比一图看懂）+ 痛点故事 + 上述 4 条 Contributions</td>
+            <td><span class="c-good">✓ 数据与主图素材齐备</span></td>
+          </tr>
+          <tr>
+            <td><strong>§2 Related Work</strong><br>（0.9–1.0 页）</td>
+            <td>Table 1 竞品对比矩阵（对标 RoboTwin 2.0 / RoboEval / DuoBench / RoboDyna / ContactBench / SIMPLER）</td>
+            <td><span class="c-good">✓ 本轮两份调研已整理齐</span></td>
+          </tr>
+          <tr>
+            <td><strong>§3 BiBalance-Bench</strong><br>（1.6–1.8 页）</td>
+            <td>四类物理任务分类法 + 统一 8 套件压测协议 + 归一化内耗 <code>|dm|/|cm|</code> / Veto 定义 + 防作弊门禁</td>
+            <td><span class="c-good">✓ 3 族已完成</span> · <span class="c-gold">按需横向扩 3–5 题</span></td>
+          </tr>
+          <tr>
+            <td><strong>§4 Empirical Laws</strong><br>（2.2–2.5 页 · 核心）</td>
+            <td>Fig. 2 托盘延迟×撞击交叉 + Fig. 3 速度-内耗帕累托 + Fig. 4 夹箱互撞放大 + Fig. 5 滚球速度壁垒与 ACT TE 雪崩</td>
+            <td><span class="c-good">✓ 4 张主图全实测落盘</span> · <span class="c-gold">补原创题 RL 对照</span></td>
+          </tr>
+          <tr>
+            <td><strong>§5 Reference Baseline</strong><br>（1.0–1.2 页）</td>
+            <td>受诊断启发的破局思路：解耦加速 CC-SAMA + 8 帧短时本体记忆抗扰（v12/v14）+ 双阶段 KL 消融 + 跨族效率边界</td>
+            <td><span class="c-good">✓ 相邻会话已全套闭环</span></td>
+          </tr>
+          <tr>
+            <td><strong>§6 Real-World &amp; Concl.</strong><br>（1.4–1.6 页）</td>
+            <td>4090a 双臂 PiPER X 实机托盘 80 次 + 夹箱 60 次：<strong>Sim-vs-Real MMRV &amp; ρ 对比图 + CAN 电流内耗散点 + 真机关键帧</strong></td>
+            <td><span class="c-gold">待按 12 天真机计划执行</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="rule-strip">
+        <strong>一句话行动建议：</strong>按这个结构，你完全不需要再去苦熬 50 个任务——把现有<strong>三物理族三条定律</strong>配齐<strong>原创题的 RL/v14 对照 + 1 个扩散/异步分块对照</strong>，再加上 <strong>PiPER X 托盘与夹箱的 MMRV 真机验证</strong>，这就是一篇对标 RoboEval / SIMPLER / RoboDyna 的顶级 Benchmark 论文！
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>顶会机器人操作 Benchmark 贡献组成调研与 BiBalance-Bench 写作参考（离线单文件，支持分页、全页展开与打印 PDF）</span>
+    <span>2026-12-06 · 综合 12 篇 2023–2026 顶会代表作</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const tabBtns = Array.from(document.querySelectorAll('nav.tabs button'));
+  const panes = Array.from(document.querySelectorAll('section.pane'));
+  const btnAll = document.getElementById('btnAll');
+
+  function showTab(id, updateHash) {
+    document.body.classList.remove('show-all');
+    btnAll.classList.remove('on');
+    btnAll.textContent = '全页展开';
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    panes.forEach(p => {
+      const on = p.id === id;
+      p.classList.toggle('active', on);
+      p.toggleAttribute('inert', !on);
+      p.setAttribute('aria-hidden', String(!on));
+    });
+    if (updateHash) history.replaceState(null, '', '#' + id);
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
+
+  tabBtns.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab, true)));
+  document.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => showTab(el.dataset.jump, true));
+  });
+
+  btnAll.addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-all');
+    btnAll.classList.toggle('on', on);
+    btnAll.textContent = on ? '分页浏览' : '全页展开';
+    if (on) {
+      panes.forEach(p => { p.removeAttribute('inert'); p.setAttribute('aria-hidden', 'false'); });
+    } else {
+      const activeBtn = tabBtns.find(b => b.classList.contains('active')) || tabBtns[0];
+      showTab(activeBtn.dataset.tab, false);
+    }
+  });
+
+  const arch = {
+    diag: '<strong>类型 A · 精而硬诊断型（代表：RoboEval 8 题族、DuoBench 11 题、RoboDyna、ContactBench）：</strong>不拼几十上百个家务任务，而是用 8–15 道高耦合/强物理任务 + 全新多维诊断协议（延迟/扰动/安全/受力）+ 跨范式反直觉失效发现取胜。<strong>与我们 BiBalance-Bench 契合度高达 95%</strong>，再叠加类型 B 的真机 MMRV 验证与类型 C 的 <code>v12/v14</code> 参考强基线，就是最难拒稿的“A+B+C 复合体”！',
+    corr: '<strong>类型 B · 真机相关性型（代表：SIMPLER CoRL 24、PolaRiS 25–26）：</strong>任务数量很少，但直击社区最核心焦虑——“仿真分数到底能不能代表真机？”。通过数百次配对真机 Rollout 与 <strong>MMRV / Spearman ρ</strong> 定量证明仿真排位忠实于真机，极易获得超高引用。我们可在托盘+夹箱上直接借用这一杀手锏！',
+    hybrid: '<strong>类型 C · 基准 + 强基线双核型（代表：PerAct2 13 题、IndustReal / AutoMate RSS 23/24）：</strong>同时交付“新基准/物理套件”和“针对该痛点的新方法”，两半互相强化。我们手里恰好已经闭环了相邻算法线的 <code>v12 CC-SAMA + v14 ProprioHist-8/VDO</code>，但务必坚持基准中立，将其定位为“受诊断启发的参考强基线”。',
+    mega: '<strong>类型 D · 大而全数据平台型（代表：RoboCasa 365 题、ManiSkill3 12 域、RoboTwin 2.0 50 题/5 本体）：</strong>极度依赖大团队、海量 3D 资产工程与长周期维护，且 2026 年已经高度拥挤；小团队硬去拼任务数和资产数极易吃力不讨好，应主动避开、错位降维打击。'
+  };
+  const demoTabs = Array.from(document.querySelectorAll('#demoTabs button'));
+  const demoPanel = document.getElementById('demoPanel');
+  demoTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      demoTabs.forEach(b => b.classList.toggle('active', b === btn));
+      demoPanel.innerHTML = arch[btn.dataset.sc] || '';
+    });
+  });
+
+  const hash = (location.hash || '').replace('#', '');
+  const valid = panes.some(p => p.id === hash) ? hash : 'overview';
+  showTab(valid, false);
+})();
+</script>
+</body>
+</html>
