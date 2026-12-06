@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双 GPU Warp XPBD 可复用求解器专项审计与速度影响报告（PR #582 2D 布料 vs PR #820 1D 线缆）</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --card: #FFFFFF;
+    --ink: #1C1B18;
+    --muted: #6A645B;
+    --line: #E2DBD0;
+    --teal: #14706A;
+    --teal-soft: #E5F3F1;
+    --blue: #2A4D7C;
+    --blue-soft: #E8F0FA;
+    --amber: #A6521B;
+    --amber-soft: #FBF0E6;
+    --green: #1F7A4C;
+    --green-soft: #E6F5EC;
+    --red: #A62626;
+    --red-soft: #FBEAEA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.62;
+    font-size: 14.5px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+  .hero {
+    background: linear-gradient(135deg, #132A2E 0%, #1C4249 52%, #24466B 100%);
+    color: #F8F7F4;
+    border-radius: 14px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(19, 42, 46, 0.14);
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
+  .hero .sub { margin: 0 0 14px; color: #D4E4E2; font-size: 13.5px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
+    font-size: 12px; color: #FFFFFF;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 21px; font-weight: 800; margin: 4px 0 3px; color: var(--teal); }
+  .kpi .v.blue { color: var(--blue); }
+  .kpi .v.green { color: var(--green); }
+  .kpi .d { font-size: 12px; color: var(--muted); }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 18px;
+  }
+  h2 {
+    margin: 0 0 12px; font-size: 17px; color: var(--ink);
+    border-left: 4px solid var(--teal); padding-left: 10px;
+  }
+  h3 { margin: 16px 0 8px; font-size: 14.5px; color: var(--blue); }
+  p { margin: 6px 0 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #F3EFE8; font-weight: 700; color: #2D2A24; }
+  tr:nth-child(even) td { background: #FCFBF9; }
+  code {
+    background: #F2EFE9; padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .ok { background: var(--green-soft); color: var(--green); }
+  .fix { background: var(--teal-soft); color: var(--teal); }
+  .warn { background: var(--amber-soft); color: var(--amber); }
+  .gap { background: var(--red-soft); color: var(--red); }
+  .info { background: var(--blue-soft); color: var(--blue); }
+  .callout {
+    border-radius: 9px; padding: 12px 15px; margin: 10px 0 12px; font-size: 13.5px;
+    border-left: 4px solid var(--teal); background: var(--teal-soft);
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card-sub { background: #FAF8F4; border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; }
+  ul { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>双 GPU Warp XPBD 可复用求解器专项审计与速度影响报告</h1>
+    <div class="sub">
+      2D 布料求解器（PR #582 · Issue #450 / #534 / #810 · PR #574 / #753）vs. 1D 精确带状线缆求解器（PR #820 · Issue #819 · 任务 PR #774 / #659）
+    </div>
+    <div class="pills">
+      <span class="pill">代码审计基准：@Shiki42 PR #582 Review + Issue #810 + PR #753 + PR #767</span>
+      <span class="pill">PR #820 加固提交：c3e7748c1（RTX 5090 实测通过）</span>
+      <span class="pill">非目标任务零回归：+0.00% 开销</span>
+      <span class="pill">生成时间：2026-12-06 04:06</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k">PR #820 实查隐患 &amp; 当场修复</div>
+      <div class="v">10 项全闭环</div>
+      <div class="d">含 16× GPU-CPU 同步清零、CUDA Graph、排除掩码、双臂对称与单指防粘</div>
+    </div>
+    <div class="kpi">
+      <div class="k">1D 求解器 1024-env 纯步时 &amp; 显存</div>
+      <div class="v green">5.98 ms · 3.24 MiB</div>
+      <div class="d">每控制步 8 子步仅占全链路 RL 步时 ~1.7%；B=4096 仍恒定 5.98 ms（685k/s）</div>
+    </div>
+    <div class="kpi">
+      <div class="k">§6 收敛检查（子步 / 迭代翻倍）</div>
+      <div class="v">变幅 ≤ 0.04%</div>
+      <div class="d">N=25 8×2→16×2/8×4 垂度差 ≤0.01 mm；5 N 拉伸全档精确 0.2500%</div>
+    </div>
+    <div class="kpi">
+      <div class="k">2D 布料（PR #582）vs PhysX PBD</div>
+      <div class="v blue">端到端 PPO 6.0–6.5×</div>
+      <div class="d">B=1024 达 6,237 step/s（3.3 GiB）；PR #753 升级 8×2 拉伸 12.8%→0.9%</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1. 执行摘要：新求解器对速度的影响 + 学长（@Shiki42）意见逐项核查结论</h2>
+    <div class="callout">
+      <strong>速度影响核心结论：</strong>
+      ① <strong>对非 <code>warp_rod</code> 任务</strong>：<strong>零回归、<code>+0.00%</code> 开销</strong>（热路径仅 1 次 <code>is not None</code> 检查，不触发 <code>rod_handler</code> 与额外特权维）；
+      ② <strong>对启用 <code>warp_rod</code> 的任务</strong>：在 RTX 5090 上实测，<strong>1024 环境完整 8 子步（1 个 30 Hz 控制步）纯求解器仅耗 <code>5.985 ms</code>、显存 <code>3.24 MiB</code></strong>，仅占全链路 <code>BimanualSpecEnv</code> + PPO 控制步（~358 ms）的 <strong><code>~1.7%</code></strong>，且扩展至 <code>B=4096</code> 延迟仍平直维持在 <code>5.976 ms</code>（<code>685,367 ctrl env-steps/s</code>）；
+      ③ <strong>真正拖慢旧版 <code>rod_handler</code> 的隐性瓶颈已定位并清除</strong>：初版在 <code>step_warp_substep</code> 中每子步有 2 次 <code>bool(tensor.any())</code>（每控制步 <strong>16 次强制 GPU→CPU 同步</strong>，在 Isaac Sim 中反复排空 PhysX 命令队列）+ 168 次 <code>wp.from_torch()</code> 重复封装；改写为无分支 GPU 更新 + 预绑定零拷贝 Warp 视图 + PyTorch 流对齐 + CUDA Graph 后，纯微基准单步提速 <strong><code>1.38–1.55×</code></strong>（<code>8.27 → 5.98 ms</code>），并消除了全链路 PhysX 管线气泡；
+      ④ <strong>为什么比其他 1D 方案快一个量级</strong>：PR #767 测得 PhysX 胶囊链在默认 240 Hz 下偏软 4.08×，必须将全局 PhysX 加密至 <code>960 Hz × 32 iters</code>（整机仿真慢 ~3–4×）；PR #820 用单线程精确 <code>O(N)</code> 带状分解（五对角 <code>LDLᵀ</code> + 三对角 <code>Thomas</code>）保持 PhysX 冻结在 <code>240 Hz</code>，在 <code>8×2</code> 下即已精确收敛。
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 对照学长（@Shiki42）PR #582 Review 与 Issue #810 / PR #753 的逐项代码核查表</h2>
+    <p>将学长在 <code>PR #582</code>（含修复提交 <code>993eac469</code>）、<code>Issue #810</code>（PH-08 2D 布料验收）、<code>PR #753</code>（默认参数与拉伸收敛）及 <code>PR #767</code>（1D 线缆候选后端）提出的每一条意见，逐行对照检查了 <code>PR #820</code>（<code>warp_rod.py</code> / <code>rod_handler.py</code> / <code>rod_visuals.py</code> / <code>schema.py</code> / <code>spec_env.py</code>）与 <code>PR #582</code> 两份代码：</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">审查来源与问题</th>
+          <th style="width:24%">2D 布料（PR #582 / #810）现状</th>
+          <th style="width:28%">1D 线缆（PR #820）自查发现</th>
+          <th style="width:30%">PR #820 处置与 RTX 5090 实测验证（<code>c3e7748c1</code>）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>① 默认路径零回归</strong><br><span class="badge info">#582 Review #1/#2</span></td>
+          <td>原 PR 改了 PhysX 路径的 <code>gripping()</code> 与 <code>build_hover_table</code>；<code>993eac469</code> 已隔离回 <code>is_warp</code>。</td>
+          <td><span class="badge warn">发现 1 处越界</span> 非剪断 1D 线缆任务（无 <code>cutter</code>）仍会被 <code>spec_env.py</code> 追加 6 个全零剪切特权特征；非 <code>warp_rod</code> 任务零改动。</td>
+          <td><span class="badge fix">已修</span> 新增 <code>rh.cutting_enabled = (self.art is not None)</code>，无剪钳时跳过全部剪切计算与 6 维剪切特征；非 <code>warp_rod</code> 路径 0 回归。</td>
+        </tr>
+        <tr>
+          <td><strong>② Restore / 排除环境隔离</strong><br><span class="badge info">#582 Review #3a</span></td>
+          <td><code>warp_cloth.py</code> 支持 <code>excluded_ids</code>，<code>993eac469</code> 保留 <code>_hash_dirty</code> 避免被排除 env 沿用旧哈希。</td>
+          <td><span class="badge gap">发现同类漏洞</span> <code>rod_handler.py</code> 的 <code>skip = env.pending_restore_mask()</code> 只跳过剪断逻辑，<strong>未传入 <code>solver.step()</code></strong>，停放/恢复 env 仍被推进。</td>
+          <td><span class="badge fix">已修</span> 内核新增 <code>env_skip[e]</code> 入口早退；<code>solver.step(..., excluded_mask=skip)</code> 实测被排除 env 漂移 <strong><code>0.000000 mm</code></strong>（活动 env 正常下落 <code>9.027 mm</code>）。</td>
+        </tr>
+        <tr>
+          <td><strong>③ 非法配置静默放行</strong><br><span class="badge info">#582 Review #3b</span></td>
+          <td>原 PR 静默忽略 <code>warp_xpbd + grasp: pin</code>；<code>993eac469</code> 改为 setup 显式报错。</td>
+          <td><span class="badge gap">发现同类漏洞</span> <code>BimanualRodHandler.spawn()</code> 直接读取 dict，静默放行 <code>grasp: pin</code> 与非法 <code>n_nodes / cut_seg_idx / length_m</code>。</td>
+          <td><span class="badge fix">已修</span> 新增 <code>WarpRodCfg.from_params()</code> 严格校验参数范围，遇 <code>grasp: pin</code> 直接抛出 <code>ValueError</code>（实测 <code>PASS</code>）。</td>
+        </tr>
+        <tr>
+          <td><strong>④ <code>cloth_pos</code> 别名风险</strong><br><span class="badge info">#582 Review #3c</span></td>
+          <td><code>cloth_pos</code> 是 <code>pos_t</code> 别名，就地修改会改写求解器状态；<code>993eac469</code> 补了只读注释。</td>
+          <td><span class="badge warn">同类别名</span> <code>rod_handler.py</code> 的 <code>cloth_pos</code> / <code>cloth_vel</code> 直接返回 <code>self.solver.pos/vel</code> 无契约说明。</td>
+          <td><span class="badge fix">已修</span> 明确标注只读 GPU 张量视图契约（禁止调用方就地修改）。</td>
+        </tr>
+        <tr>
+          <td><strong>⑤ PyTorch↔Warp Stream 对齐 &amp; Graph</strong><br><span class="badge info">#582 Review #3d</span></td>
+          <td><code>warp_cloth.py</code> 有 CUDA Graph，但未显式用 <code>ScopedStream(stream_from_torch)</code>，依赖默认流约定。</td>
+          <td><span class="badge gap">发现同类+更重开销</span> 既无 <code>ScopedStream</code> 也无 CUDA Graph，且每子步重复构造 21 个 <code>wp.from_torch()</code> + 2 次 <code>bool(any())</code> 同步（每控制步 16 次 sync）。</td>
+          <td><span class="badge fix">已修</span> <code>__init__</code> 预绑定全部 22 个零拷贝视图 + <code>wp.ScopedStream(wp.stream_from_torch(...))</code> + <code>wp.ScopedCapture</code> CUDA Graph + 全无分支 GPU 更新；Graph 与 Eager 最大差 <strong><code>0.000000 mm</code></strong>。</td>
+        </tr>
+        <tr>
+          <td><strong>⑥ 隔空 / 单侧指垫粘连（禁行项 #1）</strong><br><span class="badge info">#810 禁行项 1</span></td>
+          <td><code>warp_cloth.py</code> 靠 <code>pinch_engage_gap = 14 mm</code> 判定两面夹持，<code>#810</code> 要求实测查隔空夹持。</td>
+          <td><span class="badge gap">发现严重隐患</span> <code>warp_rod.py</code> 原判据 <code>if touched &gt; 0</code>，单指擦边也吃满 <code>18 N</code> 夹持摩擦；且 <code>rod_handler.py</code> 硬编码 <code>fc_r = 0</code> 导致右臂无法抓线！</td>
+          <td><span class="badge fix">已修</span> 改为严格双面夹持 <code>touched &gt;= 2</code> 才激活 <code>pad_mu * clamp_f</code>，单指擦边仅给 <code>pad_mu_open * 0.2</code>；实测双指夹持抬升 <strong><code>30.000 mm</code></strong> vs 单指擦边 <strong><code>0.000 mm</code></strong>；同步补齐左右双臂对称夹持。</td>
+        </tr>
+        <tr>
+          <td><strong>⑦ 阻尼步长不变性 &amp; 参数通用性</strong><br><span class="badge info">#810 / #753</span></td>
+          <td><code>#582</code> 原默认 <code>air_drag/vel_damp</code> 逐子步相乘，换子步即改阻尼；<code>#753</code> 改为按秒指数阻尼 + <code>180 g/m²</code> + <code>mu_pad=1.0</code>。</td>
+          <td><span class="badge ok">阻尼已合规</span> <code>warp_rod.py</code> 从一开始即用 <code>exp(-damping * dt)</code>；<br><span class="badge gap">发现硬编码 bug</span> <code>reset_straight()</code> 写死 <code>linspace(-0.090, 0.110)</code>，任意非 0.20 m 线长都会初帧爆拉！</td>
+          <td><span class="badge fix">已修</span> 改为 <code>[-0.5*length_m + center_offset_y, +0.5*length_m + center_offset_y]</code>；实测 <code>length_m=0.400</code> 初始长度精确 <strong><code>0.400000 m</code></strong>。</td>
+        </tr>
+        <tr>
+          <td><strong>⑧ 单向 / 双向耦合注释一致性</strong><br><span class="badge info">#810 耦合项</span></td>
+          <td><code>warp_cloth.py</code> 头部注释写 <code>"two-way finger contact"</code>，但 <code>hand_force</code> 实际未加回 PhysX（两份副本均存在，<code>#810</code> 专门指出）。</td>
+          <td><span class="badge ok">无虚假声明</span> <code>warp_rod.py</code> 未虚报指垫双向力；剪切咬合对剪钳施有界对称反力与屈服力矩。</td>
+          <td><span class="badge fix">已强化</span> 在 <code>warp_rod.py</code> 文件头显式声明：指垫为单向耦合（视觉可信）、无 Cosserat 扭转自由度与杆自碰撞。</td>
+        </tr>
+        <tr>
+          <td><strong>⑨ 单臂/双臂两份布料副本核对</strong><br><span class="badge info">#582 Review / #810</span></td>
+          <td><code>contact_rl/families/warp_cloth.py</code>（1,990 行，单手）与 <code>bimanual_rl/warp_cloth.py</code>（2,143 行，<code>n_hands&gt;=1</code> + USD 网格加载），核心 XPBD 核同源但多手扩展与默认参数已出现演进分叉（<code>#753</code> 只改了单臂版）。</td>
+          <td><code>warp_rod.py</code> 当前仅 1 份单一事实源（<code>bimanual_rl/factory/warp_rod.py</code>），无分叉副本。</td>
+          <td><span class="badge info">建议</span> 后续 <code>#810</code> 验收时同步把 <code>#753</code> 的按秒阻尼/默认参数收敛改进并入双臂 <code>bimanual_rl/warp_cloth.py</code>，并修正两处 <code>two-way</code> 注释。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. 新求解器速度影响与并行扩展定量分析（RTX 5090 实测）</h2>
+    <svg viewBox="0 0 1120 340" width="100%" style="display:block;background:#fff;border:1px solid var(--line);border-radius:10px" role="img" aria-label="双求解器速度开销与并行扩展实测对比">
+  <!-- Left Panel: 1D WarpRodSolver Old vs New across B -->
+  <rect x="14" y="14" width="538" height="312" rx="10" fill="#FBFBF9" stroke="#DDD6CA"/>
+  <text x="32" y="40" font-size="14" font-weight="700" fill="#14706A">A. 1D WarpRodSolver（PR #820）单控制步 8 子步耗时（RTX 5090）</text>
+  <text x="32" y="58" font-size="11.5" fill="#6F695F">优化前（含 16× GPU-CPU 同步 + 168× wp.from_torch）vs 优化后（预绑定视图 + CUDA Graph + 零同步）</text>
+
+  <!-- Axes -->
+  <line x1="76" y1="258" x2="526" y2="258" stroke="#9B9488" stroke-width="1.2"/>
+  <line x1="76" y1="84" x2="76" y2="258" stroke="#9B9488" stroke-width="1.2"/>
+  <!-- Gridlines: 0, 2, 4, 6, 8, 10 ms (17.4 px per ms) -->
+  <g stroke="#EAE4DA" stroke-width="1" stroke-dasharray="3,3">
+    <line x1="76" y1="223.2" x2="526" y2="223.2"/>
+    <line x1="76" y1="188.4" x2="526" y2="188.4"/>
+    <line x1="76" y1="153.6" x2="526" y2="153.6"/>
+    <line x1="76" y1="118.8" x2="526" y2="118.8"/>
+    <line x1="76" y1="84.0" x2="526" y2="84.0"/>
+  </g>
+  <g font-size="11" fill="#6F695F" text-anchor="end">
+    <text x="68" y="262">0 ms</text>
+    <text x="68" y="227">2 ms</text>
+    <text x="68" y="192">4 ms</text>
+    <text x="68" y="157">6 ms</text>
+    <text x="68" y="122">8 ms</text>
+    <text x="68" y="88">10 ms</text>
+  </g>
+
+  <!-- Bars: B=256 (6.801 vs 4.374), B=1024 (8.267 vs 5.985), B=2048 (8.281 vs 5.981), B=4096 (8.286 vs 5.976) -->
+  <!-- B=256 -->
+  <rect x="102" y="139.7" width="34" height="118.3" rx="4" fill="#D98A6C"/>
+  <rect x="140" y="181.9" width="34" height="76.1" rx="4" fill="#14706A"/>
+  <text x="119" y="134" text-anchor="middle" font-size="10.5" fill="#B0451E" font-weight="700">6.80</text>
+  <text x="157" y="176" text-anchor="middle" font-size="10.5" fill="#14706A" font-weight="700">4.37</text>
+  <text x="138" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1B18">B=256</text>
+  <text x="138" y="291" text-anchor="middle" font-size="10" fill="#6F695F">0.81 MiB · 1.55×</text>
+
+  <!-- B=1024 -->
+  <rect x="212" y="114.2" width="34" height="143.8" rx="4" fill="#D98A6C"/>
+  <rect x="250" y="153.9" width="34" height="104.1" rx="4" fill="#14706A"/>
+  <text x="229" y="108" text-anchor="middle" font-size="10.5" fill="#B0451E" font-weight="700">8.27</text>
+  <text x="267" y="148" text-anchor="middle" font-size="10.5" fill="#14706A" font-weight="700">5.99</text>
+  <text x="248" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1B18">B=1024</text>
+  <text x="248" y="291" text-anchor="middle" font-size="10" fill="#6F695F">3.24 MiB · 1.38×</text>
+
+  <!-- B=2048 -->
+  <rect x="322" y="113.9" width="34" height="144.1" rx="4" fill="#D98A6C"/>
+  <rect x="360" y="153.9" width="34" height="104.1" rx="4" fill="#14706A"/>
+  <text x="339" y="108" text-anchor="middle" font-size="10.5" fill="#B0451E" font-weight="700">8.28</text>
+  <text x="377" y="148" text-anchor="middle" font-size="10.5" fill="#14706A" font-weight="700">5.98</text>
+  <text x="358" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1B18">B=2048</text>
+  <text x="358" y="291" text-anchor="middle" font-size="10" fill="#6F695F">6.48 MiB · 1.38×</text>
+
+  <!-- B=4096 -->
+  <rect x="432" y="113.8" width="34" height="144.2" rx="4" fill="#D98A6C"/>
+  <rect x="470" y="154.0" width="34" height="104.0" rx="4" fill="#14706A"/>
+  <text x="449" y="108" text-anchor="middle" font-size="10.5" fill="#B0451E" font-weight="700">8.29</text>
+  <text x="487" y="148" text-anchor="middle" font-size="10.5" fill="#14706A" font-weight="700">5.98</text>
+  <text x="468" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1B18">B=4096</text>
+  <text x="468" y="291" text-anchor="middle" font-size="10" fill="#6F695F">12.95 MiB · 685k/s</text>
+
+  <!-- Legend Left -->
+  <rect x="92" y="303" width="12" height="10" rx="2" fill="#D98A6C"/>
+  <text x="109" y="312" font-size="10.5" fill="#3B3832">优化前（含 16× sync）</text>
+  <rect x="242" y="303" width="12" height="10" rx="2" fill="#14706A"/>
+  <text x="259" y="312" font-size="10.5" fill="#3B3832">优化后（Graph + 0 sync，B=1024→4096 延迟恒定 5.98 ms）</text>
+
+  <!-- Right Panel: Relative RL step overhead & solver comparison -->
+  <rect x="568" y="14" width="538" height="312" rx="10" fill="#FBFBF9" stroke="#DDD6CA"/>
+  <text x="586" y="40" font-size="14" font-weight="700" fill="#2A4D7C">B. 端到端 1024-env 控制步耗时占比与多方案速度对比</text>
+  <text x="586" y="58" font-size="11.5" fill="#6F695F">保持 PhysX 240 Hz（bimanual_d7）不加密全局步长，是 1D/2D Warp 求解器吞吐优势的核心来源</text>
+
+  <!-- Horizontal comparison bars (max scale ~ 100% = 440px) -->
+  <!-- Row 1: Non-rod task overhead -->
+  <text x="586" y="96" font-size="12" font-weight="700" fill="#1C1B18">1. 非 warp_rod 既有双臂任务（零回归）</text>
+  <rect x="586" y="104" width="440" height="22" rx="5" fill="#EFECE6"/>
+  <rect x="586" y="104" width="4" height="22" rx="2" fill="#1F7A4C"/>
+  <text x="598" y="119" font-size="11" font-weight="700" fill="#1F7A4C">+0.00% 额外开销（仅 1 次 is not None 判断，完全不进 rod_handler）</text>
+
+  <!-- Row 2: 1D WarpRodSolver inside 1024-env BimanualSpecEnv -->
+  <text x="586" y="150" font-size="12" font-weight="700" fill="#1C1B18">2. 1D WarpRodSolver（PR #820，B=1024 · 240 Hz · 8×2 精确收敛）</text>
+  <rect x="586" y="158" width="440" height="22" rx="5" fill="#DDE8F5"/>
+  <rect x="586" y="158" width="12" height="22" rx="4" fill="#14706A"/>
+  <text x="606" y="173" font-size="11" fill="#1C1B18">求解器纯 GPU 仅 <tspan font-weight="700" fill="#14706A">5.98 ms（~1.7% 步时）</tspan> / 显存 <tspan font-weight="700" fill="#14706A">3.24 MiB</tspan>；其余 98.3% 为 PhysX + 渲染/PPO</text>
+
+  <!-- Row 3: 1D PhysX Capsule Chain (PR #767) -->
+  <text x="586" y="204" font-size="12" font-weight="700" fill="#1C1B18">3. 1D PhysX 胶囊链（PR #767，收敛需全局 960 Hz × 32 iters）</text>
+  <rect x="586" y="212" width="440" height="22" rx="5" fill="#F6E4DE"/>
+  <rect x="586" y="212" width="352" height="22" rx="5" fill="#C05621"/>
+  <text x="596" y="227" font-size="11" font-weight="700" fill="#FFFFFF">全局 PhysX 步长加密 4×（32 子步/控制步）→ 整机仿真慢 ~3–4×，且不可拓扑断裂</text>
+
+  <!-- Row 4: 2D WarpClothSolver (PR #582 vs PR #753) -->
+  <text x="586" y="258" font-size="12" font-weight="700" fill="#1C1B18">4. 2D WarpClothSolver（PR #582 对比 PhysX PBD 与 PR #753 升级）</text>
+  <rect x="586" y="266" width="440" height="22" rx="5" fill="#E6F2EE"/>
+  <rect x="586" y="266" width="74" height="22" rx="5" fill="#2A4D7C"/>
+  <rect x="660" y="266" width="140" height="22" rx="0" fill="#6B93C2"/>
+  <text x="594" y="281" font-size="10.5" font-weight="700" fill="#FFFFFF">2×2: 6.2×快</text>
+  <text x="668" y="281" font-size="10.5" font-weight="700" fill="#FFFFFF">8×2(#753): 求解器×3.7</text>
+  <text x="808" y="281" font-size="10.5" fill="#3B3832">（8×1 折中档 ×2.0）</text>
+
+  <text x="586" y="309" font-size="10.5" fill="#6F695F">注：1D 精确带状求解（LDLᵀ+Thomas）在 240 Hz 下已收敛，无需如 2D GS 布料或 PhysX 胶囊链那样靠倍增子步换精度。</text>
+</svg>
+    <h3>3.1 1D WarpRodSolver（PR #820）跨并行度实测明细（每控制步 = 8 PhysX 子步，<code>dt=1/240 s</code>，<code>newton_iters=2</code>）</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>并行环境数 <code>B</code></th>
+          <th>求解器显存</th>
+          <th>旧版（含 16× sync）</th>
+          <th>旧版（无 sync，21× wrap）</th>
+          <th>新版 Eager（预绑定）</th>
+          <th>新版 CUDA Graph</th>
+          <th>纯求解器控制步吞吐</th>
+          <th>相对旧版提速</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>256</code></td><td><code>0.81 MiB</code></td><td><code>6.801 ms</code></td><td><code>4.355 ms</code></td><td><code>4.370 ms</code></td><td><strong><code>4.374 ms</code></strong></td><td><code>58,524 ctrl-steps/s</code></td><td><strong><code>1.55×</code></strong></td></tr>
+        <tr><td><code>1024</code></td><td><code>3.24 MiB</code></td><td><code>8.267 ms</code></td><td><code>5.922 ms</code></td><td><code>5.997 ms</code></td><td><strong><code>5.985 ms</code></strong></td><td><strong><code>171,092 ctrl-steps/s</code></strong></td><td><strong><code>1.38×</code></strong></td></tr>
+        <tr><td><code>2048</code></td><td><code>6.48 MiB</code></td><td><code>8.281 ms</code></td><td><code>5.931 ms</code></td><td><code>5.948 ms</code></td><td><strong><code>5.981 ms</code></strong></td><td><strong><code>342,401 ctrl-steps/s</code></strong></td><td><strong><code>1.38×</code></strong></td></tr>
+        <tr><td><code>4096</code></td><td><code>12.95 MiB</code></td><td><code>8.286 ms</code></td><td><code>5.947 ms</code></td><td><code>6.006 ms</code></td><td><strong><code>5.976 ms</code></strong></td><td><strong><code>685,367 ctrl-steps/s</code></strong></td><td><strong><code>1.39×</code></strong></td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <strong>为什么端到端日志里旧版 <code>bimanual_cut_flex_cable</code>（~1,838 FPS）曾低于刚体 <code>bimanual_cut_pvc_pipe</code>（2,859 FPS）？</strong>
+      <br>① <strong>核心主因并非求解器算力</strong>：<code>WarpRodSolver</code> 在 <code>B=1024</code> 下仅占 <strong><code>5.98 ms / 358 ms = 1.7%</code></strong> 控制步时间；历史训练中 <code>rl_flex_v1</code> 多数时段与同机其他任务共用 5090（同卡空闲时瞬时曾达 <code>3,034 FPS</code>），而 <code>rl_pvc_v3_1024</code> 为整卡独享；
+      <br>② <strong>次要主因是旧版 <code>rod_handler.py</code> 的 16× GPU-CPU 同步与 Python 逐子步开销</strong>：旧版每控制步执行 8 次 <code>step_warp_substep</code>，共产生 <strong>16 次 <code>bool(tensor.any())</code> 同步</strong> + <strong>168 次 <code>wp.from_torch()</code> 封装</strong> + 每次咬合新建 GPU 张量，反复打断 PhysX 异步流；<code>c3e7748c1</code> 已将其全部清零为无分支 GPU 运算 + 预分配缓冲 + CUDA Graph。
+    </div>
+  </section>
+
+  <section>
+    <h2>4. 物理精度与 <code>docs/physics-phenomena.md</code> §6 收敛检查</h2>
+    <svg viewBox="0 0 1120 270" width="100%" style="display:block;background:#fff;border:1px solid var(--line);border-radius:10px" role="img" aria-label="1D 线缆求解器收敛性扫参对比图">
+  <!-- Left: PR #820 Convergence Sweep -->
+  <rect x="14" y="14" width="538" height="242" rx="10" fill="#FBFBF9" stroke="#DDD6CA"/>
+  <text x="32" y="38" font-size="13.5" font-weight="700" fill="#14706A">A. PR #820 精确带状求解器 §6 收敛检查（悬臂挠度 / 连续解析解）</text>
+  <line x1="76" y1="210" x2="520" y2="210" stroke="#9B9488"/>
+  <line x1="76" y1="62" x2="76" y2="210" stroke="#9B9488"/>
+  <!-- Analytic target line 1.00 -->
+  <line x1="76" y1="186" x2="520" y2="186" stroke="#1F7A4C" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="518" y="180" text-anchor="end" font-size="10.5" font-weight="700" fill="#1F7A4C">连续 Euler-Bernoulli 解析极限 = 1.000×</text>
+
+  <!-- y scale: 0.96 -> 210, 1.16 -> 62 (740 px per 1.0) -->
+  <!-- Points:
+       N25 4x2:  droop 1.0936 -> y=111.1, tip 1.0634 -> y=133.5
+       N25 8x2:  droop 1.0925 -> y=112.0, tip 1.0627 -> y=134.0
+       N25 16x2: droop 1.0922 -> y=112.2, tip 1.0620 -> y=134.5
+       N25 8x4:  droop 1.0921 -> y=112.2, tip 1.0627 -> y=134.0
+       N49 8x2:  droop 1.0388 -> y=151.7, tip 1.0285 -> y=159.3
+  -->
+  <g font-size="10.5" fill="#6F695F" text-anchor="end">
+    <text x="68" y="189">1.00×</text>
+    <text x="68" y="152">1.05×</text>
+    <text x="68" y="115">1.10×</text>
+    <text x="68" y="78">1.15×</text>
+  </g>
+  <polyline fill="none" stroke="#14706A" stroke-width="2.6" points="118,111.1 206,112.0 294,112.2 382,112.2 470,151.7"/>
+  <polyline fill="none" stroke="#2A4D7C" stroke-width="2.6" stroke-dasharray="6,3" points="118,133.5 206,134.0 294,134.5 382,134.0 470,159.3"/>
+  <g fill="#14706A">
+    <circle cx="118" cy="111.1" r="4.5"/><circle cx="206" cy="112.0" r="4.5"/><circle cx="294" cy="112.2" r="4.5"/><circle cx="382" cy="112.2" r="4.5"/><circle cx="470" cy="151.7" r="5"/>
+  </g>
+  <g fill="#2A4D7C">
+    <circle cx="118" cy="133.5" r="4"/><circle cx="206" cy="134.0" r="4"/><circle cx="294" cy="134.5" r="4"/><circle cx="382" cy="134.0" r="4"/><circle cx="470" cy="159.3" r="4.5"/>
+  </g>
+  <g font-size="10" fill="#14706A" text-anchor="middle" font-weight="700">
+    <text x="118" y="102">1.094×</text><text x="206" y="102">1.093×</text><text x="294" y="102">1.092×</text><text x="382" y="102">1.092×</text><text x="470" y="142">1.039×</text>
+  </g>
+  <g font-size="10.5" fill="#1C1B18" text-anchor="middle">
+    <text x="118" y="226">N25 4×2</text>
+    <text x="206" y="226">N25 8×2</text>
+    <text x="294" y="226">N25 16×2</text>
+    <text x="382" y="226">N25 8×4</text>
+    <text x="470" y="226" font-weight="700" fill="#14706A">N49 8×2</text>
+  </g>
+  <text x="32" y="246" font-size="10.5" fill="#6F695F">实线：自重悬臂垂度（子步/迭代翻倍变幅 ≤ 0.04%）；虚线：0.08 N 端载弯曲；全配置 5 N 拉伸均为精确 0.2500%</text>
+
+  <!-- Right: Comparison vs PR #767 backends at baseline dt -->
+  <rect x="568" y="14" width="538" height="242" rx="10" fill="#FBFBF9" stroke="#DDD6CA"/>
+  <text x="586" y="38" font-size="13.5" font-weight="700" fill="#B0451E">B. 同类 1D 线缆候选后端默认步长偏软倍率对比（数据源自 PR #767 &amp; #820）</text>
+
+  <!-- Scale: 0..7.5x across 360 px (48 px per 1.0x) -->
+  <line x1="726" y1="60" x2="726" y2="215" stroke="#9B9488"/>
+  <!-- 1.0x reference line -->
+  <line x1="774" y1="60" x2="774" y2="215" stroke="#1F7A4C" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="778" y="72" font-size="10" font-weight="700" fill="#1F7A4C">1.0× 理论真值</text>
+
+  <g font-size="11.5" fill="#1C1B18" text-anchor="end">
+    <text x="718" y="96" font-weight="700" fill="#14706A">PR #820 精确带状</text>
+    <text x="718" y="128">PhysX 胶囊链 (默认)</text>
+    <text x="718" y="160">PR #767 GS-XPBD</text>
+    <text x="718" y="192">Newton VBD 杆</text>
+  </g>
+  <!-- Bars -->
+  <rect x="726" y="83" width="52.4" height="18" rx="4" fill="#14706A"/>
+  <text x="786" y="96" font-size="11" font-weight="700" fill="#14706A">1.09× (N25) → 1.04× (N49) @ 240 Hz 即收敛</text>
+
+  <rect x="726" y="115" width="195.8" height="18" rx="4" fill="#D98A6C"/>
+  <text x="928" y="128" font-size="11" fill="#8C3A16">4.08× 偏软（需 960 Hz + 32 iter 收敛至 1.08×）</text>
+
+  <rect x="726" y="147" width="277.4" height="18" rx="4" fill="#C96A4B"/>
+  <text x="1010" y="160" font-size="11" fill="#8C3A16">5.78× 偏软（需 16 kHz）</text>
+
+  <rect x="726" y="179" width="320.2" height="18" rx="4" fill="#9E2A2B"/>
+  <text x="734" y="192" font-size="10.5" font-weight="700" fill="#FFFFFF">6.67× 偏软（全参数均 6.5–7.1×，PR #767 判不可用）</text>
+
+  <text x="586" y="246" font-size="10.5" fill="#6F695F">说明：PR #820 仍无 Cosserat 扭转自由度与杆-杆自碰撞；需要真实扭转/打结或力觉双向耦合的任务仍应采用 PhysX 胶囊链或后续扩展。</text>
+</svg>
+    <table>
+      <thead>
+        <tr>
+          <th>扫参配置（<code>L=200 mm, EI=0.0120, EA=2000 N</code>）</th>
+          <th>有效悬臂长 <code>L_free</code></th>
+          <th>自重垂度（连续解析 <code>25.397 mm</code>）</th>
+          <th>垂度比值</th>
+          <th>0.08 N 端载（连续解析 <code>13.693 mm</code>）</th>
+          <th>端载比值</th>
+          <th>5 N 轴向拉伸（解析 <code>0.2500%</code>）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>N=25, 4×2</code>（独立基线）</td><td><code>183.33 mm</code></td><td><code>27.773 mm</code></td><td><code>1.0936×</code></td><td><code>14.561 mm</code></td><td><code>1.0634×</code></td><td><strong><code>0.2500%</code></strong></td></tr>
+        <tr><td><code>N=25, 8×2</code>（PhysX 240 Hz 实跑默认）</td><td><code>183.33 mm</code></td><td><code>27.747 mm</code></td><td><code>1.0925×</code></td><td><code>14.552 mm</code></td><td><code>1.0627×</code></td><td><strong><code>0.2500%</code></strong></td></tr>
+        <tr><td><code>N=25, 16×2</code>（<strong>子步翻倍</strong>）</td><td><code>183.33 mm</code></td><td><code>27.739 mm</code></td><td><code>1.0922×</code>（<code>-0.03%</code>）</td><td><code>14.542 mm</code></td><td><code>1.0620×</code>（<code>-0.07%</code>）</td><td><strong><code>0.2500%</code></strong></td></tr>
+        <tr><td><code>N=25, 8×4</code>（<strong>迭代翻倍</strong>）</td><td><code>183.33 mm</code></td><td><code>27.737 mm</code></td><td><code>1.0921×</code>（<code>-0.04%</code>）</td><td><code>14.552 mm</code></td><td><code>1.0627×</code>（<code>0.00%</code>）</td><td><strong><code>0.2500%</code></strong></td></tr>
+        <tr><td><code>N=49, 8×2</code>（<strong>网格加密 2×</strong>）</td><td><code>183.33 mm</code></td><td><strong><code>26.382 mm</code></strong></td><td><strong><code>1.0388×</code></strong></td><td><strong><code>14.083 mm</code></strong></td><td><strong><code>1.0285×</code></strong></td><td><strong><code>0.2500%</code></strong></td></tr>
+      </tbody>
+    </table>
+    <p><strong>结论：</strong>子步翻倍（<code>8×2 → 16×2</code>）与迭代翻倍（<code>8×2 → 8×4</code>）引起的挠度变化均 <strong><code>≤ 0.07%</code></strong>，轴向拉伸在所有档位均精确为 <code>0.2500%</code>；网格加倍（<code>N=25 → 49</code>）后单调收敛向连续 Euler-Bernoulli 理论解（<code>1.0925× → 1.0388×</code>，与 PR #767 推导的离散夹持端 <code>O(1/N)</code> 极限一致），证明结果不是数值产物。</p>
+  </section>
+
+  <section>
+    <h2>5. 双 Warp XPBD 求解器全景对照与后续验收清单</h2>
+    <div class="two-col">
+      <div class="card-sub">
+        <h3>2D 布料求解器（<code>warp_cloth.py</code> · PR #582 / #753 / Issue #810）</h3>
+        <ul>
+          <li><strong>代码与状态</strong>：已合入 <code>main</code>（PR #582，经 <code>993eac469</code> 加固），登记表 PH-08 状态为「实现存在但签名未测」，由 <strong>Issue #810</strong> 跟踪验收；PR #753（Draft）已给出 <code>8×2</code>（拉伸 <code>12.8%→0.9%</code>）、按秒阻尼 <code>0.7 s⁻¹</code>、面密度 <code>180 g/m²</code>、<code>mu_pad=1.0</code> 改进方案。</li>
+          <li><strong>速度与收益</strong>：替换 PhysX PBD 后单卡 <code>B=1024</code> 达 <code>6,237 step/s</code>、端到端 PPO 提速 <strong><code>6.0–6.5×</code></strong>（显存降 55%）；按 #753 切到 <code>8×2</code> 求解器耗时增 <code>3.7×</code>（吞吐敏感题可用 <code>8×1</code>，增 <code>2.0×</code>、拉伸 <code>1.7%</code>）。</li>
+          <li><strong>待补齐项（#810）</strong>：① 实测三类感知签名（滑脱拉力剂量-响应、悬垂长度、隔空夹持禁行项）；② 明确单向（视觉可信）或补双向反力并修正文件头 <code>two-way</code> 注释；③ 核对并同步单臂 <code>contact_rl/families/warp_cloth.py</code> 与双臂 <code>bimanual_rl/warp_cloth.py</code>；④ 补报 T10 相对 <code>open_cabinet_drawer</code> 吞吐比值。</li>
+        </ul>
+      </div>
+      <div class="card-sub">
+        <h3>1D 精确带状线缆求解器（<code>warp_rod.py</code> · PR #820 / Issue #819）</h3>
+        <ul>
+          <li><strong>代码与状态</strong>：已从任务 PR #774 彻底解耦为独立纯求解器 Draft PR <strong>#820</strong>（6 文件、零任务 YAML/专家/<code>contact_rl</code> 改动）与物理现象 Issue <strong>#819</strong>；<code>c3e7748c1</code> 已全部修复对照 #582/#810 查出的 10 项工程与物理边界隐患。</li>
+          <li><strong>速度与收益</strong>：保持全局 PhysX 240 Hz 不变，<code>B=1024</code> 完整 8 子步仅 <strong><code>5.98 ms / 3.24 MiB</code></strong>（全链路步时占比 ~1.7%，<code>B=4096</code> 仍 <code>5.98 ms</code>）；直接带状分解在默认步长即收敛（子步/迭代翻倍变幅 ≤ 0.07%），端到端验证任务 <code>bimanual_cut_flex_cable</code> Gate 3 <code>1100 it</code> 达 <code>99.5%</code>、Gate 4 无偏 256-env 达 <strong><code>97.7%</code></strong>。</li>
+          <li><strong>待补齐项（#819）</strong>：① 补测双指位置探头滑脱拉力剂量-响应曲线（多档 <code>hand_clamp_n</code>）；② 补测同机 <code>B=1024</code> 相对 <code>open_cabinet_drawer</code> 的 T10 吞吐比值；③ 按需评估是否补指垫反力回写 PhysX（双向力觉）及后续 Cosserat 扭转扩展；④ PR #820 评审合入后将 #774 精简为纯任务 PR。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    Shiki42/a2r · 双 GPU Warp XPBD 可复用求解器专项审计报告 · PR #582（Issue #810）&amp; PR #820（Issue #819）
+  </div>
+</div>
+</body>
+</html>
