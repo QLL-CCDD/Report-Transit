@@ -1,1337 +1,1048 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双臂强化学习实战提速与避坑汇报 · 2026-12-06</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双臂仿真与纯稀疏强化学习：核心机制、主要实现与加速实战总结</title>
 <style>
-:root {
-  --paper: #F7F4EE;
-  --card: #FFFFFF;
-  --ink: #1C1B18;
-  --ink2: #3B3832;
-  --muted: #6F695F;
-  --line: #E4DED3;
-  --line2: #CEC6B8;
-  --p1: #B0451E;
-  --p1-soft: #F5E5DC;
-  --p2: #14706A;
-  --p2-soft: #DDEEEA;
-  --p3: #3B4C9E;
-  --p3-soft: #E2E5F4;
-  --gold: #A87A22;
-  --gold-soft: #F3EAD6;
-  --base: #8A8376;
-  --base-soft: #ECE8E1;
-  --new: #14706A;
-  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
-  --sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
-}
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFFFF;
+    --surface-soft: #FBF9F5;
+    --ink: #1C1B18;
+    --ink-2: #4A463E;
+    --muted: #767065;
+    --border: #E4DDD0;
+    --border-strong: #D0C6B4;
+    --c0: #B84A27; --c0-bg: #FDF2EE;
+    --c1: #236B4E; --c1-bg: #EEF7F3;
+    --c2: #2C4F8C; --c2-bg: #EEF3FA;
+    --c3: #B4690E; --c3-bg: #FDF6EB;
+    --c4: #7B3F7B; --c4-bg: #F7F0F7;
+    --danger: #B42318; --danger-bg: #FEF3F2;
+    --ok: #157347; --ok-bg: #EDF8F2;
+    --shadow: 0 2px 10px rgba(28,27,24,0.05);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 68px; }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; overflow-x: clip; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink2);
-  font-family: var(--sans);
-  line-height: 1.62;
-  -webkit-font-smoothing: antialiased;
-}
+  header.hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 30px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--c0); background: var(--c0-bg);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+    font-size: clamp(23px, 2.7vw, 31px);
+    line-height: 1.25; font-weight: 700; color: var(--ink);
+  }
+  .hero-sub { margin: 0; font-size: 14.5px; color: var(--ink-2); max-width: 960px; }
 
-/* Sticky Topbar */
-header.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(247, 244, 238, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-.topbar-in {
-  max-width: 1220px;
-  margin: 0 auto;
-  padding: 11px 28px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 700 15px var(--serif);
-  color: var(--ink);
-  white-space: nowrap;
-}
-.brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--p2);
-  display: inline-block;
-}
-.tabs {
-  display: flex;
-  gap: 6px;
-  flex: 1;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.tab-btn {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font: 600 14px var(--sans);
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.tab-btn:hover { background: #EAE4D8; color: var(--ink); }
-.tab-btn.on { background: var(--ink); color: #fff; }
-.tab-btn[data-tab="bank"].on { background: var(--p1); }
-.tab-btn[data-tab="rl"].on { background: var(--p3); }
-.tab-btn[data-tab="perf"].on { background: var(--p2); }
-.tab-btn[data-tab="physics"].on { background: var(--gold); }
+  .nav-bar {
+    position: sticky; top: 10px; z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 9px 12px; margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(28,27,24,0.06);
+  }
+  .tab-btn {
+    appearance: none; border: 1px solid transparent; background: transparent;
+    color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover { background: var(--surface-soft); color: var(--ink); }
+  .tab-btn.active[data-tab="overview"] { background: var(--c0-bg); color: var(--c0); border-color: #ECC3B5; }
+  .tab-btn.active[data-tab="bank"] { background: var(--c1-bg); color: var(--c1); border-color: #B4DCCB; }
+  .tab-btn.active[data-tab="rl"] { background: var(--c2-bg); color: var(--c2); border-color: #BDD0EC; }
+  .tab-btn.active[data-tab="perf"] { background: var(--c3-bg); color: var(--c3); border-color: #ECD0A8; }
+  .tab-btn.active[data-tab="physics"] { background: var(--c4-bg); color: var(--c4); border-color: #D7BBD7; }
+  .nav-spacer { flex: 1; }
+  .mode-btn {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface-soft);
+    color: var(--ink-2); font-size: 12.5px; font-weight: 600;
+    padding: 7px 12px; border-radius: 9px; cursor: pointer;
+  }
+  .mode-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-.toggle-all {
-  appearance: none;
-  border: 1px solid var(--line2);
-  background: var(--card);
-  color: var(--ink2);
-  font: 600 13px var(--sans);
-  padding: 5px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.toggle-all.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.date-pill {
-  font: 600 12px var(--mono);
-  color: var(--muted);
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-}
-button:focus-visible { outline: 2px solid var(--p3); outline-offset: 2px; }
+  section.panel { display: none; }
+  section.panel.active { display: block; }
+  body.show-all section.panel {
+    display: block; margin-bottom: 34px; padding-bottom: 26px;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  body.show-all section.panel:last-of-type { border-bottom: none; }
 
-/* Main Container & Panes */
-main.wrap {
-  max-width: 1220px;
-  margin: 0 auto;
-  padding: 28px 28px 64px;
-}
-section.pane {
-  display: none;
-  scroll-margin-top: 76px;
-}
-section.pane.on { display: block; }
-body.show-all section.pane {
-  display: block;
-  padding-bottom: 46px;
-  margin-bottom: 44px;
-  border-bottom: 1px dashed var(--line2);
-}
-body.show-all section.pane:last-of-type { border-bottom: none; margin-bottom: 0; }
+  .sec-head { display: flex; align-items: flex-start; gap: 13px; margin: 4px 0 16px; }
+  .sec-icon {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center;
+  }
+  .sec-head h2 {
+    margin: 0 0 2px;
+    font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+    font-size: 21px; line-height: 1.3;
+  }
+  .sec-head p { margin: 0; font-size: 13.8px; color: var(--muted); }
 
-/* Headings & Hero */
-.rule-bar { width: 56px; height: 5px; border-radius: 3px; background: var(--p2); margin-bottom: 14px; }
-.rule-bar.p1 { background: var(--p1); }
-.rule-bar.p2 { background: var(--p2); }
-.rule-bar.p3 { background: var(--p3); }
-.rule-bar.gold { background: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+  @media (max-width: 920px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
 
-.kicker {
-  font: 700 13px var(--mono);
-  letter-spacing: .08em;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-h1.hero-title {
-  font: 700 40px/1.24 var(--serif);
-  color: var(--ink);
-  margin: 0 0 12px;
-  letter-spacing: -.01em;
-}
-h2.sec-title {
-  font: 700 30px/1.28 var(--serif);
-  color: var(--ink);
-  margin: 0 0 12px;
-}
-.lead {
-  font-size: 17px;
-  color: var(--ink2);
-  max-width: 960px;
-  margin: 0 0 22px;
-}
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 17px 19px; box-shadow: var(--shadow);
+  }
+  .card + .card, .mt { margin-top: 15px; }
+  .card h3 { margin: 0 0 8px; font-size: 15.5px; line-height: 1.35; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0 0 8px; font-size: 13.7px; color: var(--ink-2); }
+  .card p:last-child { margin-bottom: 0; }
 
-/* Callout */
-.callout {
-  background: var(--p2-soft);
-  border-left: 5px solid var(--p2);
-  border-radius: 0 12px 12px 0;
-  padding: 13px 20px;
-  font-size: 16.5px;
-  color: var(--ink);
-  margin: 0 0 22px;
-}
-.callout.p1 { background: var(--p1-soft); border-left-color: var(--p1); }
-.callout.p3 { background: var(--p3-soft); border-left-color: var(--p3); }
-.callout.gold { background: var(--gold-soft); border-left-color: var(--gold); }
-.callout b { color: var(--p2); }
-.callout.p1 b { color: var(--p1); }
-.callout.p3 b { color: var(--p3); }
-.callout.gold b { color: var(--gold); }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 17px 19px; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent, var(--c0)); }
+  .kpi-label { font-size: 12.8px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 29px; font-weight: 800; line-height: 1.2; margin: 5px 0 6px; letter-spacing: -0.02em; }
+  .kpi-desc { font-size: 13px; color: var(--ink-2); margin: 0; }
 
-/* KPI Strip */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-bottom: 22px;
-}
-.kpi-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--p2);
-  border-radius: 14px;
-  padding: 18px 22px;
-  box-shadow: 0 2px 10px rgba(28, 27, 24, .03);
-}
-.kpi-card.p1 { border-top-color: var(--p1); }
-.kpi-card.p3 { border-top-color: var(--p3); }
-.kpi-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.kpi-val {
-  font: 700 36px/1.15 var(--serif);
-  color: var(--ink);
-  margin: 8px 0 6px;
-}
-.kpi-card.p1 .kpi-val { color: var(--p1); }
-.kpi-card.p2 .kpi-val { color: var(--p2); }
-.kpi-card.p3 .kpi-val { color: var(--p3); }
-.kpi-sub { font-size: 14px; color: var(--ink2); margin: 0; }
+  .pillar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px 16px; cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+    box-shadow: var(--shadow);
+  }
+  .pillar:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .pillar .p-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 9px; }
+  .pillar h4 { margin: 0 0 4px; font-size: 14.8px; }
+  .pillar p { margin: 0; font-size: 12.8px; color: var(--muted); line-height: 1.5; }
 
-/* 4-Layer Overview Nav Cards */
-.layer-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.layer-card {
-  text-align: left;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--ink);
-  border-radius: 14px;
-  padding: 18px 18px 16px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: transform .15s, box-shadow .15s, border-color .15s;
-}
-.layer-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(28, 27, 24, .07);
-}
-.layer-card.p1 { border-top-color: var(--p1); }
-.layer-card.p3 { border-top-color: var(--p3); }
-.layer-card.p2 { border-top-color: var(--p2); }
-.layer-card.gold { border-top-color: var(--gold); }
-.layer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.icon-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.icon-badge.p1 { background: var(--p1-soft); color: var(--p1); }
-.icon-badge.p2 { background: var(--p2-soft); color: var(--p2); }
-.icon-badge.p3 { background: var(--p3-soft); color: var(--p3); }
-.icon-badge.gold { background: var(--gold-soft); color: var(--gold); }
-.layer-num {
-  font: 700 12px var(--mono);
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--muted);
-}
-.layer-card h3 {
-  font: 700 18px/1.35 var(--serif);
-  color: var(--ink);
-  margin: 2px 0 0;
-}
-.layer-card p {
-  font-size: 13.5px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.52;
-}
-.layer-tag {
-  margin-top: auto;
-  padding-top: 6px;
-  font: 600 12.5px var(--sans);
-  color: var(--ink);
-}
-.layer-card.p1 .layer-tag { color: var(--p1); }
-.layer-card.p2 .layer-tag { color: var(--p2); }
-.layer-card.p3 .layer-tag { color: var(--p3); }
-.layer-card.gold .layer-tag { color: var(--gold); }
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; vertical-align: middle;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-bad { background: var(--danger-bg); color: var(--danger); }
+  .b-info { background: var(--c2-bg); color: var(--c2); }
+  .b-warn { background: var(--c3-bg); color: var(--c3); }
+  .b-green { background: var(--c1-bg); color: var(--c1); }
+  .b-plum { background: var(--c4-bg); color: var(--c4); }
 
-/* Module Cards Grid (report-brief strict visual hierarchy) */
-.mod-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-.mod-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.mod-card.full { grid-column: 1 / -1; }
-.mod-card.primary {
-  border-top: 5px solid var(--p2);
-  box-shadow: 0 6px 24px rgba(28, 27, 24, .055);
-}
-.mod-card.primary.p1 { border-top-color: var(--p1); }
-.mod-card.primary.p3 { border-top-color: var(--p3); }
-.mod-card.primary.gold { border-top-color: var(--gold); }
+  .callout {
+    border-radius: 12px; padding: 13px 16px; font-size: 13.7px;
+    border-left: 4px solid var(--c2); background: var(--c2-bg); color: var(--ink);
+  }
+  .callout.warn { border-left-color: var(--c3); background: var(--c3-bg); }
+  .callout.green { border-left-color: var(--c1); background: var(--c1-bg); }
+  .callout.danger { border-left-color: var(--danger); background: var(--danger-bg); }
+  .callout.plum { border-left-color: var(--c4); background: var(--c4-bg); }
 
-.card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.card-head h3 {
-  font: 700 20px/1.32 var(--serif);
-  color: var(--ink);
-  margin: 0;
-}
-.card-head .pill {
-  margin-left: auto;
-  font: 700 12px var(--mono);
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--p2-soft);
-  color: var(--p2);
-  white-space: nowrap;
-}
-.card-head .pill.p1 { background: var(--p1-soft); color: var(--p1); }
-.card-head .pill.p3 { background: var(--p3-soft); color: var(--p3); }
-.card-head .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .svg-box {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; overflow-x: auto;
+  }
+  .svg-box svg { display: block; width: 100%; height: auto; }
+  .caption { font-size: 12.4px; color: var(--muted); margin-top: 8px; text-align: center; }
 
-.card-desc {
-  font-size: 15px;
-  color: var(--ink2);
-  margin: 0 0 14px;
-}
+  .impl-box {
+    background: #F4F0E8; border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 11px 14px; margin-top: 9px;
+    font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12.2px; line-height: 1.55; color: #262420;
+    overflow-x: auto; white-space: pre-wrap;
+  }
+  .impl-box .cm { color: #6E685D; }
+  .impl-box .kw { color: #2C4F8C; font-weight: 700; }
+  .impl-box .num { color: #B84A27; font-weight: 700; }
+  .impl-box .ok { color: #157347; font-weight: 700; }
 
-/* SVG diagram box inside card */
-.svg-box {
-  background: #FCFBF8;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  overflow: hidden;
-}
-.svg-box svg { width: 100%; height: auto; display: block; }
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .bar-row { display: grid; grid-template-columns: 185px 1fr; align-items: center; gap: 10px; font-size: 13px; }
+  .bar-name { color: var(--ink-2); font-weight: 600; text-align: right; }
+  .bar-track {
+    background: #EFECE5; border-radius: 8px; height: 27px;
+    position: relative; display: flex; align-items: center; padding-right: 8px;
+  }
+  .bar-fill { height: 100%; border-radius: 8px; min-width: 8px; }
+  .bar-val { margin-left: 8px; font-weight: 700; font-size: 12.4px; color: var(--ink); white-space: nowrap; }
+  @media (max-width: 680px) {
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    .bar-name { text-align: left; }
+  }
 
-/* 3-column inner points */
-.sub3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: 4px;
-}
-.sub-item {
-  background: #FAF8F3;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.sub-item .sub-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.sub-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--p2-soft);
-  color: var(--p2);
-  font: 700 13px/24px var(--mono);
-  text-align: center;
-  flex-shrink: 0;
-}
-.sub-num.p1 { background: var(--p1-soft); color: var(--p1); }
-.sub-num.p3 { background: var(--p3-soft); color: var(--p3); }
-.sub-num.gold { background: var(--gold-soft); color: var(--gold); }
-.sub-item h4 {
-  font: 700 15.5px/1.35 var(--sans);
-  color: var(--ink);
-  margin: 0;
-}
-.sub-item p {
-  font-size: 14px;
-  color: var(--ink2);
-  margin: 0;
-  line-height: 1.55;
-}
-.metric-badge {
-  display: inline-block;
-  margin-top: auto;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font: 700 12.5px var(--mono);
-  background: var(--p2-soft);
-  color: var(--p2);
-  width: fit-content;
-}
-.metric-badge.p1 { background: var(--p1-soft); color: var(--p1); }
-.metric-badge.p3 { background: var(--p3-soft); color: var(--p3); }
-.metric-badge.gold { background: var(--gold-soft); color: var(--gold); }
+  table.clean { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  table.clean th, table.clean td {
+    padding: 9px 10px; border-bottom: 1px solid var(--border);
+    text-align: left; vertical-align: top;
+  }
+  table.clean th {
+    background: var(--surface-soft); color: var(--muted);
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  table.clean tr:last-child td { border-bottom: none; }
+  table.clean tr.hl td { background: #F5FAF7; }
 
-/* Horizontal Bar Charts (Single Unit Scale!) */
-.bar-card-title {
-  font: 700 17px/1.3 var(--serif);
-  color: var(--ink);
-  margin: 0 0 2px;
-}
-.bar-card-unit {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.bar-row {
-  display: grid;
-  grid-template-columns: 118px 1fr;
-  align-items: center;
-  gap: 10px;
-  margin: 9px 0;
-}
-.bar-lab {
-  font-size: 13.5px;
-  color: var(--ink2);
-  text-align: right;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.bar-track {
-  position: relative;
-  height: 26px;
-  background: #F2EFE8;
-  border-radius: 6px;
-  overflow: visible;
-}
-.bar-fill {
-  height: 100%;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-}
-.bar-fill.old { background: var(--base); }
-.bar-fill.mid { background: #5B8C85; }
-.bar-fill.best { background: var(--p2); }
-.bar-fill.blue { background: var(--p3); }
-.bar-fill.warn { background: var(--p1); }
-.bar-val {
-  position: absolute;
-  top: 0;
-  line-height: 26px;
-  font: 700 13px var(--mono);
-  color: var(--ink);
-  white-space: nowrap;
-  padding-left: 8px;
-}
-.bar-val em {
-  font-style: normal;
-  font-size: 12px;
-  color: var(--p2);
-  margin-left: 4px;
-}
-.bar-val em.p1 { color: var(--p1); }
+  ul.clean-list { margin: 6px 0 0; padding-left: 18px; }
+  ul.clean-list li { margin-bottom: 6px; font-size: 13.5px; color: var(--ink-2); }
+  ul.clean-list li:last-child { margin-bottom: 0; }
+  code {
+    font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 12.2px; background: #EFECE5; padding: 1px 5px; border-radius: 5px; color: #2A2723;
+  }
 
-/* Comparison Table */
-.tbl-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-th {
-  background: #F4F0E8;
-  color: var(--ink);
-  font-weight: 700;
-  text-align: left;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line2);
-  white-space: nowrap;
-}
-td {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink2);
-  vertical-align: middle;
-}
-tr:last-child td { border-bottom: none; }
-tr.hl td { background: #F1F8F6; font-weight: 600; color: var(--ink); }
-.ratio-chip {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font: 700 12.5px var(--mono);
-  background: var(--p2-soft);
-  color: var(--p2);
-}
-.ratio-chip.bad { background: var(--p1-soft); color: var(--p1); }
-.ratio-chip.base { background: var(--base-soft); color: var(--base); }
+  .step-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-top: 8px; }
+  .step-box {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 11px; padding: 12px 13px;
+  }
+  .step-num {
+    display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 6px;
+  }
+  .step-box h4 { margin: 0 0 4px; font-size: 13.8px; }
+  .step-box p { margin: 0; font-size: 12.6px; color: var(--ink-2); line-height: 1.5; }
+  @media (max-width: 820px) { .step-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .step-strip { grid-template-columns: 1fr; } }
 
-/* Mini Checklist bullets inside 2-col cards */
-.mini-list {
-  list-style: none;
-  padding: 0;
-  margin: 4px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.mini-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-.dot-ok, .dot-no {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: 700 11px var(--mono);
-}
-.dot-ok { background: var(--p2-soft); color: var(--p2); }
-.dot-no { background: var(--p1-soft); color: var(--p1); }
-
-/* Footnote */
-.foot-note {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/* Responsive */
-@media (max-width: 960px) {
-  .kpi-grid, .layer-grid, .sub3, .mod-grid { grid-template-columns: 1fr; }
-  h1.hero-title { font-size: 30px; }
-  .bar-row { grid-template-columns: 96px 1fr; }
-}
-@media print {
-  header.topbar { display: none; }
-  section.pane { display: block !important; page-break-after: always; }
-  body { background: #fff; }
-}
+  footer {
+    margin-top: 28px; text-align: center; font-size: 12.3px; color: var(--muted);
+  }
+  @media print {
+    .nav-bar { display: none; }
+    section.panel { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">双臂仿真与纯稀疏强化学习经验总览 · 最新实现与实测版 · 2026-12-06</div>
+    <h1>双臂仿真与纯稀疏强化学习：核心机制、主要实现与加速实战总结</h1>
+    <p class="hero-sub">沉淀自 8 道已跑通高难双臂任务（纯稀疏结果奖励、零过程引导、零双臂硬碰撞）与 36 组跨架构显卡实测。按 <b>建库与体检 → 分段加噪与 RL 调参 → 显卡加速与并发 → 开局体检、判据防作弊与验收</b> 四层展开，用原理图解 + 关键实现拆解 + 黄金参数表讲透每一项核心机制。</p>
+  </header>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand"><span class="brand-dot"></span>双臂强化学习实战经验汇报</div>
-    <nav class="tabs" aria-label="章节导航">
-      <button type="button" class="tab-btn on" data-tab="overview">总览</button>
-      <button type="button" class="tab-btn" data-tab="bank">① 建库与体检</button>
-      <button type="button" class="tab-btn" data-tab="rl">② RL 训练与调参</button>
-      <button type="button" class="tab-btn" data-tab="perf">③ 显卡加速与排卡</button>
-      <button type="button" class="tab-btn" data-tab="physics">④ 源头物理与把关</button>
-    </nav>
-    <div class="top-right">
-      <button type="button" class="toggle-all" id="toggleAll">全页展开</button>
-      <span class="date-pill">2026-12-06</span>
-    </div>
-  </div>
-</header>
-
-<main class="wrap">
-
-<!-- ===================== OVERVIEW ===================== -->
-<section class="pane on" id="overview">
-  <div class="rule-bar"></div>
-  <div class="kicker">实战经验分层总结 · 36 组双机型压测 + 双题全周期复盘</div>
-  <h1 class="hero-title">把双臂强化学习跑通又跑快：四层核心实战技巧</h1>
-  <p class="lead">围绕近期双臂高难任务复盘与 36 组显卡实测，把真正能<strong>把单题周期砍掉四分之三、把算力吞吐拉高 3.5 倍、把纯结果奖励冲过 90%</strong>的关键经验，按四个层面拆解成一页看懂的行动指南。</p>
-
-  <!-- 3 Big KPI Cards -->
-  <div class="kpi-grid">
-    <div class="kpi-card p1">
-      <div class="kpi-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0451E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-        单题端到端周期大幅缩短
-      </div>
-      <div class="kpi-val">32.4h → 7.7h</div>
-      <p class="kpi-sub">堵住建库断层与无效续训后，有效过线不到 8 小时</p>
-    </div>
-    <div class="kpi-card p2">
-      <div class="kpi-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14706A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        单卡训练总吞吐峰值
-      </div>
-      <div class="kpi-val">3.5× 提速</div>
-      <p class="kpi-sub">5090 与 A100 均在双路共享上下文达峰，利用率拉满至 95%</p>
-    </div>
-    <div class="kpi-card p3">
-      <div class="kpi-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4C9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        纯结果奖励实测成功率
-      </div>
-      <div class="kpi-val">90% – 98%</div>
-      <p class="kpi-sub">零过程引导、零双臂碰撞，锉木边 90.2%、柔性切线 97.7%</p>
-    </div>
-  </div>
-
-  <!-- 4 Layer Entry Cards -->
-  <div class="layer-grid">
-    <button type="button" class="layer-card p1" data-jump="bank">
-      <div class="layer-top">
-        <span class="icon-badge p1">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
-        </span>
-        <span class="layer-num">第 1 层</span>
-      </div>
-      <h3>起点库构建与体检</h3>
-      <p>建库 6.2 倍提速、2 秒自动体检拦截隐性断层、平滑合爪桥与跨库热接力。</p>
-      <div class="layer-tag">查看核心技巧 →</div>
+  <nav class="nav-bar" aria-label="章节导航">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      总览与战绩
     </button>
-
-    <button type="button" class="layer-card p3" data-jump="rl">
-      <div class="layer-top">
-        <span class="icon-badge p3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-        </span>
-        <span class="layer-num">第 2 层</span>
-      </div>
-      <h3>RL 训练与调参</h3>
-      <p>两段式“先破壁再收口”冲 90%+、精细抓取控噪、3 分钟卡点快诊与红线重标定。</p>
-      <div class="layer-tag">查看调参心法 →</div>
+    <button class="tab-btn" data-tab="bank" onclick="switchTab('bank')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+      ① 建库与体检
     </button>
-
-    <button type="button" class="layer-card p2" data-jump="perf">
-      <div class="layer-top">
-        <span class="icon-badge p2">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/></svg>
-        </span>
-        <span class="layer-num">第 3 层</span>
-      </div>
-      <h3>显卡加速与排卡</h3>
-      <p>5090 与 A100 分卡差异配置、双路共享上下文最优甜点、5 秒自动接力队列。</p>
-      <div class="layer-tag">查看实测数据 →</div>
+    <button class="tab-btn" data-tab="rl" onclick="switchTab('rl')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      ② 分段加噪与 RL
     </button>
-
-    <button type="button" class="layer-card gold" data-jump="physics">
-      <div class="layer-top">
-        <span class="icon-badge gold">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-        </span>
-        <span class="layer-num">第 4 层</span>
-      </div>
-      <h3>源头物理与把关</h3>
-      <p>柔体弹性杆反超刚体 24%、建库前两道人工确认、专家 90% 快收口与极简巡检。</p>
-      <div class="layer-tag">查看源头规范 →</div>
+    <button class="tab-btn" data-tab="perf" onclick="switchTab('perf')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      ③ 显卡加速与并发
     </button>
-  </div>
+    <button class="tab-btn" data-tab="physics" onclick="switchTab('physics')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      ④ 体检、判据与验收
+    </button>
+    <div class="nav-spacer"></div>
+    <button class="mode-btn" id="allBtn" onclick="toggleShowAll()">全页展开</button>
+  </nav>
 
-  <!-- Panoramic SVG: Why These Tricks Matter (Time Waste vs Clean Fast Path) -->
-  <div class="mod-card full">
-    <div class="card-head">
-      <span class="icon-badge p1">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="20" x2="9" y2="10"/></svg>
-      </span>
-      <h3>一图看懂价值：过去一半以上时间，其实都耗在隐性返工上</h3>
-      <span class="pill p1">实测复盘 · 耗时结构</span>
+  <!-- ======================= TAB 0: OVERVIEW ======================= -->
+  <section id="panel-overview" class="panel active">
+    <div class="grid-3">
+      <div class="kpi" style="--accent: var(--c1);">
+        <div class="kpi-label">单题端到端净耗时</div>
+        <div class="kpi-val" style="color:var(--c1);">32.4h → 7.7h</div>
+        <p class="kpi-desc">清掉僵死帧/空洞、先做 2 秒体检 + 热接力后，省去 <b>76%</b> 返工时间。</p>
+      </div>
+      <div class="kpi" style="--accent: var(--c3);">
+        <div class="kpi-label">单卡训练总吞吐（36 组实测）</div>
+        <div class="kpi-val" style="color:var(--c3);">最高 3.5×</div>
+        <p class="kpi-desc">RTX 5090 达 <b>16,667 FPS</b>（3.48×），A100 达 <b>13,990 FPS</b>（3.54×，95% 满载）。</p>
+      </div>
+      <div class="kpi" style="--accent: var(--c2);">
+        <div class="kpi-label">纯稀疏结果奖励无偏通关率</div>
+        <div class="kpi-val" style="color:var(--c2);">90% – 100%</div>
+        <p class="kpi-desc">0 过程引导、0 双臂硬碰撞，8 题实测比脚本专家快 <b>1.6× – 3.0×</b>。</p>
+      </div>
     </div>
-    <div class="svg-box" style="margin-bottom:0">
-      <svg viewBox="0 0 1120 260" role="img" aria-label="双臂切线与锉木边两题复盘：传统路径与优化后路径耗时结构对比">
-        <!-- Row 1: File Wood Edge Old -->
-        <text x="16" y="34" font-size="15" font-weight="700" fill="#1C1B18">传统踩坑路径（双臂锉木边实测 · 共 32.4 小时）</text>
-        <rect x="16" y="46" width="210" height="34" rx="6" fill="#8A8376"/>
-        <text x="121" y="68" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">资产 + 专家 6.2h</text>
-        <rect x="230" y="46" width="380" height="34" rx="6" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="5 3"/>
-        <text x="420" y="68" font-size="13.5" font-weight="700" fill="#B0451E" text-anchor="middle">僵死帧 + 持物加噪慢建库 + 盲续训 12.7h（浪费）</text>
-        <rect x="614" y="46" width="174" height="34" rx="6" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="5 3"/>
-        <text x="701" y="68" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">合爪空洞冷重启 5.6h</text>
-        <rect x="792" y="46" width="248" height="34" rx="6" fill="#14706A"/>
-        <text x="916" y="68" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">修好后热续训 + 收口 7.9h</text>
-        <text x="1050" y="68" font-size="14" font-weight="700" fill="#B0451E">55% 返工</text>
 
-        <!-- Row 2: Cut Cable Old -->
-        <text x="16" y="114" font-size="15" font-weight="700" fill="#1C1B18">传统踩坑路径（双臂切线缆实测 · 共 27.4 小时）</text>
-        <rect x="16" y="126" width="160" height="34" rx="6" fill="#8A8376"/>
-        <text x="96" y="148" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">双线建模 4.8h</text>
-        <rect x="180" y="126" width="356" height="34" rx="6" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="5 3"/>
-        <text x="358" y="148" font-size="13.5" font-weight="700" fill="#B0451E" text-anchor="middle">红线误杀 + 乱拉噪声 + 慢卡空耗 10.6h（归零）</text>
-        <rect x="540" y="126" width="212" height="34" rx="6" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="5 3"/>
-        <text x="646" y="148" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">未开共享抢卡 + 等卡 7.5h</text>
-        <rect x="756" y="126" width="150" height="34" rx="6" fill="#14706A"/>
-        <text x="831" y="148" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">有效突破 4.5h</text>
-        <text x="918" y="148" font-size="14" font-weight="700" fill="#B0451E">66% 损耗</text>
-
-        <!-- Divider -->
-        <line x1="16" y1="178" x2="1104" y2="178" stroke="#E4DED3" stroke-width="1.5"/>
-
-        <!-- Row 3: New Standard Path -->
-        <text x="16" y="204" font-size="15.5" font-weight="700" fill="#14706A">套用本套四层技巧后的标准路径（实测仅需 ~8–10 小时稳过 90%+）</text>
-        <rect x="16" y="216" width="110" height="34" rx="6" fill="#A87A22"/>
-        <text x="71" y="238" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">物理+专家 2h</text>
-        <rect x="130" y="216" width="84" height="34" rx="6" fill="#B0451E"/>
-        <text x="172" y="238" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">干净库 0.5h</text>
-        <rect x="218" y="216" width="160" height="34" rx="6" fill="#3B4C9E"/>
-        <text x="298" y="238" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">两段式冲线 + 加速 5h</text>
-        <rect x="382" y="216" width="60" height="34" rx="6" fill="#14706A"/>
-        <text x="412" y="238" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">验收</text>
-        <text x="458" y="238" font-size="15" font-weight="700" fill="#14706A">总计 ~7.7 – 10 小时，省下 65% – 76% 时间！</text>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== LAYER 1: BANK ===================== -->
-<section class="pane" id="bank">
-  <div class="rule-bar p1"></div>
-  <div class="kicker">第 1 层 · 起点库构建与体检（最易白耗 10+ 小时的重灾区）</div>
-  <h2 class="sec-title">建库快 6 倍，开训前 2 秒体检拦截“抓握断层”</h2>
-  <div class="callout p1"><b>核心结论：</b>策略在抓握前原地空抓卡死，八成不是强化学习学不会，而是起点库里藏了“静态僵死帧”或“夹爪合拢空白带”。把合爪放慢、关掉冗余加噪、建完 2 秒自动体检，能直接省下十几小时返工。</div>
-
-  <div class="mod-grid">
-    <!-- Primary Card with Inside SVG -->
-    <div class="mod-card full primary p1">
-      <div class="card-head">
-        <span class="icon-badge p1">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>
-        </span>
-        <h3>重点 ① · 两段式平滑合爪桥 + 2 秒自动体检门禁</h3>
-        <span class="pill p1">破壁核心 · 93.5%</span>
-      </div>
-      <p class="card-desc">左右对比：旧版快合爪在“全开”与“夹紧”之间几乎没有中间过渡帧，导致策略跨不过抓取门槛；改成平滑慢合爪后，2 秒体检一次过关。</p>
+    <div class="card mt">
+      <h3>双臂任务端到端 5 步标准闭环（每一步配硬门禁，杜绝带病进下一环）</h3>
       <div class="svg-box">
-        <svg viewBox="0 0 1100 250" role="img" aria-label="夹爪开度分布左右对比：左为旧版快合爪出现中间空白断层，右为新版平滑合爪桥填满过渡区间">
-          <!-- Left panel: Old -->
-          <text x="24" y="30" font-size="17" font-weight="700" fill="#8A8376">原来：快合爪 + 原地空等（训练卡死在 12%）</text>
-          <!-- axes -->
-          <line x1="36" y1="186" x2="496" y2="186" stroke="#CEC6B8" stroke-width="1.5"/>
-          <line x1="36" y1="54" x2="36" y2="186" stroke="#CEC6B8" stroke-width="1.5"/>
-          <!-- bars: tall closed, empty middle, tall open -->
-          <rect x="52" y="72" width="66" height="114" rx="4" fill="#8A8376"/>
-          <text x="85" y="65" font-size="12" font-weight="700" fill="#6F695F" text-anchor="middle">已夹紧</text>
-          <!-- empty hole zone -->
-          <rect x="132" y="84" width="212" height="100" rx="8" fill="#F5E5DC" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="6 4"/>
-          <text x="238" y="126" font-size="15" font-weight="700" fill="#B0451E" text-anchor="middle">合爪过渡空白带</text>
-          <text x="238" y="148" font-size="12.5" fill="#B0451E" text-anchor="middle">中间帧稀缺，跨阶段重叠 &lt; 16%</text>
-          <text x="238" y="168" font-size="12.5" fill="#B0451E" text-anchor="middle">策略一到临界点立刻空抓上抬</text>
-          <rect x="358" y="58" width="118" height="128" rx="4" fill="#8A8376"/>
-          <text x="417" y="51" font-size="12" font-weight="700" fill="#6F695F" text-anchor="middle">全张开（扎堆+僵死）</text>
-          <text x="266" y="212" font-size="13" fill="#6F695F" text-anchor="middle">夹爪开口宽度：合拢 ←──────→ 张开</text>
-          <text x="266" y="234" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">× 2 秒体检拦截：提示静态僵死或低重叠陡崖</text>
+        <svg viewBox="0 0 1120 190" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L8 5 L0 9 Z" fill="#9A9182"/>
+            </marker>
+          </defs>
+          <!-- Step 1 -->
+          <rect x="10" y="18" width="196" height="148" rx="12" fill="#F7F0F7" stroke="#D7BBD7" stroke-width="1.5"/>
+          <rect x="22" y="30" width="58" height="22" rx="11" fill="#7B3F7B"/>
+          <text x="51" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">步骤 1</text>
+          <text x="22" y="72" font-size="14.5" font-weight="800" fill="#1C1B18">物理静置与净空</text>
+          <text x="22" y="94" font-size="12" fill="#4A463E">• 64 环境零动作静置 2s</text>
+          <text x="22" y="113" font-size="12" fill="#4A463E">• 双底座净空 ≥ 0.15 m</text>
+          <text x="22" y="132" font-size="12" fill="#4A463E">• 质量-惯量同步 &amp; 判据</text>
+          <text x="22" y="153" font-size="11.5" font-weight="700" fill="#7B3F7B">门禁：位移 &lt;2mm · 0穿模</text>
+          <line x1="208" y1="92" x2="232" y2="92" stroke="#9A9182" stroke-width="2" marker-end="url(#arr0)"/>
 
-          <!-- Center divider -->
-          <line x1="548" y1="18" x2="548" y2="236" stroke="#E4DED3" stroke-width="2"/>
+          <!-- Step 2 -->
+          <rect x="236" y="18" width="196" height="148" rx="12" fill="#FDF2EE" stroke="#ECC3B5" stroke-width="1.5"/>
+          <rect x="248" y="30" width="58" height="22" rx="11" fill="#B84A27"/>
+          <text x="277" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">步骤 2</text>
+          <text x="248" y="72" font-size="14.5" font-weight="800" fill="#1C1B18">专家 ~90% + 双确认</text>
+          <text x="248" y="94" font-size="12" fill="#4A463E">• 平滑合爪桥 · 无僵死帧</text>
+          <text x="248" y="113" font-size="12" fill="#4A463E">• 出多视角专家视频确认</text>
+          <text x="248" y="132" font-size="12" fill="#4A463E">• 秒级预计建库分布预览</text>
+          <text x="248" y="153" font-size="11.5" font-weight="700" fill="#B84A27">硬关：人工确认才准建库</text>
+          <line x1="434" y1="92" x2="458" y2="92" stroke="#9A9182" stroke-width="2" marker-end="url(#arr0)"/>
 
-          <!-- Right panel: New -->
-          <text x="580" y="30" font-size="17" font-weight="700" fill="#14706A">现在：平滑合爪桥 + 步距安全体检（稳冲 93.5%）</text>
-          <line x1="592" y1="186" x2="1064" y2="186" stroke="#CEC6B8" stroke-width="1.5"/>
-          <line x1="592" y1="54" x2="592" y2="186" stroke="#CEC6B8" stroke-width="1.5"/>
-          <!-- continuous smooth bars -->
-          <rect x="608" y="76" width="76" height="110" rx="4" fill="#14706A"/>
-          <rect x="692" y="114" width="60" height="72" rx="4" fill="#2A8C85"/>
-          <rect x="760" y="110" width="60" height="76" rx="4" fill="#2A8C85"/>
-          <rect x="828" y="122" width="60" height="64" rx="4" fill="#2A8C85"/>
-          <rect x="896" y="88" width="74" height="98" rx="4" fill="#14706A"/>
-          <rect x="978" y="102" width="70" height="84" rx="4" fill="#5B8C85"/>
-          <!-- smooth bridge callout -->
-          <path d="M692 98 Q790 74 888 98" fill="none" stroke="#14706A" stroke-width="2.5"/>
-          <text x="790" y="76" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">慢速平滑合爪铺满过渡帧</text>
-          <text x="828" y="212" font-size="13" fill="#6F695F" text-anchor="middle">夹爪开口宽度：合拢 ←──────→ 收紧的预备开口</text>
-          <text x="828" y="234" font-size="13" font-weight="700" fill="#14706A" text-anchor="middle">✓ 2 秒自动体检通过：零僵死 + 自动过滤正常步距误报</text>
-        </svg>
-      </div>
-      <div class="sub3">
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p1">1</span><h4>查僵死帧</h4></div>
-          <p>专家碰桌卡住或单臂空等会产生几十步静止帧，直接灌爆中段数据；2 秒脚本自动扫出连续静止超 10 步的轨迹。</p>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p1">2</span><h4>查合爪真断层（不误报）</h4></div>
-          <p>自动定位全程真正合爪的区间，按机械臂每步 8 毫米的自然步距分箱校验，过滤奇偶空桶假警报，只拦真断层与陡崖。</p>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num">3</span><h4>平滑合爪桥修复</h4></div>
-          <p>收紧抓取前的预备开口，把合爪速度放缓到约每秒 4 厘米、走 20–30 步，把过渡状态均匀铺开，策略立刻打通。</p>
-        </div>
-      </div>
-    </div>
+          <!-- Step 3 -->
+          <rect x="462" y="18" width="196" height="148" rx="12" fill="#EEF7F3" stroke="#B4DCCB" stroke-width="1.5"/>
+          <rect x="474" y="30" width="58" height="22" rx="11" fill="#236B4E"/>
+          <text x="503" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">步骤 3</text>
+          <text x="474" y="72" font-size="14.5" font-weight="800" fill="#1C1B18">干净库 + 2 秒体检</text>
+          <text x="474" y="94" font-size="12" fill="#4A463E">• 首建 8k–10k (aug=0.0)</text>
+          <text x="474" y="113" font-size="12" fill="#4A463E">• 2s 扫静帧 + 8mm 安全箱</text>
+          <text x="474" y="132" font-size="12" fill="#4A463E">• 10步恢复漂移 ≤ 5 mm</text>
+          <text x="474" y="153" font-size="11.5" font-weight="700" fill="#236B4E">门禁：体检通过才开训</text>
+          <line x1="660" y1="92" x2="684" y2="92" stroke="#9A9182" stroke-width="2" marker-end="url(#arr0)"/>
 
-    <!-- Card 2: Three Iron Rules -->
-    <div class="mod-card full">
-      <div class="card-head">
-        <span class="icon-badge gold">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        </span>
-        <h3>重点 ② · 起点库三条立竿见影的提速与防坑铁律</h3>
-      </div>
-      <div class="sub3">
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p1">1</span><h4>首建 8千–1万条干净库，关闭持物加噪</h4></div>
-          <p>默认“持物加噪”只对单件刚体加扰动，不仅拖慢 6 倍，还会人为撕裂双段切割件、弹性线缆、布料和海绵的状态。首建直接关闭，仅在确认持握打滑时再局部补开。</p>
-          <span class="metric-badge">158 分钟 → 25 分钟（快 6.2×）</span>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p3">2</span><h4>修库后必须“热接力”，绝不冷启动</h4></div>
-          <p>一旦排查出起点库断层并重建新库，严禁清空权重从头重训；直接加载旧模型跨库热接力，保留已学会的后半程技能，只补齐被打通的新区间。</p>
-          <span class="metric-badge p3">单次立省 5 – 7 小时</span>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num gold">3</span><h4>建库前过两道人工确认关卡</h4></div>
-          <p>① 先看专家演示视频确认物体外观、碰撞和放置无误；② 再看几秒钟就能画出的“预计初始化空间分布预览图”确认覆盖无死角，两项确认后再正式开建。</p>
-          <span class="metric-badge gold">零越权白建库</span>
-        </div>
-      </div>
-    </div>
+          <!-- Step 4 -->
+          <rect x="688" y="18" width="204" height="148" rx="12" fill="#EEF3FA" stroke="#BDD0EC" stroke-width="1.5"/>
+          <rect x="700" y="30" width="58" height="22" rx="11" fill="#2C4F8C"/>
+          <text x="729" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">步骤 4</text>
+          <text x="700" y="72" font-size="14.5" font-weight="800" fill="#1C1B18">分段加噪 + 两段冲线</text>
+          <text x="700" y="94" font-size="12" fill="#4A463E">• 分阶段方差 + 防饱和正则</text>
+          <text x="700" y="113" font-size="12" fill="#4A463E">• 破壁(65–75%)→全约束收口</text>
+          <text x="700" y="132" font-size="12" fill="#4A463E">• 2 路 MPS + 分卡最优批大小</text>
+          <text x="700" y="153" font-size="11.5" font-weight="700" fill="#2C4F8C">止损：1500步三把X光诊断</text>
+          <line x1="894" y1="92" x2="918" y2="92" stroke="#9A9182" stroke-width="2" marker-end="url(#arr0)"/>
 
-    <!-- Single-Scale Bar Charts -->
-    <div class="mod-card">
-      <h4 class="bar-card-title">单次起点库构建耗时对比</h4>
-      <p class="bar-card-unit">单位：分钟 · 越短越好（同一双臂锉木边任务实测）</p>
-      <div class="bar-row">
-        <span class="bar-lab">旧：2万条+加噪</span>
-        <div class="bar-track"><div class="bar-fill old" style="width:76%"></div><span class="bar-val" style="left:76%">158 分钟</span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">新：1万条干净库</span>
-        <div class="bar-track"><div class="bar-fill best" style="width:12%"></div><span class="bar-val" style="left:12%">25 分钟 <em>快 6.2×</em></span></div>
-      </div>
-    </div>
-
-    <div class="mod-card">
-      <h4 class="bar-card-title">从建库到 90%+ 达标总耗时对比</h4>
-      <p class="bar-card-unit">单位：小时 · 越短越好（同一任务踩坑前 vs 套用新法）</p>
-      <div class="bar-row">
-        <span class="bar-lab">旧：踩坑返工路径</span>
-        <div class="bar-track"><div class="bar-fill warn" style="width:78%"></div><span class="bar-val" style="left:78%">32.4 小时</span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">新：一次体检过线</span>
-        <div class="bar-track"><div class="bar-fill best" style="width:19%"></div><span class="bar-val" style="left:19%">7.7 小时 <em>省 76%</em></span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== LAYER 2: RL & HYPERPARAMS ===================== -->
-<section class="pane" id="rl">
-  <div class="rule-bar p3"></div>
-  <div class="kicker">第 2 层 · 强化学习训练与超参调优（破冰冲 90%+ 的核心心法）</div>
-  <h2 class="sec-title">纯结果奖励怎么稳过 90%：两段式冲线 + 精准控噪 + 快诊止损</h2>
-  <div class="callout p3"><b>核心原则：</b>全程坚持纯终态成败奖励，不加过程加分或取巧补丁。破冰难靠“先打通后收口”的分段节奏，停滞难靠“3 分钟快诊找真因”，严禁凭感觉硬熬步数或乱拉探索噪声。</div>
-
-  <div class="mod-grid">
-    <!-- Primary Card: Two-Stage Breakthrough -->
-    <div class="mod-card full primary p3">
-      <div class="card-head">
-        <span class="icon-badge p3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-        </span>
-        <h3>重点 ① · 纯结果奖励“两段式冲线”：破壁与收口必须分开做</h3>
-        <span class="pill p3">70.5% → 93.5%</span>
-      </div>
-      <p class="card-desc">前期既要让机械臂敢于跨过长距离探索、后期又要让动作极其稳准不碰翻物体，同一套松紧参数很难两全。拆成两段后成功率呈阶梯跃升。</p>
-      <div class="svg-box">
-        <svg viewBox="0 0 1100 286" role="img" aria-label="纯结果奖励两段式冲线示意图：阶段一破壁打通至 70.5%，阶段二恢复全失败约束并收紧方差冲至 93.5%">
-          <!-- Background stage bands -->
-          <rect x="80" y="48" width="468" height="178" rx="8" fill="#E2E5F4" opacity="0.45"/>
-          <rect x="560" y="48" width="496" height="178" rx="8" fill="#DDEEEA" opacity="0.55"/>
-          <text x="314" y="34" font-size="14.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">阶段一 · 破壁打通期（约 4 小时）</text>
-          <text x="808" y="34" font-size="14.5" font-weight="700" fill="#14706A" text-anchor="middle">阶段二 · 全约束收口精修期（约 2.8 小时）</text>
-
-          <!-- Axes -->
-          <line x1="80" y1="226" x2="1056" y2="226" stroke="#CEC6B8" stroke-width="1.6"/>
-          <line x1="80" y1="48" x2="80" y2="226" stroke="#CEC6B8" stroke-width="1.6"/>
-          <text x="68" y="230" font-size="12" fill="#6F695F" text-anchor="end">0%</text>
-          <text x="68" y="148" font-size="12" fill="#6F695F" text-anchor="end">50%</text>
-          <text x="68" y="70" font-size="12" fill="#6F695F" text-anchor="end">95%</text>
-          <!-- 90% dashed target line -->
-          <line x1="80" y1="84" x2="1056" y2="84" stroke="#14706A" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.65"/>
-          <text x="1048" y="102" font-size="12.5" font-weight="700" fill="#14706A" text-anchor="end">90% 验收线</text>
-
-          <!-- Old stalled dashed curve -->
-          <path d="M84 222 C 180 220, 260 210, 420 208 L 960 207" fill="none" stroke="#B0451E" stroke-width="2.2" stroke-dasharray="6 4"/>
-          <text x="860" y="199" font-size="12.5" font-weight="700" fill="#B0451E">旧方式：库有断层/不收口长期停滞</text>
-
-          <!-- New two-stage curve -->
-          <path d="M84 222 C 170 218, 260 186, 380 140 C 450 114, 510 108, 554 107 C 640 104, 745 84, 920 71" fill="none" stroke="#14706A" stroke-width="4" stroke-linecap="round"/>
-
-          <!-- Milestone dots -->
-          <circle cx="554" cy="107" r="7" fill="#3B4C9E" stroke="#fff" stroke-width="2.5"/>
-          <rect x="440" y="122" width="228" height="58" rx="8" fill="#fff" stroke="#3B4C9E" stroke-width="1.4"/>
-          <text x="554" y="143" font-size="13" font-weight="700" fill="#3B4C9E" text-anchor="middle">切换点：实测达 70.5%</text>
-          <text x="554" y="163" font-size="12" fill="#3B3832" text-anchor="middle">立刻撤销接近放宽 + 收紧动作抖动</text>
-
-          <circle cx="920" cy="71" r="8" fill="#14706A" stroke="#fff" stroke-width="2.5"/>
-          <rect x="738" y="114" width="268" height="60" rx="8" fill="#fff" stroke="#14706A" stroke-width="1.6"/>
-          <text x="872" y="136" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">最终达标：93.5%（盲测 90.2%）</text>
-          <text x="872" y="157" font-size="12" fill="#3B3832" text-anchor="middle">全物理约束开启 · 零双臂碰撞 · 快专家 2.4×</text>
-          <line x1="920" y1="80" x2="906" y2="114" stroke="#14706A" stroke-width="1.4" stroke-dasharray="3 2"/>
-
-          <!-- Bottom action labels -->
-          <text x="314" y="258" font-size="13.5" fill="#3B4C9E" text-anchor="middle">做法：放宽空手接近误杀 + 适度探索，先打通全链路</text>
-          <text x="808" y="258" font-size="13.5" fill="#14706A" text-anchor="middle">做法：恢复全部物理红线 + 压低噪声上限 + 低学习率精修</text>
+          <!-- Step 5 -->
+          <rect x="922" y="18" width="188" height="148" rx="12" fill="#FDF6EB" stroke="#ECD0A8" stroke-width="1.5"/>
+          <rect x="934" y="30" width="58" height="22" rx="11" fill="#B4690E"/>
+          <text x="963" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">步骤 5</text>
+          <text x="934" y="72" font-size="14.5" font-weight="800" fill="#1C1B18">无偏验收与审片</text>
+          <text x="934" y="94" font-size="12" fill="#4A463E">• 256 局独立种子无偏考</text>
+          <text x="934" y="113" font-size="12" fill="#4A463E">• 双遍录屏(2成功+2失败)</text>
+          <text x="934" y="132" font-size="12" fill="#4A463E">• 打印失败逐谓词残差</text>
+          <text x="934" y="153" font-size="11.5" font-weight="700" fill="#B4690E">门禁：0互撞 · 0作弊 · 非黑帧</text>
         </svg>
       </div>
     </div>
 
-    <!-- Card 2: Hyperparameter & Noise Playbook -->
-    <div class="mod-card full">
-      <div class="card-head">
-        <span class="icon-badge p3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-        </span>
-        <h3>重点 ② · 超参数与探索噪声三大避坑铁律</h3>
-      </div>
-      <div class="sub3">
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p1">1</span><h4>精细抓取切忌胡乱拉大噪声</h4></div>
-          <p>卡住时不要凭直觉加大探索幅度！工具手柄往往只有几毫米抓握容差，拉大抓前抖动会直接把夹爪抖偏。先看失败视频分清“够不到”还是“抖空了”。</p>
-          <span class="metric-badge p1">反例：乱拉噪声 → 69% 空抓</span>
+    <div class="grid-4 mt">
+      <div class="pillar" onclick="switchTab('bank')">
+        <div class="p-ico" style="background:var(--c1-bg);color:var(--c1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>
         </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p3">2</span><h4>短窗口 + 动作限幅 + 干净探索</h4></div>
-          <p>进度评估用短滑动窗口（5–16 轮）避免节奏滞后；始终开启温和动作边界约束防撞限位；双臂闭链与柔性物体默认用独立随机噪声，避免强惯性甩飞物体。</p>
-          <span class="metric-badge p3">防饱和 · 节奏快 · 更稳健</span>
+        <h4>① 建库与体检</h4>
+        <p>平滑合爪桥实现、2 秒体检脚本三道算法、8k–10k 干净库快 6.2× 与热接力边界。</p>
+      </div>
+      <div class="pillar" onclick="switchTab('rl')">
+        <div class="p-ico" style="background:var(--c2-bg);color:var(--c2);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
         </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num">3</span><h4>中期止损 + 3 分钟边界快诊</h4></div>
-          <p>训到 1500 轮必做复盘：稳涨可续至 2500 轮；若相邻阶段连续两次巡检不动，立刻停手花 3 分钟对比“确定性 vs 随机探索”——全卡同一批起点就是库断层。</p>
-          <span class="metric-badge">3 分钟定位，省掉 5 小时空熬</span>
+        <h4>② 分段加噪与 RL</h4>
+        <p>4 阶段独立方差、12D/2D 解耦截断、门控 AR 自动切白噪、防饱和正则与两段冲线。</p>
+      </div>
+      <div class="pillar" onclick="switchTab('perf')">
+        <div class="p-ico" style="background:var(--c3-bg);color:var(--c3);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
+        <h4>③ 显卡加速与并发</h4>
+        <p>消除 592 次同步气泡、PhysX 自动扩容、5090 vs A100 36 组实测与 2 路 MPS 排班。</p>
+      </div>
+      <div class="pillar" onclick="switchTab('physics')">
+        <div class="p-ico" style="background:var(--c4-bg);color:var(--c4);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4>④ 体检、判据与验收</h4>
+        <p>10 分钟开局物理体检、防作弊判据 4 条铁律、专家 ~90% 收口与双遍录屏验收闭环。</p>
       </div>
     </div>
 
-    <!-- Supporting Cards (Equal-Height Side by Side) -->
-    <div class="mod-card">
-      <div class="card-head">
-        <span class="icon-badge gold">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </span>
-        <h3>补充 ③ · 续训调学习率的隐藏陷阱</h3>
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>旧踩坑路径 vs 新标准体系（真实案例耗时对比）</h3>
+        <div class="bar-chart">
+          <div class="bar-row">
+            <div class="bar-name">锉木块 · 传统走弯路总耗时</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:68%;background:#D98276;"></div>
+              <span class="bar-val">32.4 小时（含 17.8h 死锁返工）</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">锉木块 · 新体系建库→过线</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:16%;background:var(--c1);"></div>
+              <span class="bar-val">7.7 小时（快 4.2×）</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">切电缆 · 误拉高噪声+无MPS</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:57%;background:#D98276;"></div>
+              <span class="bar-val">27.4 小时（空耗 18h）</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">切电缆 · 守规低噪 + MPS</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:19%;background:var(--c1);"></div>
+              <span class="bar-val">~9.0 小时（97.7% 过线）</span>
+            </div>
+          </div>
+        </div>
+        <p class="caption">单比例尺对比（满宽 = 48h）；70%–85% 耗时损耗来自未体检的库断层、错配噪声与无共享抢卡。</p>
       </div>
-      <ul class="mini-list">
-        <li><span class="dot-no">!</span><div><b>只改学习率数值不会生效：</b>加载旧模型续训时，默认会继续沿用上次衰减后的学习率曲线，必须同时打开“强制覆盖学习率”开关。</div></li>
-        <li><span class="dot-ok">✓</span><div><b>续训必换全新输出目录：</b>避免覆盖上一阶段的最好模型权重和完整评估曲线，方便随时对比回滚。</div></li>
-      </ul>
-    </div>
 
-    <div class="mod-card">
-      <div class="card-head">
-        <span class="icon-badge p1">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        </span>
-        <h3>补充 ④ · 跨题复用失败红线，必先扣自身基线</h3>
-      </div>
-      <ul class="mini-list">
-        <li><span class="dot-no">!</span><div><b>盲抄旧题红线惨痛教训：</b>切线任务里左臂本来就需要把管子抬高 4.3 厘米让出剪刀空间，直接照抄旧阈值导致 <strong>81%–94% 已剪断成功的回合被误杀</strong>。</div></li>
-        <li><span class="dot-ok">✓</span><div><b>正确标定法：</b>先测专家成功轨迹自己的正常晃动/抬升基线，在此基础上再留出 2.5–3 倍安全余量给策略探索。</div></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== LAYER 3: GPU PERF & SCHEDULING ===================== -->
-<section class="pane" id="perf">
-  <div class="rule-bar p2"></div>
-  <div class="kicker">第 3 层 · 显卡性能加速与自动排卡（36 组双机型同题实测校准）</div>
-  <h2 class="sec-title">5090 与 A100 怎么把卡打满：分卡配置 + 双路共享 + 5 秒自动接力</h2>
-  <div class="callout"><b>有效。</b>实测证明单任务小并发只能吃掉 5090 不到一半算力，而无调度硬塞多任务反而会拖慢 <strong>2.7 倍</strong>；改用<strong>共享上下文 + 2 路大并发</strong>后，两类主力显卡总吞吐双双飙升 <strong>3.5 倍</strong>，利用率最高达 <strong>95.3%</strong>。</div>
-
-  <div class="mod-grid">
-    <!-- Primary Card: Mechanism SVG -->
-    <div class="mod-card full primary">
-      <div class="card-head">
-        <span class="icon-badge p2">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </span>
-        <h3>重点 ① · 一图看懂：为什么单跑吃不满、硬塞反而慢、双路为何是最优解？</h3>
-        <span class="pill">36 组实测 · 3.5× 吞吐</span>
-      </div>
-      <div class="svg-box" style="margin-bottom:0">
-        <svg viewBox="0 0 1100 235" role="img" aria-label="三种 GPU 并发模式原理对比：单任务等待气泡多、无共享硬塞频繁切换变慢、双路共享上下文填平气泡吞吐翻 3.5 倍">
-          <!-- Col 1 -->
-          <rect x="12" y="14" width="336" height="206" rx="12" fill="#FAF8F3" stroke="#E4DED3" stroke-width="1.5"/>
-          <text x="30" y="42" font-size="15.5" font-weight="700" fill="#6F695F">1. 旧默认：单任务小并发</text>
-          <text x="30" y="64" font-size="13" fill="#6F695F">每步来回等 CPU 同步，显卡一半时间在空等</text>
-          <!-- timeline -->
-          <rect x="30" y="84" width="52" height="26" rx="4" fill="#8A8376"/>
-          <rect x="86" y="84" width="46" height="26" rx="4" fill="#F0ECE4" stroke="#CEC6B8" stroke-dasharray="3 2"/>
-          <rect x="136" y="84" width="52" height="26" rx="4" fill="#8A8376"/>
-          <rect x="192" y="84" width="46" height="26" rx="4" fill="#F0ECE4" stroke="#CEC6B8" stroke-dasharray="3 2"/>
-          <rect x="242" y="84" width="52" height="26" rx="4" fill="#8A8376"/>
-          <text x="109" y="101" font-size="11" fill="#8A8376" text-anchor="middle">空等</text>
-          <text x="215" y="101" font-size="11" fill="#8A8376" text-anchor="middle">空等</text>
-          <text x="30" y="140" font-size="13.5" fill="#3B3832">5090 利用率仅 <tspan font-weight="700" fill="#1C1B18">43.8%</tspan> · 显存仅用 <tspan font-weight="700">4.4 GB</tspan></text>
-          <text x="30" y="164" font-size="13.5" fill="#3B3832">A100 利用率仅 <tspan font-weight="700" fill="#1C1B18">66.4%</tspan> · 显存仅用 <tspan font-weight="700">7.3 GB</tspan></text>
-          <rect x="30" y="180" width="124" height="24" rx="12" fill="#ECE8E1"/>
-          <text x="92" y="196" font-size="12.5" font-weight="700" fill="#6F695F" text-anchor="middle">基准吞吐 1.0×</text>
-
-          <!-- Col 2 -->
-          <rect x="374" y="14" width="336" height="206" rx="12" fill="#FDF7F4" stroke="#EBC9BA" stroke-width="1.5"/>
-          <text x="392" y="42" font-size="15.5" font-weight="700" fill="#B0451E">2. 错误做法：无共享硬塞 3–4 个任务</text>
-          <text x="392" y="64" font-size="13" fill="#B0451E">显卡被迫来回切上下文，假忙真慢</text>
-          <!-- context switch blocks -->
-          <rect x="392" y="84" width="36" height="26" rx="4" fill="#B0451E" opacity="0.75"/>
-          <rect x="432" y="84" width="24" height="26" rx="2" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="3 2"/>
-          <rect x="460" y="84" width="36" height="26" rx="4" fill="#A87A22" opacity="0.75"/>
-          <rect x="500" y="84" width="24" height="26" rx="2" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="3 2"/>
-          <rect x="528" y="84" width="36" height="26" rx="4" fill="#3B4C9E" opacity="0.75"/>
-          <rect x="568" y="84" width="24" height="26" rx="2" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="3 2"/>
-          <rect x="596" y="84" width="36" height="26" rx="4" fill="#B0451E" opacity="0.75"/>
-          <text x="444" y="101" font-size="10.5" font-weight="700" fill="#B0451E" text-anchor="middle">切</text>
-          <text x="512" y="101" font-size="10.5" font-weight="700" fill="#B0451E" text-anchor="middle">切</text>
-          <text x="580" y="101" font-size="10.5" font-weight="700" fill="#B0451E" text-anchor="middle">切</text>
-          <text x="392" y="140" font-size="13.5" fill="#3B3832">表面利用率虚高 <tspan font-weight="700" fill="#B0451E">94%</tspan>，功耗却只有 <tspan font-weight="700">156 W</tspan></text>
-          <text x="392" y="164" font-size="13.5" fill="#3B3832">实测单任务速度被直接拖慢 <tspan font-weight="700" fill="#B0451E">2.7 倍</tspan>！</text>
-          <rect x="392" y="180" width="154" height="24" rx="12" fill="#F5E5DC"/>
-          <text x="469" y="196" font-size="12.5" font-weight="700" fill="#B0451E" text-anchor="middle">严禁裸塞多进程</text>
-
-          <!-- Col 3 -->
-          <rect x="736" y="14" width="352" height="206" rx="12" fill="#F2F9F7" stroke="#9ACBC4" stroke-width="1.8"/>
-          <text x="754" y="42" font-size="15.5" font-weight="700" fill="#14706A">3. 实测最优：共享上下文 + 2 路大并发</text>
-          <text x="754" y="64" font-size="13" fill="#14706A">两个任务互相填平等待气泡，算力吃满不打架</text>
-          <!-- filled interleaved timeline -->
-          <rect x="754" y="84" width="52" height="26" rx="4" fill="#14706A"/>
-          <rect x="808" y="84" width="52" height="26" rx="4" fill="#3B4C9E"/>
-          <rect x="862" y="84" width="52" height="26" rx="4" fill="#14706A"/>
-          <rect x="916" y="84" width="52" height="26" rx="4" fill="#3B4C9E"/>
-          <rect x="970" y="84" width="52" height="26" rx="4" fill="#14706A"/>
-          <rect x="1024" y="84" width="46" height="26" rx="4" fill="#3B4C9E"/>
-          <text x="780" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务A</text>
-          <text x="834" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务B</text>
-          <text x="888" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务A</text>
-          <text x="942" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务B</text>
-          <text x="996" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务A</text>
-          <text x="1047" y="101" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">任务B</text>
-          <text x="754" y="140" font-size="13.5" fill="#1C1B18">5090 峰值 <tspan font-weight="700" fill="#14706A">16,667 步/秒</tspan>（显存还余 13 GB）</text>
-          <text x="754" y="164" font-size="13.5" fill="#1C1B18">A100 峰值 <tspan font-weight="700" fill="#14706A">13,990 步/秒</tspan>（利用率 <tspan font-weight="700" fill="#14706A">95.3%</tspan>）</text>
-          <rect x="754" y="180" width="218" height="24" rx="12" fill="#DDEEEA"/>
-          <text x="863" y="196" font-size="12.5" font-weight="700" fill="#14706A" text-anchor="middle">全局最优 3.5×（3 路反而回落）</text>
-        </svg>
-      </div>
-    </div>
-
-    <!-- Single-Scale Bar Charts: 5090 vs A100 -->
-    <div class="mod-card">
-      <h4 class="bar-card-title">RTX 5090（32 GB）实测吞吐提升</h4>
-      <p class="bar-card-unit">单位：环境步/秒 · 越长越好（同一双臂生产任务实测）</p>
-      <div class="bar-row">
-        <span class="bar-lab">旧默认单任务</span>
-        <div class="bar-track"><div class="bar-fill old" style="width:19%"></div><span class="bar-val" style="left:19%">4,791 <em>1.00×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">单卡免改甜点</span>
-        <div class="bar-track"><div class="bar-fill mid" style="width:30%"></div><span class="bar-val" style="left:30%">7,670 <em>1.60×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">单卡大并发</span>
-        <div class="bar-track"><div class="bar-fill blue" style="width:41%"></div><span class="bar-val" style="left:41%">10,285 <em>2.15×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">双路共享日常</span>
-        <div class="bar-track"><div class="bar-fill mid" style="width:45%"></div><span class="bar-val" style="left:45%">11,355 <em>2.37×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">双路共享峰值</span>
-        <div class="bar-track"><div class="bar-fill best" style="width:66%"></div><span class="bar-val" style="left:66%">16,667 <em>3.48×</em></span></div>
-      </div>
-    </div>
-
-    <div class="mod-card">
-      <h4 class="bar-card-title">华为云 A100（80 GB）实测吞吐提升</h4>
-      <p class="bar-card-unit">单位：环境步/秒 · 越长越好（同一双臂生产任务实测）</p>
-      <div class="bar-row">
-        <span class="bar-lab">旧默认单任务</span>
-        <div class="bar-track"><div class="bar-fill old" style="width:19%"></div><span class="bar-val" style="left:19%">3,957 <em>1.00×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">单卡免改甜点</span>
-        <div class="bar-track"><div class="bar-fill mid" style="width:29%"></div><span class="bar-val" style="left:29%">6,129 <em>1.55×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">单卡异步+编译</span>
-        <div class="bar-track"><div class="bar-fill blue" style="width:49%"></div><span class="bar-val" style="left:49%">10,484 <em>2.65×</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">三路共享(反例)</span>
-        <div class="bar-track"><div class="bar-fill warn" style="width:59%"></div><span class="bar-val" style="left:59%">12,533 <em class="p1">劣于双路</em></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-lab">双路共享峰值</span>
-        <div class="bar-track"><div class="bar-fill best" style="width:66%"></div><span class="bar-val" style="left:66%">13,990 <em>3.54×</em></span></div>
-      </div>
-    </div>
-
-    <!-- Hardware Difference Table -->
-    <div class="mod-card full">
-      <div class="card-head">
-        <span class="icon-badge p2">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        </span>
-        <h3>重点 ② · 两类显卡“千万不能一套参数通吃”速查对照</h3>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>关键开关 / 环节</th>
-              <th>RTX 5090（32 GB）实测结论</th>
-              <th>4×A100（80 GB）实测结论</th>
-              <th>工程要点（一句话）</th>
-            </tr>
-          </thead>
+      <div class="card">
+        <h3>8 道高难双臂任务实测成绩（全纯稀疏奖励 · 0 互撞）</h3>
+        <table class="clean">
+          <thead><tr><th>双臂任务</th><th>无偏评测</th><th>快专家</th><th>核心破局杠杆</th></tr></thead>
           <tbody>
-            <tr class="hl">
-              <td>模型编译加速</td>
-              <td><span class="ratio-chip bad">禁用（反而降速 9%）</span></td>
-              <td><span class="ratio-chip">强推（单卡再提 +29%）</span></td>
-              <td>架构与框架版本不同，必须按机型自动开关</td>
-            </tr>
-            <tr>
-              <td>单次更新切分份数</td>
-              <td>保持大块批量（每块 4096），<strong>禁切 64 份</strong></td>
-              <td>大块更稳，配合去同步提速显著</td>
-              <td>5090 单次太快，切太碎会撞上 CPU 发射墙</td>
-            </tr>
-            <tr>
-              <td>物理引擎分区数</td>
-              <td>保持 1 分区 + 大并发自动扩显存缓冲</td>
-              <td>保持 1 分区（<span class="ratio-chip bad">改 8 分区掉速 14%</span>）</td>
-              <td>环境数超千后只扩缓冲，不要调大物理分区</td>
-            </tr>
-            <tr>
-              <td>并发上限与冷启动</td>
-              <td>冷启动快 5 倍（6–14 秒），硬上限 2 路</td>
-              <td>4 卡大内存适合长跑，每卡硬上限 2 路</td>
-              <td>5090 做快迭代/双路冲线，A100 扛多路长训</td>
-            </tr>
-            <tr>
-              <td>视频渲染能力</td>
-              <td>按驱动兼容度优先转 4090 渲染</td>
-              <td>无光追硬件，仅跑无头训练与建库</td>
-              <td>渲染只传几 MB 轨迹到 4090，几十秒出高清片</td>
-            </tr>
+            <tr><td><b>翻盖盒开锁</b></td><td><b>99.6%</b></td><td>2.0×</td><td>防饱和正则 + 高密步距(4步)</td></tr>
+            <tr><td><b>密集书架插放</b></td><td><b>98.7%</b><br><span style="font-size:11.5px;color:var(--muted)">拆B 100%</span></td><td>2.3×</td><td>清开局穿模 + 底座净空 + 500轨</td></tr>
+            <tr><td><b>纯摩擦叠毛巾</b></td><td><b>96.3%</b></td><td>1.6×</td><td>18mm 窄预张 + 锚5角点 + 分段上限</td></tr>
+            <tr><td><b>长件双端入槽</b></td><td><b>94.0%</b></td><td>2.0×</td><td>解析导轨 + 57mm跑道 + 12D/2D解耦</td></tr>
+            <tr><td><b>端运带载托盘</b></td><td><b>98.4%</b></td><td>2.5×</td><td>堵滑行作弊反通上游 + 禁闭链AR</td></tr>
+            <tr><td><b>簸箕刷子扫物</b></td><td><b>97.3%</b><br><span style="font-size:11.5px;color:var(--muted)">全入 96.0%</span></td><td>2.8×</td><td>真内盆裁切 + 门控AR + 读档3帧稳态</td></tr>
+            <tr class="hl"><td><b>锉木块边缘</b></td><td><b>90.2%</b></td><td>2.4×</td><td>两段平滑合爪桥 + 两段式纯稀疏冲线</td></tr>
+            <tr class="hl"><td><b>切柔性线 / PVC 管</b></td><td><b>97.7%</b><br><span style="font-size:11.5px;color:var(--muted)">刚体 73.8%</span></td><td>3.0×</td><td>扣专家预抬重标判据 + 控低精抓方差 + 8k 干净库</td></tr>
           </tbody>
         </table>
       </div>
     </div>
+  </section>
 
-    <!-- Supporting Scheduling & Transfer -->
-    <div class="mod-card">
-      <div class="card-head">
-        <span class="icon-badge p2">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        </span>
-        <h3>补充 ③ · 跨对话统一自动排班队列</h3>
+  <!-- ======================= TAB 1: RESET BANK ======================= -->
+  <section id="panel-bank" class="panel">
+    <div class="sec-head">
+      <div class="sec-icon" style="background:var(--c1-bg);color:var(--c1);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
       </div>
-      <ul class="mini-list">
-        <li><span class="dot-ok">✓</span><div><b>5 秒无空窗接力：</b>三台主力机均常驻统一排队守护，前一个任务一结束 5 秒内自动拉起下一任务，支持紧急任务插队。</div></li>
-        <li><span class="dot-ok">✓</span><div><b>防互踩隔离：</b>自动避开同机同事占用的显卡，多卡共享上下文自动隔离卡号与个人工作目录，杜绝误写或报错。</div></li>
-      </ul>
+      <div>
+        <h2>第一层 · 起点库构建与体检（反向课程的地基）</h2>
+        <p>反向课程学习（SGS）像顺着台阶倒推爬楼：任何 1 厘米过渡态缺失或僵死帧堆积，都会让训练在临界分位永久死锁。</p>
+      </div>
     </div>
 
-    <div class="mod-card">
-      <div class="card-head">
-        <span class="icon-badge p3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </span>
-        <h3>补充 ④ · 跨机换卡分流中转</h3>
-      </div>
-      <ul class="mini-list">
-        <li><span class="dot-ok">✓</span><div><b>轻重文件分流：</b>跨洋直传慢时不死磕，小于 50 MB 的代码、报告和轻量轨迹走代码仓库中转（3 秒送达）；大权重与起点库走模型仓库并做完整性校验。</div></li>
-        <li><span class="dot-ok">✓</span><div><b>渲染极致瘦身：</b>不在训练机搬运几百 MB 模型去渲染，就地导出几 MB 轨迹文件发给渲染机即可。</div></li>
-      </ul>
+    <div class="callout warn">
+      <b>建库前两道人工硬关卡（两项合并一次汇报，缺一严禁开建）：</b>
+      ① <b>确认资产</b>：先完成物理体检并渲染多视角专家视频，更新至离线验收报告并推送 <code>Report-Transit</code>，等人工确认资产无误。
+      ② <b>确认分布</b>：纯 CPU 或 1 轮极快预采样（几秒出图），展示预计的 XY/扇形、朝向、物体相对位姿与机械臂初始化分布，确认无缩水、无死角再建库。
     </div>
-  </div>
-</section>
 
-<!-- ===================== LAYER 4: PHYSICS & WORKFLOW ===================== -->
-<section class="pane" id="physics">
-  <div class="rule-bar gold"></div>
-  <div class="kicker">第 4 层 · 源头物理设计与协作习惯（把问题消灭在开训前）</div>
-  <h2 class="sec-title">选对柔体物理快 3 倍，守住前期把关与极简巡检</h2>
-  <div class="callout gold"><b>反直觉发现：</b>做电线、线缆等细长柔性物时，不要因为怕慢就用多段刚体凑合。真实的连续弹性杆虽然单步稍慢，但柔顺吸能、回档零漂移，强化学习反而<strong>提前 500 轮收敛</strong>、最终盲测高出 <strong>+24%</strong>。</div>
+    <div class="card mt">
+      <h3>核心原理图：为什么需要「两段式平滑合爪桥」？（以锉木块 D4 死锁为例）</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 275" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: Bad -->
+          <rect x="10" y="10" width="535" height="255" rx="12" fill="#FFF8F7" stroke="#F0C5BF" stroke-width="1.5"/>
+          <text x="26" y="36" font-size="14.5" font-weight="800" fill="#B42318">✗ 缺陷库：僵死帧 + 瞬时合爪 → [24, 40) mm 过渡空洞</text>
+          <line x1="50" y1="215" x2="520" y2="215" stroke="#B7AEA0" stroke-width="1.5"/>
+          <rect x="68" y="62" width="66" height="153" rx="5" fill="#D9534F" opacity="0.88"/>
+          <text x="101" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B42318">40mm 全开</text>
+          <text x="101" y="142" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">96% 行</text>
 
-  <div class="mod-grid">
-    <!-- Primary Card: Soft Rod vs Rigid Chain -->
-    <div class="mod-card full primary gold">
-      <div class="card-head">
-        <span class="icon-badge gold">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c3-5 6-5 9 0s6 5 9 0"/><circle cx="2" cy="12" r="2"/><circle cx="22" cy="12" r="2"/></svg>
-        </span>
-        <h3>重点 ① · 柔性线缆选型实证：连续弹性杆完胜多段刚体硬拼</h3>
-        <span class="pill gold">97.7% vs 73.8%</span>
-      </div>
-      <div class="svg-box" style="margin-bottom:0">
-        <svg viewBox="0 0 1100 225" role="img" aria-label="多段刚体铰接与连续弹性杆物理效果对比：左为刚体易杠杆放大扰动与焊缝漂移，右为弹性杆柔顺吸能零漂移成功率达 97.7%">
-          <!-- Left: Rigid -->
-          <text x="24" y="30" font-size="16.5" font-weight="700" fill="#8A8376">旧方案：两段刚体 + 弹簧焊缝（盲测 73.8%）</text>
-          <rect x="44" y="88" width="180" height="28" rx="6" fill="#CFC9BE" stroke="#6F695F" stroke-width="1.6"/>
-          <rect x="244" y="88" width="180" height="28" rx="6" fill="#CFC9BE" stroke="#6F695F" stroke-width="1.6"/>
-          <!-- spring seam repulsion -->
-          <path d="M226 94 L242 94 M226 110 L242 110" stroke="#B0451E" stroke-width="2.4"/>
-          <circle cx="234" cy="102" r="14" fill="none" stroke="#B0451E" stroke-width="1.8" stroke-dasharray="4 3"/>
-          <text x="234" y="68" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">接缝排斥 &amp; 刚性杠杆传震</text>
-          <text x="44" y="156" font-size="13.5" fill="#3B3832">• 右手剪刀微抖会通过硬管直接掀翻左手</text>
-          <text x="44" y="180" font-size="13.5" fill="#3B3832">• 读档回放漂移可达 4–16 毫米（需内缩缝缓解）</text>
-          <text x="44" y="204" font-size="13.5" font-weight="700" fill="#B0451E">• 收敛慢，最终盲测 73.8%</text>
+          <rect x="152" y="88" width="236" height="127" rx="8" fill="#FEF0EE" stroke="#D9534F" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="270" y="138" text-anchor="middle" font-size="15.5" font-weight="800" fill="#B42318">过渡真空带（0 行）</text>
+          <text x="270" y="160" text-anchor="middle" font-size="12" fill="#7A3631">指距 36 / 32 / 28 mm 几乎无采样</text>
+          <text x="270" y="180" text-anchor="middle" font-size="11.5" fill="#7A3631">策略在 D5 学会“立刻闭爪猛抬”</text>
+          <text x="270" y="198" text-anchor="middle" font-size="11.5" fill="#7A3631">一进 D4 全开行 100% 空抓死锁</text>
 
-          <line x1="546" y1="18" x2="546" y2="210" stroke="#E4DED3" stroke-width="2"/>
+          <rect x="406" y="76" width="66" height="139" rx="5" fill="#7D8FA3"/>
+          <text x="439" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3B4D61">22mm 夹紧</text>
+          <text x="439" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">D5 占半</text>
 
-          <!-- Right: Elastic Rod -->
-          <text x="580" y="30" font-size="16.5" font-weight="700" fill="#14706A">新方案：连续弹性杆模型（盲测 97.7%）</text>
-          <path d="M600 102 C 670 86, 730 118, 800 102 C 870 86, 930 112, 1020 98" fill="none" stroke="#14706A" stroke-width="12" stroke-linecap="round"/>
-          <path d="M600 102 C 670 86, 730 118, 800 102 C 870 86, 930 112, 1020 98" fill="none" stroke="#DDEEEA" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round"/>
-          <circle cx="804" cy="101" r="11" fill="#F3EAD6" stroke="#A87A22" stroke-width="2.4"/>
-          <text x="804" y="68" font-size="13" font-weight="700" fill="#14706A" text-anchor="middle">局部柔顺吸能 · 切口清晰自然</text>
-          <text x="580" y="156" font-size="13.5" fill="#1C1B18">• 局部弯折吸收微小误差，双臂不再互相顶撞</text>
-          <text x="580" y="180" font-size="13.5" fill="#1C1B18">• 读档回放中位漂移仅 <tspan font-weight="700" fill="#14706A">0.001 毫米</tspan>，单臂无法作弊</text>
-          <text x="580" y="204" font-size="13.5" font-weight="700" fill="#14706A">• 收敛快约 3 倍，盲测 97.7%（反超专家 +7.1%）</text>
+          <text x="275" y="244" text-anchor="middle" font-size="12.2" font-weight="700" fill="#B42318">后果：连续训练 1500+ 轮，D4 卡死 12%、上游 D0–D3 全为 0%</text>
+
+          <!-- Right: Good -->
+          <rect x="575" y="10" width="535" height="255" rx="12" fill="#F4FBF7" stroke="#B6DEC9" stroke-width="1.5"/>
+          <text x="591" y="36" font-size="14.5" font-weight="800" fill="#157347">✓ 平滑合爪桥：收紧预开 + 0.04 m/s 慢合 27 步铺平过渡</text>
+          <line x1="615" y1="215" x2="1085" y2="215" stroke="#B7AEA0" stroke-width="1.5"/>
+
+          <rect x="630" y="110" width="68" height="105" rx="5" fill="#236B4E" opacity="0.65"/>
+          <text x="664" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#157347">40mm</text>
+          <text x="664" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">预备位</text>
+
+          <rect x="712" y="128" width="68" height="87" rx="5" fill="#236B4E" opacity="0.78"/>
+          <text x="746" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#157347">36→32</text>
+          <text x="746" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">77 行</text>
+
+          <rect x="794" y="124" width="68" height="91" rx="5" fill="#236B4E" opacity="0.86"/>
+          <text x="828" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#157347">32→28</text>
+          <text x="828" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">82 行</text>
+
+          <rect x="876" y="140" width="68" height="75" rx="5" fill="#236B4E" opacity="0.93"/>
+          <text x="910" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#157347">28→24</text>
+          <text x="910" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">57 行</text>
+
+          <rect x="958" y="72" width="96" height="143" rx="5" fill="#157347"/>
+          <text x="1006" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#157347">24→22mm 夹紧</text>
+          <text x="1006" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF">330 行</text>
+
+          <text x="842" y="244" text-anchor="middle" font-size="12.2" font-weight="700" fill="#157347">效果：沿旧权重热接力（--resume），一次打穿 D4→D0 冲上 93.5%</text>
         </svg>
       </div>
     </div>
 
-    <!-- Card 2: Three Workflow Habits -->
-    <div class="mod-card full">
-      <div class="card-head">
-        <span class="icon-badge p3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        </span>
-        <h3>重点 ② · 搭任务、写专家与看进度的三个高效习惯</h3>
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>主要实现 ①：2 秒起点库双体检脚本（<code>check_bank_health.py</code>）</h3>
+        <p>建库完成、开训前强制跑 2 秒纯 CPU 体检（同时兼容单臂与双臂），三道算法精准拦真断层、零假阳性：</p>
+        <div class="impl-box"><span class="cm"># 体检 1：专家轨迹连续静帧拦截（防 move_linear 触桌/空悬灌爆中段）</span>
+<span class="kw">for</span> traj <span class="kw">in</span> trajectories:
+    disp = ||tcp[t] - tcp[t-1]||_2
+    <span class="kw">if</span> max_consecutive(disp &lt; <span class="num">0.5 mm</span>) &gt; <span class="num">10 步</span>: <span class="kw">flag</span> STATIC_STALL
+
+<span class="cm"># 体检 2：自动识别闭合陡降 + 步距安全 8 mm 分箱（过滤 4 mm 奇偶假阳性）</span>
+<span class="cm"># 原理：Piper X 自由空气合爪步距 = 8.0 mm/step，4 mm 细箱必然隔桶为 0</span>
+cliff = argmax_k (median_grip[D_k] - median_grip[D_(k+1)] &gt;= <span class="num">12 mm</span>)
+<span class="kw">check_1</span>: 每个 <span class="num">8 mm</span> 分箱行数 &gt;= <span class="num">20</span>  <span class="cm"># 实测海绵库 571/53/47/49 → PASS</span>
+<span class="kw">check_2</span>: 排序后相邻指距最大空隙 &lt;= <span class="num">10 mm</span>  <span class="cm"># 拦截真实 15–20 mm 空洞</span>
+
+<span class="cm"># 体检 3：双峰陡崖低重叠预警（抓住“有行但跨分位断崖”的隐形死锁）</span>
+overlap = max(frac(D_k &lt; open-4mm), frac(D_(k+1) &gt; closed+4mm))
+<span class="kw">if</span> overlap &lt; <span class="num">20%</span>: <span class="kw">warn</span> BIMODAL_CLIFF  <span class="cm"># 改专家为 0.04 m/s 平滑合爪桥</span></div>
       </div>
-      <div class="sub3">
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num gold">1</span><h4>开局 10 分钟静态体检</h4></div>
-          <p>写专家前先让所有物体零动作静置 2 秒：位移必须小于 2 毫米、无穿模弹飞、双臂底座留足净空、修改物体质量时惯量同步缩放；程序生成的柔体务必绑定真实物理材质以防视频隐身。</p>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num">2</span><h4>专家到 ~90% 及时收口</h4></div>
-          <p>写专家脚本的目标是为强化学习铺路，宽范围稳定达到 90% 左右且排除硬伤就果断收口；把稳定失败的边角位置列清楚，交给强化学习泛化补齐，绝不为最后 5% 死磕几天。</p>
-        </div>
-        <div class="sub-item">
-          <div class="sub-head"><span class="sub-num p3">3</span><h4>训练巡检严格极简汇报</h4></div>
-          <p>定时查看训练进度时，只列出各阶段“上次 vs 最新”的解锁百分比对照列表；仅在同步更新了汇报页面时再附一个链接，去掉显存、学习率、大段点评等干扰信息，一眼抓重点。</p>
+
+      <div class="card">
+        <h3>主要实现 ②：两段平滑合爪 + 干净直建 + 热接力边界</h3>
+        <ul class="clean-list">
+          <li><b>专家平滑合爪桥写法</b>：先收紧预备开口（物厚 + 小余量，如 <code>40 mm</code> 或薄布 <code>18 mm</code>），用无停滞关节插值直降到位，再以 <code>~0.04 m/s</code> 慢速平滑闭合 20–30 步（不依赖瞬时满速关爪），把过渡态自然铺入相邻分位。</li>
+          <li><b>双臂首建默认 8k–10k 干净库 + <code>augment_held_frac=0.0</code></b>：关掉耗时 28 批的单刚体随机扰动后，建库提速 <b>6.2×</b>（<code>158 min → 25 min</code>），且彻底避免多段切割/柔性杆/布料被单件扰动撕裂。</li>
+          <li><b>修库后热接力 vs 从零重训边界（不再打架）</b>：
+            <br>• <span class="badge b-ok">必用热接力 --resume</span> 仅修复起点库断层/静帧（物理与判据未变），直接继承已通下游权重，立省 5–7 小时；
+            <br>• <span class="badge b-warn">才做从零冷启动</span> 改了物理/判据，且 15 秒反事实探针证实老权重已陷入旧作弊局部盆地。</li>
+        </ul>
+        <div class="bar-chart" style="margin-top:12px;">
+          <div class="bar-row">
+            <div class="bar-name">旧 20k + 30% 持物扰动</div>
+            <div class="bar-track"><div class="bar-fill" style="width:66%;background:#D98276;"></div><span class="bar-val">158 分钟（且易撕裂柔体）</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">新 10k 干净直建 (aug=0)</div>
+            <div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--c1);"></div><span class="bar-val">25 分钟（快 6.2×）</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">3k 全覆盖排坑快库</div>
+            <div class="bar-track"><div class="bar-fill" style="width:3%;background:#4AA57E;"></div><span class="bar-val">3.7 分钟（不缩范围）</span></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="foot-note">数据口径说明：以上全部耗时、吞吐与成功率数据均来自 2026-12-04 至 2026-12-05 双臂锉木边、双臂切线缆、单臂海绵及 36 组 5090/A100 同题实测记录；所有强化学习结果均为严格纯终态成败奖励、零双臂碰撞实测。</div>
-</section>
+    <div class="card mt">
+      <h3>建库关键参数与硬质检对照（单/双臂分离，绝不缩水随机化范围）</h3>
+      <table class="clean">
+        <thead><tr><th>场景</th><th>规模与核心参数</th><th>必须满足的质检底线</th></tr></thead>
+        <tbody>
+          <tr><td><b>双臂排坑快测</b></td><td><code>3,000</code> 行 · <code>ppg=6</code> · <code>augment_held_frac=0.0</code></td><td>保持完整三维初始随机化（位置/朝向/相对位姿/机械臂构型），绝不缩成窄区</td></tr>
+          <tr class="hl"><td><b>双臂正式首建（默认）</b></td><td><code>8,000–10,000</code> 行 · <code>ppg=8–10</code> · <code>augment_held_frac=0.0</code>（长轨 500+ 步可提 <code>ppg=15</code>，短轨多姿提独立轨数）</td><td>① 2 秒体检脚本 PASS；② 轨迹续接 T9 ≥ 90%；③ 10 步恢复漂移 ≤ 5 mm；④ 柔体禁 <code>separate=True</code>；⑤ 核查 <code>train_t0</code> 覆盖 <code>home_200</code></td></tr>
+          <tr><td><b>单臂标准正式库</b></td><td><code>20,000</code> 行 · 开启 MPS 多路分片 + 独立 Home 仅存快照</td><td>复用主线热路径与 2 秒体检，独立种子评测库严格隔离并绑定哈希校验</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-</main>
+  <!-- ======================= TAB 2: STAGE NOISE & RL ======================= -->
+  <section id="panel-rl" class="panel">
+    <div class="sec-head">
+      <div class="sec-icon" style="background:var(--c2-bg);color:var(--c2);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      </div>
+      <div>
+        <h2>第二层 · 分段加噪思路、主要实现与纯稀疏 RL 黄金超参</h2>
+        <p>双臂 14 维动作同时包含「大跨度空手接近」与「毫米级双爪精细接触」。讲透分段加噪的四层实现与两段式纯稀疏冲线，是告别调参玄学的关键。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>核心原理图 ①：为什么必须「分段加噪」？—— 4 阶段双臂动作方差包络与 12D/2D 解耦</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 310" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stage background bands -->
+          <rect x="64" y="34" width="250" height="205" fill="#EEF3FA" opacity="0.65"/>
+          <rect x="314" y="34" width="250" height="205" fill="#F3F7F2" opacity="0.65"/>
+          <rect x="564" y="34" width="250" height="205" fill="#FDF6EB" opacity="0.65"/>
+          <rect x="814" y="34" width="256" height="205" fill="#F7F0F7" opacity="0.65"/>
+
+          <!-- Stage labels -->
+          <text x="189" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#2C4F8C">阶段 1 · reach（空手接近）</text>
+          <text x="189" y="71" text-anchor="middle" font-size="11.2" fill="#4A5D7A">跨度 20–40 cm · 需大胆探索</text>
+
+          <text x="439" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#236B4E">阶段 2 · pregrasp（对准预抓）</text>
+          <text x="439" y="71" text-anchor="middle" font-size="11.2" fill="#3B6352">毫米级对准 · 严防把细柄震飞</text>
+
+          <text x="689" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#B4690E">阶段 3 · grasped_far（持物协同）</text>
+          <text x="689" y="71" text-anchor="middle" font-size="11.2" fill="#7D5623">双臂闭链搬运 · 必须纯白噪稳夹</text>
+
+          <text x="942" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#7B3F7B">阶段 4 · near（终态插配/收手）</text>
+          <text x="942" y="71" text-anchor="middle" font-size="11.2" fill="#633D63">亚厘米落位撤爪 · 极低抖动收口</text>
+
+          <!-- Axes -->
+          <line x1="64" y1="239" x2="1078" y2="239" stroke="#8C8375" stroke-width="1.5"/>
+          <line x1="64" y1="82" x2="64" y2="239" stroke="#8C8375" stroke-width="1.5"/>
+          <!-- Y ticks: std 0.50->92, 0.30->152, 0.20->182, 0.08->218 -->
+          <text x="56" y="96" text-anchor="end" font-size="11" fill="#767065">0.50</text>
+          <text x="56" y="156" text-anchor="end" font-size="11" fill="#767065">0.30</text>
+          <text x="56" y="186" text-anchor="end" font-size="11" fill="#767065">0.20</text>
+          <text x="56" y="222" text-anchor="end" font-size="11" fill="#767065">0.08</text>
+          <line x1="64" y1="152" x2="1070" y2="152" stroke="#DCD5C8" stroke-dasharray="4 4"/>
+          <line x1="64" y1="182" x2="1070" y2="182" stroke="#DCD5C8" stroke-dasharray="4 4"/>
+
+          <!-- Bad global line -->
+          <line x1="72" y1="98" x2="1062" y2="98" stroke="#D9534F" stroke-width="2.2" stroke-dasharray="7 5"/>
+          <rect x="646" y="80" width="402" height="24" rx="6" fill="#FEF3F2" stroke="#F0C5BF"/>
+          <text x="847" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B42318">✗ 全局一刀切大噪声：到 pregrasp/持物段抖飞物体（实测 69% 空夹）</text>
+
+          <!-- 12D Motion std envelope (Blue) -->
+          <path d="M 80 128 L 295 134 L 340 162 L 545 168 L 590 176 L 795 190 L 840 214 L 1055 218"
+                fill="none" stroke="#2C4F8C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 2D Gripper std envelope (Orange) -->
+          <path d="M 80 172 L 295 176 L 340 194 L 545 198 L 590 202 L 795 206 L 840 212 L 1055 214"
+                fill="none" stroke="#B4690E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Annotated badges on curves -->
+          <circle cx="189" cy="131" r="5" fill="#2C4F8C"/>
+          <text x="189" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C4F8C">运动 std: 0.22–0.45</text>
+
+          <circle cx="439" cy="165" r="5" fill="#2C4F8C"/>
+          <text x="439" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C4F8C">下限 ≤ 0.16–0.22</text>
+
+          <circle cx="689" cy="183" r="5" fill="#2C4F8C"/>
+          <text x="689" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C4F8C">上限压至 0.26–0.30</text>
+
+          <circle cx="942" cy="216" r="5" fill="#2C4F8C"/>
+          <text x="942" y="205" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C4F8C">终态收紧 0.08</text>
+
+          <circle cx="439" cy="196" r="4.5" fill="#B4690E"/>
+          <text x="439" y="232" text-anchor="middle" font-size="11.2" font-weight="700" fill="#B4690E">2D 双爪独立解耦锁低：min 0.12–0.14 / max 0.16–0.24（永远纯白噪）</text>
+
+          <!-- Gated AR callout bar -->
+          <rect x="68" y="256" width="490" height="38" rx="8" fill="#EEF3FA" stroke="#BDD0EC"/>
+          <text x="313" y="279" text-anchor="middle" font-size="12" font-weight="700" fill="#2C4F8C">仅极小远距目标空手卡死时按需开「门控 AR(0.90)」持续推进探索</text>
+          <rect x="568" y="256" width="500" height="38" rx="8" fill="#EDF8F2" stroke="#B4DCCB"/>
+          <text x="818" y="279" text-anchor="middle" font-size="12" font-weight="700" fill="#157347">双爪一旦闭合 &lt; grip_closed_phase_m → 瞬间自动切回纯白噪 + 重置 AR 记忆</text>
+        </svg>
+      </div>
+      <p class="caption">14 维双臂动作拆分为 12 维运动 [0..5, 7..12] 与 2 维双爪 [6, 13]，按阶段各自演进探索方差，彻底消除“上游探不到、下游抓不稳”的根本矛盾。</p>
+    </div>
+
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>实现拆解 ① · 按阶段独立 <code>log_std</code> 与 12D/2D 解耦截断</h3>
+        <p>为什么不能共用一行 <code>log_std</code>？因为训练初期上游 <code>reach</code> 回合持续拿不到奖励，策略梯度会不断拉大全局方差，连带把下游已收敛的 <code>grasped_far / near</code> 全部吹散。</p>
+        <div class="impl-box"><span class="cm"># 1) 按起点类型独立参数化（--per_type_std，已在 main）</span>
+log_std = Parameter(shape=(len(RESET_TYPES), <span class="num">14</span>))
+rtype   = round(priv[:, <span class="num">2</span>] * RESET_TYPE_SCALE)  <span class="cm"># 0..N-1</span>
+std     = maximum(log_std[rtype].exp(), floor_by_type[rtype])
+
+<span class="cm"># 2) 12D 运动 vs 2D 夹爪完全解耦截断（_clamp_log_std，防互相覆盖）</span>
+MOTION = (<span class="num">0,1,2,3,4,5, 7,8,9,10,11,12</span>)  <span class="cm"># 左/右臂 6D 位姿</span>
+GRIP   = (<span class="num">6, 13</span>)                        <span class="cm"># 左/右夹爪开合</span>
+<span class="kw">for</span> t <span class="kw">in</span> RESET_TYPES:
+    log_std[t, MOTION].clamp_(log(<span class="num">0.05</span>), log(max_std_type[t]))
+    log_std[t, GRIP  ].clamp_(log(<span class="num">0.05</span>), log(max_grip_std_type[t]))</div>
+      </div>
+
+      <div class="card">
+        <h3>实现拆解 ② · 门控时间相关噪声（Gated AR）与防饱和正则</h3>
+        <p><b>默认 100% 用纯白噪声</b>。仅当极小目标（如 5 mm 眼镜鼻梁、细扫把柄）远距空手死锁时，才启用「门控 AR」——通过实时监测双爪宽度实现<b>闭爪自动断电</b>：</p>
+        <div class="impl-box"><span class="cm"># 门控 AR 核心实现（effective_reset_type，每步零人工切换）</span>
+both_closed = (proprio[:, <span class="num">27</span>] &lt; thr) &amp; (proprio[:, <span class="num">62</span>] &lt; thr)
+<span class="kw">if</span> open_start &amp; both_closed:
+    rtype = GRASPED_FAR          <span class="cm"># 闭爪瞬间切换至持物阶段规则</span>
+use_ar = rtype <span class="kw">in</span> (<span class="ok">"reach"</span>, <span class="ok">"pregrasp"</span>)
+eps    = where(use_ar, ar_noise(rho=<span class="num">0.90</span>), white_noise)
+eps[:, [<span class="num">6, 13</span>]] = white_noise    <span class="cm"># 左右夹爪永远保持纯白噪</span>
+ar_noise.reset(mask=~use_ar)     <span class="cm"># 离开空手段立即清零 AR 惯性</span>
+
+<span class="cm"># 动作防饱和正则（--bound_coef 0.05–0.35，首轮必开）</span>
+bound_loss = ((mu.abs() - <span class="num">1.0</span>).clamp(min=<span class="num">0.0</span>) ** <span class="num">2</span>).mean()
+total_loss += bound_coef * bound_loss  <span class="cm"># 防 |mu| 漂至 ±3 被焊死</span></div>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h3>核心原理图 ②：纯稀疏「两段式冲线」策略（破壁段 vs 全约束收口段）</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 278" xmlns="http://www.w3.org/2000/svg">
+          <rect x="44" y="20" width="530" height="214" rx="10" fill="#EEF3FA" opacity="0.6"/>
+          <rect x="582" y="20" width="490" height="214" rx="10" fill="#EDF8F2" opacity="0.72"/>
+          <text x="309" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="#2C4F8C">阶段 A · 破壁段（1000–1200 轮）</text>
+          <text x="309" y="60" text-anchor="middle" font-size="11.5" fill="#4A5D7A">--train_no_fail_types reach（放宽空手轻碰）+ 适度探索底 → 打穿全分位</text>
+          <text x="827" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="#157347">阶段 B · 全失败约束收口段（600–800 轮）</text>
+          <text x="827" y="60" text-anchor="middle" font-size="11.5" fill="#2B5E44">撤销 train_no_fail_types + max_std=0.30/grip=0.24 + 低 LR 余弦精修</text>
+
+          <line x1="64" y1="226" x2="1055" y2="226" stroke="#8C8375" stroke-width="1.5"/>
+          <line x1="64" y1="74" x2="64" y2="226" stroke="#8C8375" stroke-width="1.5"/>
+          <line x1="64" y1="90" x2="1055" y2="90" stroke="#157347" stroke-width="1.3" stroke-dasharray="5 4"/>
+          <text x="155" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#157347">90%+ 验收冲刺线</text>
+          <text x="56" y="94" text-anchor="end" font-size="11" fill="#767065">90%</text>
+          <text x="56" y="138" text-anchor="end" font-size="11" fill="#767065">60%</text>
+          <text x="56" y="182" text-anchor="end" font-size="11" fill="#767065">30%</text>
+          <text x="56" y="229" text-anchor="end" font-size="11" fill="#767065">0%</text>
+
+          <path d="M 76 222 C 180 220, 250 200, 340 166 C 430 132, 500 120, 574 115 C 660 112, 740 96, 830 84 C 885 78, 920 77, 960 77"
+                fill="none" stroke="#2C4F8C" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="574" cy="115" r="6" fill="#B4690E"/>
+          <rect x="444" y="128" width="256" height="40" rx="8" fill="#FFF" stroke="#ECD0A8"/>
+          <text x="572" y="145" text-anchor="middle" font-size="11.8" font-weight="700" fill="#B4690E">平台切换点（65%–75%）</text>
+          <text x="572" y="161" text-anchor="middle" font-size="11" fill="#4A463E">--resume + --override_lr --lr 1.2e-4</text>
+
+          <circle cx="960" cy="77" r="6.5" fill="#157347"/>
+          <rect x="875" y="100" width="170" height="26" rx="7" fill="#FFF" stroke="#B4DCCB"/>
+          <text x="960" y="117" text-anchor="middle" font-size="12" font-weight="800" fill="#157347">93.5%–99.5% 稳态收口</text>
+
+          <text x="309" y="256" text-anchor="middle" font-size="12" fill="#4A463E">若连续 2 次停滞：停训跑 3 分钟三把 X 光，绝不硬堆步数</text>
+          <text x="827" y="256" text-anchor="middle" font-size="12" fill="#4A463E">撤销跳过约束后，确定性评测漂移迅速消除，分数直冲 90%+</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h3>分物理族纯稀疏 PPO 黄金超参速查表（均经实测过线验证）</h3>
+      <table class="clean">
+        <thead>
+          <tr><th>超参 / 开关</th><th>刚体精密操作（默认）</th><th>1D 柔性杆线（XPBD）</th><th>极小远距目标（门控 AR）</th><th>第二阶段收口精修</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>学习率与调度</b></td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>2.5e-4 → 2e-5</code> cosine</td><td><code>--override_lr --lr 1.2e-4</code> → <code>1.5e-5</code></td></tr>
+          <tr><td><b>动作防饱和 <code>bound_coef</code></b></td><td><code>0.12</code>（高阻 <code>0.20–0.35</code>）</td><td><code>0.10</code></td><td><code>0.15</code></td><td>保持原值（<code>0.10–0.30</code>）</td></tr>
+          <tr><td><b>分段方差上限</b></td><td><code>max_std=0.45</code><br><code>max_grip_std=0.24</code></td><td><code>max_std=0.45</code><br><code>max_grip_std=0.22</code></td><td>空手 <code>0.48</code> / 持物压 <code>0.26</code><br>持物爪压 <code>0.16–0.18</code></td><td><b>收紧 <code>max_std=0.30</code><br><code>max_grip_std=0.24</code></b></td></tr>
+          <tr><td><b>分段下限 <code>min_std_type</code></b></td><td><code>reach:0.22, pregrasp:0.16</code><br><code>grasped/near:0.08</code><br><code>min_grip_std=0.12</code></td><td><code>reach:0.25, pregrasp:0.22</code><br><code>grasped/near:0.08</code><br><code>min_grip_std=0.14</code></td><td>同左；严禁拉高 <code>pregrasp</code> ≥ 0.28</td><td><code>min_std=0.08</code><br>低熵 <code>1.5e-4</code></td></tr>
+          <tr><td><b>探索噪声与熵</b></td><td>100% <code>white</code> · <code>ent=2.5e-4</code></td><td>100% <code>white</code> · <code>ent=4e-4</code></td><td>空手 <code>AR(0.90)</code>，闭爪 <code>&lt;15–45mm</code> 自动切 <code>white</code></td><td>100% <code>white</code> · <code>ent=1.5e-4</code></td></tr>
+          <tr><td><b>滑窗 / 特权 / 容错</b></td><td><code>sgs=5</code> · <code>fine=100</code> · <code>aux=0.15</code><br><code>no_fail=reach</code></td><td><code>sgs=15</code> · <code>fine=100</code> · <code>aux=0.15</code><br><code>no_fail=reach</code></td><td><code>sgs=5</code> + <code>point_focus_boxes</code><br><code>aux=0.20</code></td><td><b><code>train_no_fail_types=""</code></b><br>（恢复全物理失败约束）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card mt">
+      <h3>1500 步止损纪律与「三把 X 光手术刀」（严禁凭直觉盲目续训）</h3>
+      <div class="step-strip">
+        <div class="step-box">
+          <span class="step-num" style="background:var(--c2);">1</span>
+          <h4>刀 1 · 确定性 vs 采样</h4>
+          <p>若两者差 30%–50%，不是策略没学会，而是探索噪声或学习率过大导致采样手抖，立刻转收口降方差。</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num" style="background:var(--c1);">2</span>
+          <h4>刀 2 · 分位 vs 起点子态</h4>
+          <p>按分位拆成败并与合爪指距/子模态比对：若所有噪声模式都卡死同一批行，必是起点库过渡断层。</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num" style="background:var(--c3);">3</span>
+          <h4>刀 3 · 15 秒反事实探针</h4>
+          <p>从卡点手动辅助推 10 步看能否 100% 通关：若物理本可通但策略反方向走，证实陷入作弊盆地，需冷重启。</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num" style="background:var(--danger);">4</span>
+          <h4>常见反面坑</h4>
+          <p>① 续训漏写布尔开关 <code>--override_lr</code> 导致学习率卡底；② 跨题照抄判据未扣专家预抬偏移量，反杀 80%+ 正常动作。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TAB 3: GPU ACCEL ======================= -->
+  <section id="panel-perf" class="panel">
+    <div class="sec-head">
+      <div class="sec-icon" style="background:var(--c3-bg);color:var(--c3);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div>
+        <h2>第三层 · 显卡加速实现、36 组跨架构实测与并发排班</h2>
+        <p>为什么高端 32G/80G 显卡默认只跑出 35%–44% 利用率？用代码级零同步 + PhysX 扩容 + 分卡架构配方，把吞吐打到 3.5×。</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>代码级加速实现 ①：消除每轮 ~592 次 GPU→CPU 同步气泡</h3>
+        <p>逐行剖析训练热路径发现：默认每轮更新在 minibatch 循环内反复调用 <code>float(loss)</code> / <code>bool(mask.any())</code> 强制 CPU 等 GPU，造成大量空闲气泡。</p>
+        <div class="impl-box"><span class="cm"># 1) 采样：预分配 (T,B) GPU 块 + 设备端累积奖励（省 32 次同步）</span>
+obs_slab[k][t].copy_(obs[k])      <span class="cm"># 消除 torch.stack 反复分配</span>
+rew_acc += rew.mean(float64) / T  <span class="cm"># 末次单次 .item() 回读</span>
+
+<span class="cm"># 2) 更新：设备端累积 5 项标量，末次单次 .tolist()（省 560 次同步）</span>
+pi_acc += pi_loss.detach().double()
+scalars = stack([pi_acc, v_acc, kl_acc, aux_acc, bnd_acc]).cpu().tolist()
+
+<span class="cm"># 3) bf16_full（推理+更新一致）+ Fused Adam + 分卡 torch.compile</span>
+<span class="cm"># A100(sm_80) 开 compile (+28.8%)；5090(sm_120) 必关 (-9%)</span></div>
+      </div>
+
+      <div class="card">
+        <h3>代码级加速实现 ②：大并发 PhysX 自动扩容 + 锁死分区数</h3>
+        <p>默认物理缓冲按 512–1024 环境写死，直接拉到 2048/4096 环境会静默触发接触缓冲溢出（A11 报废）。同时实测改大分区数反而变慢：</p>
+        <div class="impl-box"><span class="cm"># num_envs &gt; 1024 按 2 的幂等比放大 7 项 PhysX 缓冲（A11 = 0）</span>
+<span class="kw">if</span> num_envs &gt; <span class="num">1024</span>:
+    r = num_envs / <span class="num">1024.0</span>
+    p.gpu_max_num_partitions = <span class="num">1</span>  <span class="cm"># 改 8 实测掉速 -14%</span>
+    p.gpu_max_rigid_contact_count   = pow2_ceil(c0 * r)
+    p.gpu_max_rigid_patch_count     = pow2_ceil(p0 * r)
+    p.gpu_found_lost_pairs_capacity = pow2_ceil(f0 * r)
+    p.gpu_heap_capacity             = pow2_ceil(h0 * min(r, <span class="num">4</span>))
+    p.gpu_collision_stack_size      = pow2_ceil(s0 * min(r, <span class="num">2</span>))</div>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h3>并发机理图解：单任务半载 vs 无共享硬塞撞车 vs 双路 CUDA MPS 满载</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 198" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="350" height="176" rx="12" fill="#FBF9F5" stroke="#E4DDD0"/>
+          <text x="26" y="36" font-size="13.8" font-weight="800" fill="#4A463E">① 单任务默认 1024 环境（半载空转）</text>
+          <rect x="26" y="56" width="318" height="36" rx="7" fill="#EFECE5"/>
+          <rect x="28" y="58" width="52" height="32" rx="5" fill="#2C4F8C"/><text x="54" y="78" text-anchor="middle" font-size="11" fill="#FFF" font-weight="700">算</text>
+          <rect x="128" y="58" width="52" height="32" rx="5" fill="#2C4F8C"/><text x="154" y="78" text-anchor="middle" font-size="11" fill="#FFF" font-weight="700">算</text>
+          <rect x="228" y="58" width="52" height="32" rx="5" fill="#2C4F8C"/><text x="254" y="78" text-anchor="middle" font-size="11" fill="#FFF" font-weight="700">算</text>
+          <text x="104" y="78" text-anchor="middle" font-size="10.5" fill="#9A9182">气泡</text>
+          <text x="204" y="78" text-anchor="middle" font-size="10.5" fill="#9A9182">气泡</text>
+          <text x="26" y="122" font-size="12.5" fill="#4A463E">• 5090 利用率仅 <tspan font-weight="800" fill="#1C1B18">44%</tspan> · 显存 4.4 / 32 GB</text>
+          <text x="26" y="146" font-size="12.5" fill="#4A463E">• 吞吐 4,791 FPS（过半算力白白闲置）</text>
+
+          <rect x="382" y="10" width="350" height="176" rx="12" fill="#FFF8F7" stroke="#F0C5BF"/>
+          <text x="398" y="36" font-size="13.8" font-weight="800" fill="#B42318">② 不开 MPS 裸堆 3+ 进程（最慢！）</text>
+          <rect x="398" y="56" width="318" height="36" rx="7" fill="#FEF0EE"/>
+          <rect x="400" y="58" width="36" height="32" rx="4" fill="#D9534F"/><text x="418" y="78" text-anchor="middle" font-size="10.5" fill="#FFF">A</text>
+          <rect x="440" y="58" width="24" height="32" rx="3" fill="#E6B8B3"/><text x="452" y="78" text-anchor="middle" font-size="9.5" fill="#7A3631">切</text>
+          <rect x="468" y="58" width="36" height="32" rx="4" fill="#B4690E"/><text x="486" y="78" text-anchor="middle" font-size="10.5" fill="#FFF">B</text>
+          <rect x="508" y="58" width="24" height="32" rx="3" fill="#E6B8B3"/><text x="520" y="78" text-anchor="middle" font-size="9.5" fill="#7A3631">切</text>
+          <rect x="536" y="58" width="36" height="32" rx="4" fill="#7B3F7B"/><text x="554" y="78" text-anchor="middle" font-size="10.5" fill="#FFF">C</text>
+          <rect x="576" y="58" width="24" height="32" rx="3" fill="#E6B8B3"/><text x="588" y="78" text-anchor="middle" font-size="9.5" fill="#7A3631">切</text>
+          <text x="398" y="122" font-size="12.5" fill="#7A3631">• 频繁硬件上下文切换，实测拖慢 <tspan font-weight="800" fill="#B42318">2.7×</tspan></text>
+          <text x="398" y="146" font-size="12.5" fill="#7A3631">• 严禁不开 MPS 并发，单卡绝不塞 3+ 路</text>
+
+          <rect x="754" y="10" width="356" height="176" rx="12" fill="#F4FBF7" stroke="#B6DEC9"/>
+          <text x="770" y="36" font-size="13.8" font-weight="800" fill="#157347">③ 2 路 CUDA MPS + 大批量（帕累托最优）</text>
+          <rect x="770" y="56" width="324" height="36" rx="7" fill="#DCEFE4"/>
+          <rect x="772" y="58" width="52" height="32" rx="4" fill="#236B4E"/><text x="798" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务A</text>
+          <rect x="826" y="58" width="52" height="32" rx="4" fill="#2C4F8C"/><text x="852" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务B</text>
+          <rect x="880" y="58" width="52" height="32" rx="4" fill="#236B4E"/><text x="906" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务A</text>
+          <rect x="934" y="58" width="52" height="32" rx="4" fill="#2C4F8C"/><text x="960" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务B</text>
+          <rect x="988" y="58" width="52" height="32" rx="4" fill="#236B4E"/><text x="1014" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务A</text>
+          <rect x="1042" y="58" width="50" height="32" rx="4" fill="#2C4F8C"/><text x="1067" y="78" text-anchor="middle" font-size="10.5" fill="#FFF" font-weight="700">任务B</text>
+          <text x="770" y="122" font-size="12.5" fill="#157347">• 两任务互补填满空闲核，利用率 <tspan font-weight="800">76%–95%</tspan></text>
+          <text x="770" y="146" font-size="12.5" fill="#157347">• 总吞吐飙至 <tspan font-weight="800">3.48×–3.54×</tspan>，显存仍留余量</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>RTX 5090 32G 实测吞吐（单比例尺，17 组全过）</h3>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-name">单跑 1024/mb=16（基线）</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:#A8A196;"></div><span class="bar-val">4,791 FPS (1.00×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">单跑 2048/mb=16（免改）</div><div class="bar-track"><div class="bar-fill" style="width:27%;background:#3B7EA1;"></div><span class="bar-val">7,670 FPS (1.60×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">单跑 4096/mb=32（独跑）</div><div class="bar-track"><div class="bar-fill" style="width:36%;background:#2C4F8C;"></div><span class="bar-val">10,285 FPS (2.15×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">2路 MPS · 2×2048（主力）</div><div class="bar-track"><div class="bar-fill" style="width:40%;background:#236B4E;"></div><span class="bar-val">11,355+ FPS (2.37×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">2路 MPS · 2×4096（峰值）</div><div class="bar-track"><div class="bar-fill" style="width:56%;background:#B84A27;"></div><span class="bar-val">16,667 FPS (3.48×)</span></div></div>
+        </div>
+        <p class="caption">反例：5090 用 mb=64 更新占时飙到 60% 仅 7,632 FPS；开 torch.compile 反而倒退 -9%。</p>
+      </div>
+
+      <div class="card">
+        <h3>A100 80G 实测吞吐（单比例尺，19 组全过）</h3>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-name">单跑 1024/mb=16（基线）</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:#A8A196;"></div><span class="bar-val">3,957 FPS (1.00×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">单跑 2048/mb=16（免改）</div><div class="bar-track"><div class="bar-fill" style="width:26%;background:#3B7EA1;"></div><span class="bar-val">6,129 FPS (1.55×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">单跑 4096 + 去同步编译</div><div class="bar-track"><div class="bar-fill" style="width:43%;background:#2C4F8C;"></div><span class="bar-val">10,484 FPS (2.65×)</span></div></div>
+          <div class="bar-row"><div class="bar-name">2路 MPS · 2×2048（主力）</div><div class="bar-track"><div class="bar-fill" style="width:43%;background:#236B4E;"></div><span class="bar-val">10,452 FPS (93.7%)</span></div></div>
+          <div class="bar-row"><div class="bar-name">2路 MPS · 2×4096（峰值）</div><div class="bar-track"><div class="bar-fill" style="width:56%;background:#B4690E;"></div><span class="bar-val">13,990 FPS (3.54×)</span></div></div>
+        </div>
+        <p class="caption">反例：单卡硬塞 3 路 MPS（12,533 FPS）反而不如 2×4096；PhysX 分区改 8 倒退 -14%。</p>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h3>分卡防踩坑配置表 + 排班与中转分工</h3>
+      <table class="clean">
+        <thead><tr><th>显卡类型</th><th>首选配置（保单批 4096）</th><th>关键加速开关</th><th>严禁踩的坑</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><b>RTX 5090 (32G)</b></td><td>独跑 <code>2048/16</code> 或 <code>4096/32</code>；2 路 MPS <code>2×1024/16</code>、<code>2×2048/16</code>、<code>2×4096/32</code></td><td>冷启动快 5×（6–14s），最适合快速调参与双路并跑</td><td><b>禁 <code>mb=64</code></b>（撞发射墙）；<b>禁开 <code>torch.compile</code></b>（-9%）</td></tr>
+          <tr class="hl"><td><b>A100 (80G 无头)</b></td><td><code>2048/16</code> 或 <code>4096/32</code>；2 路 MPS <code>2×2048</code> / <code>2×4096</code>（仅占 24.7/80G）</td><td><b>强推零同步 + <code>bf16_full</code> + <code>torch.compile</code>（+28.8%）</b></td><td>无光追核禁渲染；每卡 MPS 客户端必设 <code>CUDA_VISIBLE_DEVICES=0</code></td></tr>
+          <tr><td><b>RTX 4090 (24G)</b></td><td>首选多视角 RTX 视频渲染；空闲时单卡独占 <code>1024/16</code></td><td>导小轨迹文件过来 30–70 秒出片</td><td>24G 显存不强塞 2 路重训练</td></tr>
+        </tbody>
+      </table>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="callout green"><b>qll_gpu_queue.py 自动排班 + CUDA MPS：</b>三台主力机统一走 <code>qll_gpu_queue.py submit --mode mps</code>，常驻守护每 5 秒巡检接力；自动避让同机同事卡，并为 A100 每卡 MPS 客户端自动注入 <code>CUDA_VISIBLE_DEVICES=0</code>。</div>
+        <div class="callout"><b>大批量超参缩放与渲染分工：</b>初期破冰优先 <code>2×1024</code> 或 <code>2048/16</code>（<code>lr×1.0–1.1, iters×0.65</code>），中后期用 <code>4096/32</code>（<code>lr×1.15–1.2, iters×0.45</code>）。4×A100 无光追核心只跑无头仿真与大并发训练；在训练卡就地导出 ~3 MB <code>traces.pt</code>，经 GitHub 中转到实验室 4090 节点 30–70 秒出片；>50 MB 权重/起点库走 Hugging Face 镜像中转。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TAB 4: PHYSICS & GATES ======================= -->
+  <section id="panel-physics" class="panel">
+    <div class="sec-head">
+      <div class="sec-icon" style="background:var(--c4-bg);color:var(--c4);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div>
+        <h2>第四层 · 开局物理体检、防作弊判据与验收把关</h2>
+        <p>把物理暗礁和判据漏洞挡在写专家之前，用双遍录屏守住验收底线；同时清晰划清「公用任务经验」与「通用模块贡献」边界。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>核心原理图：开工前 10 分钟物理体检 + 防作弊判据闭环（挡住 70% 推倒重来）</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 232" xmlns="http://www.w3.org/2000/svg">
+          <!-- Gate A -->
+          <rect x="10" y="12" width="260" height="206" rx="12" fill="#F7F0F7" stroke="#D7BBD7" stroke-width="1.5"/>
+          <rect x="24" y="24" width="84" height="22" rx="11" fill="#7B3F7B"/>
+          <text x="66" y="39" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFF">体检 1 · 静置</text>
+          <text x="24" y="68" font-size="14" font-weight="800" fill="#1C1B18">64 环境 t=0 静置 2s</text>
+          <text x="24" y="92" font-size="12" fill="#4A463E">• 自由物体位移 &lt; 2 mm</text>
+          <text x="24" y="112" font-size="12" fill="#4A463E">• 倾角变化 &lt; 1° · 0 穿模</text>
+          <text x="24" y="132" font-size="12" fill="#4A463E">• 改质量同步等比缩惯量</text>
+          <text x="24" y="152" font-size="12" fill="#4A463E">• 滑槽用解析立方体防弹跳</text>
+          <rect x="24" y="172" width="232" height="32" rx="7" fill="#FFF" stroke="#D7BBD7"/>
+          <text x="140" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7B3F7B">曾提前消灭 31% 开局穿模弹飞</text>
+
+          <!-- Gate B -->
+          <rect x="290" y="12" width="260" height="206" rx="12" fill="#EEF3FA" stroke="#BDD0EC" stroke-width="1.5"/>
+          <rect x="304" y="24" width="84" height="22" rx="11" fill="#2C4F8C"/>
+          <text x="346" y="39" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFF">体检 2 · 净空</text>
+          <text x="304" y="68" font-size="14" font-weight="800" fill="#1C1B18">双底座净空与点云视野</text>
+          <text x="304" y="92" font-size="12" fill="#4A463E">• 双底座净空 ≥ 0.15 m (OK)</text>
+          <text x="304" y="112" font-size="12" fill="#4A463E">• 扫推前查 USD 2–3mm 钝阶</text>
+          <text x="304" y="132" font-size="12" fill="#4A463E">• 小槽口加 point_focus_boxes</text>
+          <text x="304" y="152" font-size="12" fill="#4A463E">• 柔性件锚定角点 + 绑 PBR</text>
+          <rect x="304" y="172" width="232" height="32" rx="7" fill="#FFF" stroke="#BDD0EC"/>
+          <text x="420" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C4F8C">书架净空修正：可行率 +34.9%</text>
+
+          <!-- Gate C -->
+          <rect x="570" y="12" width="260" height="206" rx="12" fill="#FDF6EB" stroke="#ECD0A8" stroke-width="1.5"/>
+          <rect x="584" y="24" width="84" height="22" rx="11" fill="#B4690E"/>
+          <text x="626" y="39" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFF">体检 3 · 判据</text>
+          <text x="584" y="68" font-size="14" font-weight="800" fill="#1C1B18">防作弊与失败线重标定</text>
+          <text x="584" y="92" font-size="12" fill="#4A463E">• 异形容器按真内腔裁切</text>
+          <text x="584" y="112" font-size="12" fill="#4A463E">• 邻物防平推挤出 + 双爪撤离</text>
+          <text x="584" y="132" font-size="12" fill="#4A463E">• 失败线 = 合法极值 × 2.5–3×</text>
+          <text x="584" y="152" font-size="12" fill="#4A463E">• 跨题必扣专家主动预抬偏移</text>
+          <rect x="584" y="172" width="232" height="32" rx="7" fill="#FFF" stroke="#ECD0A8"/>
+          <text x="700" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B4690E">堵死下游捷径能反通上游死墙</text>
+
+          <!-- Gate D -->
+          <rect x="850" y="12" width="260" height="206" rx="12" fill="#EEF7F3" stroke="#B4DCCB" stroke-width="1.5"/>
+          <rect x="864" y="24" width="84" height="22" rx="11" fill="#236B4E"/>
+          <text x="906" y="39" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFF">验收 4 · 录屏</text>
+          <text x="864" y="68" font-size="14" font-weight="800" fill="#1C1B18">256 局无偏 + 双遍录屏</text>
+          <text x="864" y="92" font-size="12" fill="#4A463E">• 独立种子 256 局无偏评测</text>
+          <text x="864" y="112" font-size="12" fill="#4A463E">• 定向录 2 成功 + 1–2 失败</text>
+          <text x="864" y="132" font-size="12" fill="#4A463E">• 打印失败逐谓词连续残差</text>
+          <text x="864" y="152" font-size="12" fill="#4A463E">• 校验非黑帧 + 人工审片</text>
+          <rect x="864" y="172" width="232" height="32" rx="7" fill="#FFF" stroke="#B4DCCB"/>
+          <text x="980" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#236B4E">先看多视角视频，再信 99% 分数</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="callout plum mt">
+      <b>边界说明 · 公用任务经验 vs 项目通用模块贡献：</b>本手册聚焦双臂任务的构建、建库、分段加噪、纯稀疏 RL 超参与验收等<b>公用任务经验</b>；
+      弹性体 / 1D 柔性杆 / 刚体切割等底层物理求解器改动，以及框架级门控 AR、零同步训练热路径、通用体检工具等跨任务底层代码，属于独立推进的 <b>a2r 通用模块贡献</b>（按独立通用 PR 评审合入主线，不混入普通任务经验）。
+    </div>
+
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>开工前 10 分钟物理与视觉体检（防 3 大暗礁）</h3>
+        <ul class="clean-list">
+          <li><b>64 环境零动作静置 2 秒</b>：自由物体位移必须 <code>&lt; 2 mm</code>、倾角 <code>&lt; 1°</code>、0 穿模弹飞（曾提前揪出书架 4.8 mm 重叠导致的 31% 开局自爆）。</li>
+          <li><b>双底座净空 ≥ 0.15 m 硬门禁</b>：写专家前先出工作区净空图，报 WARN 必须先外推放置扇区（实测把可行率从 57.8% 拉升到 92.7%）。</li>
+          <li><b>四大常见物理坑一次排查</b>：① 改 <code>mass</code> 必同步等比缩惯量；② 导轨/滑槽禁留细长三角片（改解析立方体）；③ 扫推类先查 2–3 mm 钝阶；④ 程序化柔性几何进入 RTX 渲染必绑 <code>UsdPreviewSurface</code> 材质并开渲染开关，小槽口加 <code>point_focus_boxes</code> 定向加密点云。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>防作弊判据设计 4 条铁律（零过程限速 · 纯物理结果）</h3>
+        <ul class="clean-list">
+          <li><b>异形容器真内腔裁切</b>：禁粗放矩形盒留空角，按真实轮廓（如后壁椭圆）加高度/静止速度下限，彻底堵死“空套桌面静止物”。</li>
+          <li><b>密集场景防附带破坏</b>：不能只限倾角（平推 80 mm 倾角可仅 0°）；标配「沿开口轴挤出量 + 3D 漂移 + 倾角 + 双爪撤离」。</li>
+          <li><b>失败线按合法极值 2.5–3× 标定（必扣专家预抬偏移）</b>：跨题复用稳持判据时，先减去双臂让空间吃掉的固定偏移，再留 ≥ 60–80 mm 探索余量，避免正常完成反被误杀。</li>
+          <li><b>堵死下游捷径能反通上游死墙</b>：托盘补上零误杀的 <code>dropped_off_mat</code> 堵死贴桌滑行后，此前连卡 500 轮的上游 43 分钟直接打穿。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2 mt">
+      <div class="card">
+        <h3>专家收口与 Gate ④ 双遍录屏验收</h3>
+        <ul class="clean-list">
+          <li><b>专家宽域 ~90% 即收口</b>（0 互撞、p95 ≤ 30s、随机 0%），读档后依赖接触传感器必补 2–3 帧稳态等待，容器沿前先垂直抬升留 ≥ 50 mm 水平跑道。</li>
+          <li><b>双遍录屏法</b>：98%+ 高分下随机录前几局几乎看不到失败；先跑完 256 局无偏评测拿成败索引，第二遍定向渲染 <b>2 条代表性成功 + 1–2 条真实失败/超时</b>的三机位视频，校验非黑帧并自动打印每条失败的逐谓词残差，亲自审片确认零作弊。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>过程管理与极简巡检习惯</h3>
+        <ul class="clean-list">
+          <li><b>单任务并发硬红线</b>：每个任务最多同时跑 <b>2 个实验</b>（1 主力 + 1 对照），胜出路线明确后立即停旧线清孤儿释放卡位。</li>
+          <li><b>建库即出专家片、全程维护单页报告</b>：避免最后补拍返工；工程验收报告与省流汇报各司其职，推送中转仓一律隔离令牌。</li>
+          <li><b>训练巡检汇报极简</b>：每 30 分钟巡检只报「最新 vs 上次」解锁进度百分比对照（有更新报告再附 1 个地址），不堆砌显存/帧率/点评废话，异常才附一句。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    双臂仿真与纯稀疏强化学习：核心机制、主要实现与加速实战总结 · 单文件离线可读（零外网依赖） · 2026-12-06
+  </footer>
+</div>
 
 <script>
-(() => {
-  "use strict";
-  const btns = [...document.querySelectorAll(".tab-btn")];
-  const panes = [...document.querySelectorAll("section.pane")];
-  const toggleAll = document.getElementById("toggleAll");
-  let showAll = false;
-
-  function activate(tabId, updateHash = true) {
-    if (!panes.some(p => p.id === tabId)) tabId = "overview";
-    if (showAll) {
-      showAll = false;
-      document.body.classList.remove("show-all");
-      toggleAll.classList.remove("on");
-      toggleAll.textContent = "全页展开";
+  function switchTab(id) {
+    if (document.body.classList.contains('show-all')) {
+      document.body.classList.remove('show-all');
+      document.getElementById('allBtn').classList.remove('on');
+      document.getElementById('allBtn').textContent = '全页展开';
     }
-    panes.forEach(p => {
-      const on = p.id === tabId;
-      p.classList.toggle("on", on);
-      p.setAttribute("aria-hidden", String(!on));
-    });
-    btns.forEach(b => b.classList.toggle("on", b.dataset.tab === tabId));
-    if (updateHash) history.replaceState(null, "", "#" + tabId);
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('section.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
-  btns.forEach(b => b.addEventListener("click", () => activate(b.dataset.tab)));
-  document.querySelectorAll("[data-jump]").forEach(el => {
-    el.addEventListener("click", () => activate(el.dataset.jump));
-  });
-
-  toggleAll.addEventListener("click", () => {
-    showAll = !showAll;
-    document.body.classList.toggle("show-all", showAll);
-    toggleAll.classList.toggle("on", showAll);
-    toggleAll.textContent = showAll ? "分页浏览" : "全页展开";
-    if (showAll) {
-      panes.forEach(p => p.setAttribute("aria-hidden", "false"));
-      btns.forEach(b => b.classList.remove("on"));
-    } else {
-      activate((location.hash || "#overview").slice(1), false);
-    }
-  });
-
-  window.addEventListener("hashchange", () => {
-    const h = (location.hash || "#overview").slice(1);
-    if (h) activate(h, false);
-  });
-
-  const init = (location.hash || "#overview").slice(1);
-  activate(init || "overview", false);
-})();
+  function toggleShowAll() {
+    const on = document.body.classList.toggle('show-all');
+    const btn = document.getElementById('allBtn');
+    btn.classList.toggle('on', on);
+    btn.textContent = on ? '切回分页' : '全页展开';
+  }
 </script>
 </body>
 </html>
