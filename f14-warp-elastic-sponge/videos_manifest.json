@@ -1,54 +1,58 @@
 [
   {
     "episode": 1,
-    "trajectory_id": 20,
     "steps": 408,
     "seconds": 13.6,
+    "success": true,
     "board_surface_xy": [
       0.4034,
       0.0915
     ],
     "board_yaw_deg": -14.2,
     "mp4": "expert_ep01_tid20.mp4",
-    "size_bytes": 3077433
+    "size_bytes": 764844,
+    "trajectory_id": 20
   },
   {
     "episode": 2,
-    "trajectory_id": 22,
     "steps": 333,
     "seconds": 11.1,
+    "success": true,
     "board_surface_xy": [
       0.3967,
       -0.0618
     ],
     "board_yaw_deg": -3.8,
     "mp4": "expert_ep02_tid22.mp4",
-    "size_bytes": 2128215
+    "size_bytes": 515937,
+    "trajectory_id": 22
   },
   {
     "episode": 3,
-    "trajectory_id": 92,
     "steps": 446,
     "seconds": 14.87,
+    "success": true,
     "board_surface_xy": [
       0.3842,
       0.0019
     ],
     "board_yaw_deg": 2.6,
     "mp4": "expert_ep03_tid92.mp4",
-    "size_bytes": 3161140
+    "size_bytes": 803581,
+    "trajectory_id": 92
   },
   {
     "episode": 4,
-    "trajectory_id": 115,
     "steps": 352,
     "seconds": 11.73,
+    "success": true,
     "board_surface_xy": [
       0.3983,
       -0.0114
     ],
     "board_yaw_deg": 14.6,
     "mp4": "expert_ep04_tid115.mp4",
-    "size_bytes": 2358680
+    "size_bytes": 552000,
+    "trajectory_id": 115
   }
 ]
