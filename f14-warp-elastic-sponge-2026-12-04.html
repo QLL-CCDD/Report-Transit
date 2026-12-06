@@ -89,7 +89,7 @@ body.read-all .pager{display:none}
 <section class="page active" id="p0">
   <div class="card hero">
     <h1>F14 3D 体积弹性体求解器与海绵擦砧板实测（技术详报）</h1>
-    <p class="sub">分支 <code>feat/f14-warp-elastic-sponge @ 5c30425</code>（物理/RL <code>5fc8d56</code> + 渲染层 SimReady 高模蒙皮）· <code>gate3_ppo_v1</code> / <code>v3_bank_elastic_sponge_v2</code> · RTX 5090 MPS 训 / RTX 4090 Isaac Sim RTX PathTracing 渲染 · 更新于 2026-12-06 09:39 UTC · 微信单页版见同仓 <code>f14-warp-elastic-sponge-weixin-2026-12-04.html</code></p>
+    <p class="sub">分支 <code>feat/f14-warp-elastic-sponge @ 5c30425</code>（物理/RL <code>5fc8d56</code> + 渲染层 SimReady 高模蒙皮）· <code>gate3_ppo_v1</code> / <code>v3_bank_elastic_sponge_v2</code> · RTX 5090 MPS 训 / RTX 4090 Isaac Sim RTX PathTracing 渲染 · 更新于 2026-12-06 10:41 UTC · 微信单页版见同仓 <code>f14-warp-elastic-sponge-weixin-2026-12-06.html</code></p>
     <div class="callout">
       <b>2026-12-06 全流程竣工（Gate ③ 纯稀疏点云 RL 独立 Fixed-200 <code>195/200 = 97.50%</code> PASS）：</b>在 7.0 N 真实压擦 20k 正式库（<code>v3_bank_elastic_sponge_v2</code>）上仅用 <b>3.97 小时</b>（1024-env RTX 5090 MPS，1582 步 / 51.84M 步，纯 0/1 稀疏奖励、零 shaping/hack），SGS 倒推全 10 桶打穿至 <b><code>D0=98.0% → D9=100.0%</code></b>；无偏独立 Fixed-200 确定性点云策略评测达成 <b><code>195/200 (97.50%)</code></b>、<b><code>veto_on_success=0</code></b>，平均耗时 <b><code>5.60 s</code></b>（较脚本专家 <code>13.26 s</code> 快 <b>2.37×</b>），物理审计确认真实下压擦拭力 <code>F_board=6.75 N</code>、松手 <code>0.133 N</code>，并已直出 4 条独立 Home RL 策略双视角实录视频。
     </div>
