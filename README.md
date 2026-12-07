@@ -2,6 +2,7 @@
 
 实验报告的中转仓库。每份报告是一个单文件 HTML，内嵌全部样式和脚本，不依赖网络，下载后直接用浏览器打开即可。
 
+- [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
 | 2026-12-07 | [bimanual-rivet-plates-663-gate1234-2026-12-06.html](bimanual-rivet-plates-663-gate1234-2026-12-06.html) | **双臂拉铆抽芯铆钉（a2r Issue #663 / Draft PR #860 · `cooperative/bimanual_rivet_plates` · Gate 1–4 完整工程验收终版，18.2 MiB 离线单文件）**：Gate 1 物理签名/静置/步长减半收敛（0.06%）全过；Gate 2 专家标称 **64/64 (100.0%)** / 宽域 3×128 **375/384 (97.66%)**（0 互撞）；10k 干净 v3 起点库体检 0 警告且 **T9 60/60 (100.0%)**；Gate 3 纯稀疏 PPO 两阶段训至 `iter 1225` 触发早停 **Fixed-200 199/200 (99.50%)**；**Gate 4 Seed-7001 无偏 256-env 255/256 (99.61%)**、0 超时、0 互撞否决（0.0 N）、均时 **3.90 s（较专家提速 5.58×）**、34/35 有样本格 100%；内嵌 4090a 原生 3 视角 RTX 专家（2 段）+ RL 策略（2 段）H.264 视频、4 组 2×3 关键帧接触条及 Gate 1–4 全套高清图表 |
