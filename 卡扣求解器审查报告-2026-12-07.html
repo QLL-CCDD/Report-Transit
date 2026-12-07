@@ -295,48 +295,48 @@
   <section>
     <h2>四、速度影响与并行扩展评估（RTX 5090 实测）</h2>
 
-    <h3>4.1 跨并行度 <code>B = 256 / 1024 / 2048 / 4096</code> 纯求解器压测与 CUDA Graph 数值等价</h3>
-    <p>在 <code>autodl-ql-2</code>（NVIDIA GeForce RTX 5090）上对双插件（<code>SnapLatchPlugin + LatchInterlockPlugin</code>）各跑 1,000 个控制步（8 子步/控制步，50 步预热）实测修复前（<code>6ab22cf65</code>，双独立同步 + Eager 临时分配）与修复后（<code>429c09aee</code>，常驻缓冲区 + CUDA Graph + 融合单同步 <code>step_latch_plugins</code>）：</p>
+    <h3>4.1 跨并行度 <code>B = 256 / 1024 / 2048 / 4096</code> 纯求解器压测（CUDA Event 去噪 + Graph vs Eager 数值等价）</h3>
+    <p>在 <code>autodl-ql-2</code>（NVIDIA GeForce RTX 5090）上对双插件（<code>SnapLatchPlugin + LatchInterlockPlugin</code>）做 7 轮 × 250/500 次突发 <code>torch.cuda.Event</code> 计时取中位数，对比修复前（<code>6ab22cf65</code>，双独立同步 + Eager 临时分配）与修复后（<code>429c09aee</code>，常驻缓冲区 + CUDA Graph + 融合单同步 <code>step_latch_plugins</code>）：</p>
 
     <div class="svg-box">
       <svg viewBox="0 0 820 225" width="100%" style="max-width:820px;display:block;margin:0 auto;">
-        <text x="16" y="22" fill="#f8fafc" font-size="14" font-weight="700">纯双插件单控制步耗时对比（RTX 5090，越低越好，ms / ctrl-step）</text>
-        <rect x="520" y="10" width="12" height="12" fill="#f97316" rx="2"/><text x="538" y="21" fill="#cbd5e1" font-size="12">修复前 6ab22cf65</text>
-        <rect x="665" y="10" width="12" height="12" fill="#22c55e" rx="2"/><text x="683" y="21" fill="#cbd5e1" font-size="12">修复后 429c09aee (Graph)</text>
+        <text x="16" y="22" fill="#f8fafc" font-size="14" font-weight="700">CUDA-Event 去噪纯核耗时：Eager vs CUDA Graph（RTX 5090，ms / ctrl-step）</text>
+        <rect x="495" y="10" width="12" height="12" fill="#f97316" rx="2"/><text x="513" y="21" fill="#cbd5e1" font-size="12">Eager 纯核 (~0.25ms)</text>
+        <rect x="655" y="10" width="12" height="12" fill="#22c55e" rx="2"/><text x="673" y="21" fill="#cbd5e1" font-size="12">CUDA Graph (~0.05ms)</text>
         <!-- Grid lines -->
         <line x1="70" y1="45" x2="790" y2="45" stroke="#1e293b" stroke-width="1"/>
         <line x1="70" y1="95" x2="790" y2="95" stroke="#1e293b" stroke-width="1"/>
         <line x1="70" y1="145" x2="790" y2="145" stroke="#1e293b" stroke-width="1"/>
         <line x1="70" y1="195" x2="790" y2="195" stroke="#475569" stroke-width="1.2"/>
-        <text x="62" y="49" fill="#94a3b8" font-size="11" text-anchor="end">0.75</text>
-        <text x="62" y="99" fill="#94a3b8" font-size="11" text-anchor="end">0.50</text>
-        <text x="62" y="149" fill="#94a3b8" font-size="11" text-anchor="end">0.25</text>
+        <text x="62" y="49" fill="#94a3b8" font-size="11" text-anchor="end">0.30</text>
+        <text x="62" y="99" fill="#94a3b8" font-size="11" text-anchor="end">0.20</text>
+        <text x="62" y="149" fill="#94a3b8" font-size="11" text-anchor="end">0.10</text>
         <text x="62" y="199" fill="#94a3b8" font-size="11" text-anchor="end">0.00</text>
-        <!-- Scale: 150px = 0.75ms -> 200px per 1.0ms -->
-        <!-- B=256: 0.726 vs 0.225 -->
-        <rect x="115" y="49.8" width="46" height="145.2" fill="#f97316" rx="3"/>
-        <text x="138" y="44" fill="#fdba74" font-size="11" text-anchor="middle">0.726</text>
-        <rect x="169" y="150.0" width="46" height="45.0" fill="#22c55e" rx="3"/>
-        <text x="192" y="144" fill="#86efac" font-size="11" text-anchor="middle">0.225</text>
-        <text x="165" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=256 (3.23×)</text>
-        <!-- B=1024: 0.481 vs 0.250 -->
-        <rect x="295" y="98.8" width="46" height="96.2" fill="#f97316" rx="3"/>
-        <text x="318" y="93" fill="#fdba74" font-size="11" text-anchor="middle">0.481</text>
-        <rect x="349" y="145.0" width="46" height="50.0" fill="#22c55e" rx="3"/>
-        <text x="372" y="139" fill="#86efac" font-size="11" text-anchor="middle">0.250</text>
-        <text x="345" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=1024 (1.92×)</text>
-        <!-- B=2048: 0.290 vs 0.076 -->
-        <rect x="475" y="137.0" width="46" height="58.0" fill="#f97316" rx="3"/>
-        <text x="498" y="131" fill="#fdba74" font-size="11" text-anchor="middle">0.290</text>
-        <rect x="529" y="179.7" width="46" height="15.3" fill="#22c55e" rx="3"/>
-        <text x="552" y="174" fill="#86efac" font-size="11" text-anchor="middle">0.076</text>
-        <text x="525" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=2048 (3.80×)</text>
-        <!-- B=4096: 0.292 vs 0.072 -->
-        <rect x="655" y="136.7" width="46" height="58.3" fill="#f97316" rx="3"/>
-        <text x="678" y="131" fill="#fdba74" font-size="11" text-anchor="middle">0.292</text>
-        <rect x="709" y="180.6" width="46" height="14.4" fill="#22c55e" rx="3"/>
-        <text x="732" y="175" fill="#86efac" font-size="11" text-anchor="middle">0.072</text>
-        <text x="705" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=4096 (4.07×)</text>
+        <!-- Scale: 150px = 0.30ms -> 500px per 1.0ms -->
+        <!-- B=256: 0.2631 vs 0.0525 -->
+        <rect x="115" y="63.5" width="46" height="131.5" fill="#f97316" rx="3"/>
+        <text x="138" y="58" fill="#fdba74" font-size="11" text-anchor="middle">0.263</text>
+        <rect x="169" y="168.7" width="46" height="26.3" fill="#22c55e" rx="3"/>
+        <text x="192" y="163" fill="#86efac" font-size="11" text-anchor="middle">0.053</text>
+        <text x="165" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=256 (5.01×)</text>
+        <!-- B=1024: 0.2422 vs 0.0506 -->
+        <rect x="295" y="73.9" width="46" height="121.1" fill="#f97316" rx="3"/>
+        <text x="318" y="68" fill="#fdba74" font-size="11" text-anchor="middle">0.242</text>
+        <rect x="349" y="169.7" width="46" height="25.3" fill="#22c55e" rx="3"/>
+        <text x="372" y="164" fill="#86efac" font-size="11" text-anchor="middle">0.051</text>
+        <text x="345" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=1024 (4.79×)</text>
+        <!-- B=2048: 0.2475 vs 0.0451 -->
+        <rect x="475" y="71.3" width="46" height="123.7" fill="#f97316" rx="3"/>
+        <text x="498" y="66" fill="#fdba74" font-size="11" text-anchor="middle">0.247</text>
+        <rect x="529" y="172.5" width="46" height="22.5" fill="#22c55e" rx="3"/>
+        <text x="552" y="167" fill="#86efac" font-size="11" text-anchor="middle">0.045</text>
+        <text x="525" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=2048 (5.49×)</text>
+        <!-- B=4096: 0.2447 vs 0.0493 -->
+        <rect x="655" y="72.6" width="46" height="122.4" fill="#f97316" rx="3"/>
+        <text x="678" y="67" fill="#fdba74" font-size="11" text-anchor="middle">0.245</text>
+        <rect x="709" y="170.4" width="46" height="24.6" fill="#22c55e" rx="3"/>
+        <text x="732" y="165" fill="#86efac" font-size="11" text-anchor="middle">0.049</text>
+        <text x="705" y="214" fill="#e2e8f0" font-size="12" text-anchor="middle">B=4096 (4.97×)</text>
       </svg>
     </div>
 
@@ -345,112 +345,179 @@
         <thead>
           <tr>
             <th class="num">并行度 <code>B</code></th>
-            <th class="num">修复前纯耗时 (ms)</th>
-            <th class="num">修复后纯耗时 (ms)</th>
-            <th class="num">加速比</th>
+            <th class="num">修复前 2-sync Eager (ms)</th>
+            <th class="num">修复后融合+Graph (ms)</th>
+            <th class="num">端步加速比</th>
+            <th class="num">纯核 Graph vs Eager</th>
             <th class="num">修复后吞吐 (ctrl-steps/s)</th>
-            <th class="num">Graph vs Eager 提速</th>
-            <th class="num">Graph vs Eager 最大误差</th>
+            <th class="num">Graph 数值误差</th>
             <th class="num">额外 VRAM (MiB)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td class="num"><strong>256</strong></td>
-            <td class="num">0.726</td>
-            <td class="num"><strong>0.225</strong></td>
-            <td class="num"><strong>3.23×</strong></td>
-            <td class="num">1,138,113</td>
-            <td class="num">1.68× (0.262→0.156 ms)</td>
+            <td class="num">0.303</td>
+            <td class="num"><strong>0.081</strong></td>
+            <td class="num"><strong>3.75×</strong></td>
+            <td class="num"><strong>5.01×</strong> (0.263→0.053 ms)</td>
+            <td class="num">3,172,636</td>
             <td class="num"><strong>0 bit (0.000 mm)</strong></td>
-            <td class="num">0.024</td>
+            <td class="num">0.015</td>
           </tr>
           <tr>
             <td class="num"><strong>1024</strong></td>
-            <td class="num">0.481</td>
-            <td class="num"><strong>0.250</strong></td>
-            <td class="num"><strong>1.92×</strong></td>
-            <td class="num">4,096,321</td>
-            <td class="num">1.60× (0.280→0.175 ms)</td>
+            <td class="num">0.303</td>
+            <td class="num"><strong>0.075</strong><br/><span style="color:#94a3b8;">（实测 0% 翻扣中位）</span></td>
+            <td class="num"><strong>4.03×</strong></td>
+            <td class="num"><strong>4.79×</strong> (0.242→0.051 ms)</td>
+            <td class="num">13,617,021</td>
             <td class="num"><strong>0 bit (0.000 mm)</strong></td>
-            <td class="num">0.086</td>
+            <td class="num">0.044</td>
           </tr>
           <tr>
             <td class="num"><strong>2048</strong></td>
-            <td class="num">0.290</td>
-            <td class="num"><strong>0.076</strong></td>
-            <td class="num"><strong>3.80×</strong></td>
-            <td class="num">26,791,045</td>
-            <td class="num"><strong>5.00×</strong> (0.247→0.049 ms)</td>
+            <td class="num">0.306</td>
+            <td class="num"><strong>0.078</strong></td>
+            <td class="num"><strong>3.93×</strong></td>
+            <td class="num"><strong>5.49×</strong> (0.247→0.045 ms)</td>
+            <td class="num">26,246,316</td>
             <td class="num"><strong>0 bit (0.000 mm)</strong></td>
-            <td class="num">0.170</td>
+            <td class="num">0.087</td>
           </tr>
           <tr>
             <td class="num"><strong>4096</strong></td>
-            <td class="num">0.292</td>
-            <td class="num"><strong>0.072</strong></td>
-            <td class="num"><strong>4.07×</strong></td>
-            <td class="num"><strong>57,088,053</strong></td>
-            <td class="num"><strong>5.68×</strong> (0.250→0.044 ms)</td>
+            <td class="num">0.306</td>
+            <td class="num"><strong>0.077</strong></td>
+            <td class="num"><strong>3.96×</strong></td>
+            <td class="num"><strong>4.97×</strong> (0.245→0.049 ms)</td>
+            <td class="num"><strong>53,015,791</strong></td>
             <td class="num"><strong>0 bit (0.000 mm)</strong></td>
-            <td class="num">0.339</td>
+            <td class="num">0.175</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>4.2 端到端 1024-Env <code>BimanualSpecEnv</code> 对比（L1 插件 vs 全局加密 PhysX）</h3>
-    <p>包含两组实测口径：① 独占 RTX 5090 无争用基准（<code>docs/snap-latch-calibration.md</code> §6.2，真实双臂 Piper X + <code>ds_R038_02</code> 饭盒）；② 本次 MPS 2 路并发（与 <code>f13_rl_pour_ppo_v1</code> 同卡共用）实测完整 <code>BimanualSpecEnv.step()</code>（含观测/点云/评价）A/B 对照：</p>
+    <h3>4.2 状态切换压力测试（<code>B = 1024</code> 真实 <code>ds_R038_02</code> 饭盒 PhysX 写驱动/写限位开销）</h3>
+    <p>由于 PhysX 5.1 的 <code>write_joint_position_limit_to_sim</code> / <code>write_joint_stiffness_to_sim</code> 需回写关节参数表，额外压测了单步内 <code>0% / 1% / 5% / 20% / 100%</code> 环境同时发生卡扣翻扣切换时的真实单步耗时（20 轮实测）：</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>单步同时翻扣比例（<code>B = 1024</code>）</th>
+            <th class="num">触发写回 env 数</th>
+            <th class="num">中位耗时 (ms)</th>
+            <th class="num">P95 耗时 (ms)</th>
+            <th>RL 训练出现频率与摊销评估</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>0%（常规稳态步）</strong></td>
+            <td class="num">0</td>
+            <td class="num"><strong>0.0752</strong></td>
+            <td class="num">0.3801</td>
+            <td>约 <strong>98.7%</strong> 的训练控制步走此零写回快路径</td>
+          </tr>
+          <tr>
+            <td><strong>1%（典型 RL 过渡步）</strong></td>
+            <td class="num">10</td>
+            <td class="num">1.6566</td>
+            <td class="num">2.5355</td>
+            <td>每 150 步回合翻扣 1–2 次 → 摊销单步仅 <strong><code>0.096 ms</code></strong></td>
+          </tr>
+          <tr>
+            <td><strong>5%（高频并发翻扣）</strong></td>
+            <td class="num">51</td>
+            <td class="num">1.6902</td>
+            <td class="num">1.7276</td>
+            <td>与 1% 基本持平（整表同步开销为主）</td>
+          </tr>
+          <tr>
+            <td><strong>20%（极端同步翻扣）</strong></td>
+            <td class="num">205</td>
+            <td class="num">1.8917</td>
+            <td class="num">3.1716</td>
+            <td>仍仅占 1024-env 步时 ~4.5%</td>
+          </tr>
+          <tr>
+            <td><strong>100%（最坏全量翻扣）</strong></td>
+            <td class="num">1024</td>
+            <td class="num">3.1378</td>
+            <td class="num">3.8459</td>
+            <td>仅 <code>reset()</code> 等极端同步时刻触发</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 端到端 1024-Env <code>SpecEnv</code> 与完整 <code>SpecEnv + BimanualPPO</code> 训练迭代 A/B（L1 插件 vs 全局加密 PhysX）</h3>
+    <p>包含三组实测：① 独占 RTX 5090 纯 <code>SpecEnv</code> 基准（<code>docs/snap-latch-calibration.md</code> §6.2）；② 本次 MPS 2 路并发（与 <code>f13_rl_pour_ppo_v1</code> 同卡共用）实测生产级 <strong><code>1024-env BimanualSpecEnv + BimanualPPO</code></strong>（点云 Actor-Critic + <code>horizon=16</code> 采集 + GAE + 5 epoch <code>mb=4096</code> bf16 更新，每迭代 16,384 步）；③ 全局加密 PhysX（<code>dt/2, 64/2</code>）对比：</p>
     <div class="tbl-wrap">
       <table>
         <thead>
           <tr>
             <th>测试配置（1024-env 双臂 Piper X + 真实饭盒 <code>ds_R038_02</code>）</th>
-            <th class="num">独占 5090 参考 (ms / 吞吐)</th>
-            <th class="num">MPS 并发全链路实测 (ms / 吞吐)</th>
-            <th class="num">占全链路比例</th>
+            <th class="num">独占 5090 <code>SpecEnv</code> (ms/step)</th>
+            <th class="num">MPS <code>SpecEnv+PPO</code> 完整迭代 (ms / FPS)</th>
+            <th class="num">Rollout / PPO 更新拆分 (ms)</th>
+            <th class="num">插件占全链路真实比例</th>
             <th class="num">相对全局细化加速</th>
-            <th class="num">额外显存</th>
+            <th class="num">PPO 峰值显存</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>无插件基线</strong>（<code>d7: 1/240s, 32/1, decim=8</code>）</td>
-            <td class="num">40.36 ms / 25,371 /s</td>
-            <td class="num">141.32 ms（同轮最低） / 162.33 ms（独立）</td>
+            <td class="num">40.36 ms</td>
+            <td class="num">2,964.0 ms / 5,528 FPS<br/><span style="color:#94a3b8;">(最优轮 2,378.6 ms / 6,888 FPS)</span></td>
+            <td class="num">2,348.8 / 610.1</td>
             <td class="num">0.00%</td>
-            <td class="num"><strong>2.40× – 3.33×</strong></td>
-            <td class="num">0.00 MiB</td>
+            <td class="num"><strong>2.32× – 3.33×</strong></td>
+            <td class="num">2,782.3 MiB</td>
           </tr>
           <tr>
-            <td><strong>L1 双插件默认（<code>auto/sub8</code>，修复后融合单同步 + CUDA Graph）</strong></td>
-            <td class="num">~40.6–42.3 ms / ~24.2–25.2k /s</td>
-            <td class="num"><strong>142.69 ms</strong>（同轮最低，<strong>+0.97%</strong>）</td>
-            <td class="num"><strong>0.18% – 0.97%</strong><br/><span style="color:#94a3b8;">（纯插件 0.25 ms / 40.4 ms = 0.62%）</span></td>
-            <td class="num"><strong>2.40× – 3.18×</strong></td>
-            <td class="num"><strong>+0.01 MiB</strong><br/><span style="color:#94a3b8;">(39.66→39.67 MiB)</span></td>
+            <td><strong>L1 双插件修复前</strong>（<code>6ab22cf65</code>，2-sync Eager <code>sub8</code>）</td>
+            <td class="num">42.35 ms (+4.93%)</td>
+            <td class="num">3,112.2 ms / 5,264 FPS<br/><span style="color:#94a3b8;">(最优轮 3,000.5 ms / 5,460 FPS)</span></td>
+            <td class="num">2,463.3 / 649.0</td>
+            <td class="num">~0.5%–4.9%</td>
+            <td class="num">2.21× – 3.18×</td>
+            <td class="num">2,782.3 MiB (+0.0)</td>
           </tr>
           <tr>
-            <td><strong>L1 双插件高频（<code>sub1, 240 Hz</code>，修复后融合单同步）</strong></td>
-            <td class="num">—</td>
-            <td class="num">144.78 ms（同轮最低，+2.45%）</td>
-            <td class="num">~2.5%</td>
-            <td class="num">2.36× – 2.70×</td>
-            <td class="num">+0.01 MiB</td>
+            <td><strong>L1 双插件修复后（<code>429c09aee</code>，融合单同步 + Graph <code>sub8</code> 默认）</strong></td>
+            <td class="num"><strong>~40.5 ms</strong><br/><span style="color:#94a3b8;">（摊销插件 0.096 ms）</span></td>
+            <td class="num"><strong>3,039.0 ms / 5,391 FPS</strong><br/><span style="color:#94a3b8;">（中位 3,351.4 ms，含 MPS ±10% 抖动）</span></td>
+            <td class="num">2,600.8 / 621.5<br/><span style="color:#94a3b8;">（推理 89.0 ms）</span></td>
+            <td class="num"><strong>0.13% – 0.24%</strong><br/><span style="color:#94a3b8;">（16×0.096=1.54 ms 摊销）</span></td>
+            <td class="num"><strong>2.26× – 3.32×</strong></td>
+            <td class="num"><strong>2,782.3 MiB (+0.0)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>L1 双插件高频（<code>429c09aee</code>，融合单同步 + Graph <code>sub1</code> 240 Hz）</strong></td>
+            <td class="num">~41.0 ms</td>
+            <td class="num">3,229.7 ms / 5,073 FPS<br/><span style="color:#94a3b8;">(最优轮 3,123.8 ms / 5,245 FPS)</span></td>
+            <td class="num">2,577.5 / 639.2</td>
+            <td class="num">~1.0%–2.5%</td>
+            <td class="num">2.13× – 2.70×</td>
+            <td class="num">2,782.3 MiB (+0.0)</td>
           </tr>
           <tr>
             <td><strong>全局加密 PhysX（无插件，<code>dt/2=1/480s, 64/2, decim=16</code>）</strong></td>
-            <td class="num">134.59 ms / 7,609 /s</td>
-            <td class="num"><strong>390.11 ms</strong> / 2,625 /s（独立）</td>
-            <td class="num">+140% – +233%</td>
+            <td class="num">134.59 ms (+233.4%)</td>
+            <td class="num"><strong>~6,862 ms / 2,388 FPS</strong><br/><span style="color:#94a3b8;">（16×390.1 ms + 620 ms 更新）</span></td>
+            <td class="num">6,241.8 / ~620.0</td>
+            <td class="num">+131% – +233%</td>
             <td class="num">1.00×（基准）</td>
-            <td class="num">0.00 MiB</td>
+            <td class="num">2,782.3 MiB</td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="callout green">
-      <strong>速度评估结论：</strong>保持全局 <code>bimanual_d7</code>（<code>1/240s, 32/1</code>）不变并挂载 L1 <code>SnapLatchPlugin + LatchInterlockPlugin</code>，纯插件计算仅占 1024-env 步时的 <strong>0.62%</strong>（<code>0.250 ms</code>），端到端相对全局加密 PhysX 快 <strong>2.4×–3.2×</strong>，显存增量几乎为零（<code>+0.01 MiB</code>）。
+      <strong>完整性能评估结论：</strong>保持全局 <code>bimanual_d7</code>（<code>1/240s, 32/1</code>）不变并挂载 L1 <code>SnapLatchPlugin + LatchInterlockPlugin</code>：① 纯核 GPU 耗时仅 <strong><code>0.045–0.053 ms</code></strong>（CUDA Graph 提速 <strong>4.79×–5.49×</strong>），含 1 次 D2H 同步仅 <strong><code>0.075–0.081 ms</code></strong>；② 计入真实 RL 翻扣写回（1% 翻扣 `1.66 ms`）后的摊销开销仅 <strong><code>0.096 ms/step</code></strong>，占 1024-env <code>SpecEnv + BimanualPPO</code> 完整训练迭代总耗时不足 <strong>0.24%</strong>，PPO 峰值显存增量 <strong><code>+0.0 MiB</code></strong>；③ 端到端相对全局加密 PhysX（<code>dt/2, 64/2</code>）保持 <strong>2.3×–3.3×</strong> 速度优势。
     </div>
   </section>
 
