@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>双臂开饭盒弹性卡扣（#715 · Gate 1–4 全绿验收）</title>
+<style>
+:root { --bg:#fafaf8; --card:#ffffff; --ink:#18181b; --muted:#52525b; --border:#e4e4e7; --accent:#1d4ed8; --ok:#15803d; --ok-bg:#dcfce7; }
+* { box-sizing:border-box; }
+body { margin:0; padding:16px 12px 40px; background:var(--bg); color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; }
+.wrap { max-width:960px; margin:0 auto; }
+header { background:linear-gradient(135deg,#0f172a,#1e40af); color:#fff; border-radius:14px; padding:20px 22px; margin-bottom:14px; }
+header h1 { margin:0 0 8px; font-size:20px; line-height:1.35; }
+header .sub { font-size:13px; color:#dbeafe; margin:0; }
+.badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; background:var(--ok-bg); color:var(--ok); margin-bottom:8px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:0 0 14px; }
+.kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+.kpi .k { font-size:12px; color:var(--muted); }
+.kpi .v { font-size:19px; font-weight:700; color:var(--ok); margin-top:2px; }
+.kpi .s { font-size:11.5px; color:var(--muted); margin-top:2px; }
+section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+h2 { margin:0 0 10px; font-size:16px; color:#1e3a8a; border-bottom:1.5px solid #eff6ff; padding-bottom:6px; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:12px; }
+figure { margin:0; border:1px solid var(--border); border-radius:10px; padding:8px; background:#fff; }
+figure video, figure img { width:100%; height:auto; display:block; border-radius:6px; background:#0f172a; }
+figcaption { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.45; }
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; min-width:480px; }
+th, td { border:1px solid var(--border); padding:7px 9px; text-align:left; }
+th { background:#f4f4f5; font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+code { background:#f4f4f5; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">Gate 1–4 全部 PASS · 独立评测 100.0%</div>
+    <h1>双臂开饭盒弹性卡扣（#715 · Gate 1–4 全绿验收）</h1>
+    <p class="sub">任务 cooperative/bimanual_open_lunchbox_latch · 接入 PR #848 真实弹性卡扣插件（8.46 N / 16° 弹性棘突 + 盒盖互锁）· Draft PR #877 · 2026-12-07</p>
+  </header>
+
+  <div class="kpis"><div class="kpi"><div class="k">Gate 4 独立评测</div><div class="v">239 / 239 (100%)</div><div class="s">Seed-7001 256 提案 · 0 失败 / 0 超时</div></div><div class="kpi"><div class="k">Gate 3 Fixed-200</div><div class="v">200 / 200 (100%)</div><div class="s">it=325 严格热接力满额早停 · 0 互撞</div></div><div class="kpi"><div class="k">RL 平均耗时</div><div class="v">3.98 s</div><div class="s">p95 4.17 s · 较专家提速 3.3×</div></div><div class="kpi"><div class="k">同网格空间退化</div><div class="v">0 / 36 格 (+0.0%)</div><div class="s">36/36 空间网格全 100%</div></div></div>
+
+  <section>
+    <h2>一、RL 策略 3 机位实拍视频（纯稀疏奖励，无 shaping）</h2>
+    <div class="grid2"><figure><video controls playsinline webkit-playsinline preload="metadata" poster="bimanual-lunchbox-616-715/715_rl_e0_strip.png"><source src="bimanual-lunchbox-616-715/715_rl_e0_success.mp4" type="video/mp4" /></video><figcaption>RL 策略成功实拍（边缘位姿 r=0.43m, θ=+8°，3 机位 H.264）</figcaption></figure><figure><video controls playsinline webkit-playsinline preload="metadata" poster="bimanual-lunchbox-616-715/715_rl_e1_strip.png"><source src="bimanual-lunchbox-616-715/715_rl_e1_success.mp4" type="video/mp4" /></video><figcaption>RL 策略成功实拍（远端居中 r=0.42m, θ=0°，3 机位 H.264）</figcaption></figure></div>
+    <div class="grid2" style="margin-top:12px;"><figure><img src="bimanual-lunchbox-616-715/715_rl_e0_strip.png" alt="strip" /><figcaption>RL 策略关键帧（e0）：右臂下压稳住不锈钢饭盒，左臂下指精准勾托底缘克服 8.46 N 弹性峰撬开至 ≥50°，双臂撤离</figcaption></figure><figure><img src="bimanual-lunchbox-616-715/715_rl_e1_strip.png" alt="strip" /><figcaption>RL 策略关键帧（e1）：4.0 s 内完成按压—勾托—越峰开扣—撤离闭环，零翻盒、零掀盖</figcaption></figure></div>
+  </section>
+
+  <section>
+    <h2>二、同网格空间泛化热力图（专家 vs RL vs 差值）</h2>
+    <figure>
+      <img src="bimanual-lunchbox-616-715/715_gate4_heatmap_3panel.png" alt="heatmap" />
+      <figcaption>左：Gate 2 专家 362/362 (100%)｜中：Gate 4 RL 239/239 (100%)｜右：RL − Expert 全 36 格 OK（mean +0.0%，0 掉点）</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>三、四关核心指标汇总</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>核验内容</th><th class="num">实测结果</th></tr></thead>
+        <tbody><tr><td><strong>Gate 1 & 2</strong></td><td>静态检查 / 静置 / 名义 64 / 宽扇形 3×128 / 随机基线</td><td class='num'><strong>PASS · 362/362 (100.0%) · 随机 0.0%</strong></td></tr><tr><td><strong>Gate 3 起点库</strong></td><td>8,000 行平衡分位干净库 / 健康门禁 v2.1 / 漂移 / T9</td><td class='num'><strong>PASS · 0 静帧 · 0.61 mm · T9 91.7%</strong></td></tr><tr><td><strong>Gate 3 RL 训练</strong></td><td>2048-env 纯稀疏 BimanualPPO + it=300 严格失败热接力</td><td class='num'><strong>Fixed-200 200/200 (100.0%) @ it=325</strong></td></tr><tr><td><strong>Gate 4 独立验收</strong></td><td>Seed-7001 256-env 无偏评测 + 3 机位 H.264 实拍</td><td class='num'><strong>239/239 (100.0%) · 0 互撞 · 3.98 s</strong></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、纯稀疏 PPO 训练曲线与 8k 起点库空间覆盖</h2>
+    <div class="grid2">
+      <figure><img src="bimanual-lunchbox-616-715/715_gate3_ppo_curves_full.png" alt="ppo" /><figcaption>纯稀疏 BimanualPPO 全程曲线：收紧左爪方差破除 16° 弹性峰壁垒，it=300 严格热接力 25 轮达 200/200 (100.0%)</figcaption></figure>
+      <figure><img src="bimanual-lunchbox-616-715/715_bank_dist.png" alt="bank" /><figcaption>8,000 行平衡分位训练库与独立 Fixed-200 空间分布（双底座净空 292.8 mm ≥ 150 mm，home 越界 0）</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、专家脚本 3 机位参考视频（弹性卡扣物理验证）</h2>
+    <div class="grid2"><figure><video controls playsinline webkit-playsinline preload="metadata" poster="bimanual-lunchbox-616-715/715_strip_nominal.png"><source src="bimanual-lunchbox-616-715/715_nominal_success.mp4" type="video/mp4" /></video><figcaption>专家脚本标称位姿演示（3 机位 H.264）</figcaption></figure><figure><video controls playsinline webkit-playsinline preload="metadata" poster="bimanual-lunchbox-616-715/715_strip_nominal.png"><source src="bimanual-lunchbox-616-715/715_edge_fan_success.mp4" type="video/mp4" /></video><figcaption>专家脚本宽扇形边缘位姿演示（θ=12°）</figcaption></figure></div>
+  </section>
+</div>
+</body>
+</html>
