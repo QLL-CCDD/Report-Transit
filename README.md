@@ -113,3 +113,4 @@
 - 工程详版审计报告：[f13-warp-pbf-fluid-audit-2026-12-06.html](f13-warp-pbf-fluid-audit-2026-12-06.html)
 - 省流版汇报：[f13-warp-pbf-fluid-brief-2026-12-06.html](f13-warp-pbf-fluid-brief-2026-12-06.html)
 - 实拍视频目录：`f13-warp-pbf-media/`（`task1_coffee_pbd.mp4`、`task2_pour_water_pbd.mp4`、`task3_soap_dispenser_pbd.mp4`）
+- [卡扣求解器审查报告-2026-12-07.html](https://qll-ccdd.github.io/Report-Transit/卡扣求解器审查报告-2026-12-07.html) — `Shiki42/a2r` PR #848 / Issue #804（`SnapLatchPlugin` + `LatchInterlockPlugin`）代码审计、物理合规与 RTX 5090 前后实测（`429c09aee`）
