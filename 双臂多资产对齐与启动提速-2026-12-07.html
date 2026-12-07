@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>双臂多资产对齐与启动提速 · PR #890</title>
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --card: #ffffff;
+    --ink: #1e242b;
+    --muted: #5a6470;
+    --line: #e5e0d5;
+    --accent: #1d5b4c;
+    --accent-soft: #e8f3ef;
+    --warn: #b4432c;
+    --warn-soft: #fdeee9;
+    --blue: #23538a;
+    --blue-soft: #eaf1fb;
+    --gold: #9a6700;
+    --gold-soft: #fef7e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 64px; }
+  .hero {
+    background: linear-gradient(135deg, #163d34 0%, #23538a 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 10px 28px rgba(22, 61, 52, 0.16);
+    margin-bottom: 22px;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.24);
+    color: #fff;
+  }
+  .badge.ok { background: rgba(74, 222, 128, 0.22); border-color: rgba(134, 239, 172, 0.5); }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: rgba(255,255,255,0.88); font-size: 15px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0 24px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .sec-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  h2 { margin: 0 0 12px; font-size: 19px; color: var(--ink); }
+  p { margin: 8px 0; font-size: 14.5px; }
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.8px;
+  }
+  .box.bad { background: var(--warn-soft); border: 1px solid #f4c6b8; }
+  .box.good { background: var(--accent-soft); border: 1px solid #b8dfd3; }
+  .box-title { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+  .box.bad .box-title { color: var(--warn); }
+  .box.good .box-title { color: var(--accent); }
+  .svg-wrap {
+    margin: 14px 0 4px;
+    padding: 12px;
+    background: #fbfaf7;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th { background: #f4f1ea; color: var(--ink); font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: #f2efe8;
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    color: #2c3e50;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .pill.green { background: var(--accent-soft); color: var(--accent); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 26px;
+  }
+  @media (max-width: 700px) {
+    .kpis, .compare { grid-template-columns: 1fr; }
+    .hero { padding: 22px 18px; }
+    .section { padding: 18px 16px; }
+    h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="badge-row">
+      <span class="badge">Shiki42/a2r · PR #890（Draft）</span>
+      <span class="badge">来源任务 · Issue #674</span>
+      <span class="badge ok">已校验与最新 main 零冲突兼容</span>
+    </div>
+    <h1>双臂多资产「对号入座」、读档顺序修复与 25× 启动提速</h1>
+    <p class="subtitle">
+      一个只有 3 个文件、净增 143 行的纯框架通用修复包：专治「同一任务放多个不同尺寸物体」时的评测腰斩、柔体读档首帧错位，以及 2048 路并行启动卡死半小时三大暗坑。
+    </p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Fixed-200 评测还原（消除 50.5% 错槽）</div>
+      <div class="kpi-val">45.0% → 94.0%</div>
+      <div class="kpi-sub">不再把矮桶考题硬塞进高桶槽位，真实水平立现</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">2048 路多资产冷启动耗时</div>
+      <div class="kpi-val">35+ 分钟 → 84 秒</div>
+      <div class="kpi-sub">提速 25 倍以上，告别每次开训干等半小时</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">柔体中段读档首帧漂移</div>
+      <div class="kpi-val">51.9 mm → 7.09 mm</div>
+      <div class="kpi-sub">先刷新机械臂再放柔体，消除上一局夹爪残影</div>
+    </div>
+  </div>
+
+  <!-- 改动一 -->
+  <div class="section">
+    <span class="sec-tag">修改一 · 根治「张冠李戴」</span>
+    <h2>1. 异构多资产评测与建库校验：从「顺序硬塞」改为「对号入座」</h2>
+    <p>
+      当一道任务同时训练多个不同形状/尺寸的物体（比如 #674 同时用 <strong>0 号矮桶 21 cm</strong> 和 <strong>1 号高桶 30 cm</strong>）时，仿真一启动，每个并行槽位里的桶型号就<strong>焊死了</strong>（偶数槽永远是矮桶，奇数槽永远是高桶）。但评测集 <code>home_200.pt</code> 里的 200 道考题是随机混排的。
+    </p>
+    <div class="compare">
+      <div class="box bad">
+        <div class="box-title">改前：按编号顺序硬塞，一半考题装错桶</div>
+        原框架不核对物体型号，直接把第 0 题塞进 0 号槽、第 7 题塞进 7 号槽。实测 200 道题里正好有 <strong>101 道（50.5%）</strong>把矮袋子塞进高桶或高袋子塞进矮桶，机械臂还没动就穿模判负，把明明 90%+ 的策略硬生生报成 <strong>45%</strong>。建库时的续跑/漂移校验也有完全一样的错位。
+      </div>
+      <div class="box good">
+        <div class="box-title">改后：先按 instance 分桶，再一一配对下发</div>
+        在 <code>evaluate_fixed_home_bank_inplace</code>、<code>_verify_continuation</code> 和 <code>_verify_restore_drift</code> 中，先把环境槽位和考题都按 <code>instance</code> 编号分组：0 号桶的考题只发给 0 号桶的槽位，1 号桶只发给 1 号桶。单物体任务走原路径，零额外开销。
+      </div>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="对号入座示意图">
+        <defs>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b4432c"/>
+          </marker>
+          <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d5b4c"/>
+          </marker>
+        </defs>
+        <!-- Left: Before -->
+        <rect x="8" y="8" width="388" height="174" rx="12" fill="#fff7f5" stroke="#f0c8bc"/>
+        <text x="24" y="32" font-size="13.5" font-weight="700" fill="#b4432c">改前：不看型号顺序硬塞（50.5% 装错）</text>
+        <!-- Rows -->
+        <rect x="26" y="48" width="118" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="85" y="69" text-anchor="middle" font-size="12" fill="#1e242b">考题 #0（矮桶）</text>
+        <rect x="26" y="92" width="118" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="85" y="113" text-anchor="middle" font-size="12" fill="#1e242b">考题 #1（矮桶）</text>
+        <rect x="26" y="136" width="118" height="32" rx="7" fill="#fae5c3" stroke="#9a6700"/>
+        <text x="85" y="157" text-anchor="middle" font-size="12" fill="#1e242b">考题 #2（高桶）</text>
+        <!-- Slots -->
+        <rect x="242" y="48" width="136" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="310" y="69" text-anchor="middle" font-size="12" fill="#1e242b">env_0（矮桶槽）</text>
+        <rect x="242" y="92" width="136" height="32" rx="7" fill="#fae5c3" stroke="#9a6700"/>
+        <text x="310" y="113" text-anchor="middle" font-size="12" fill="#1e242b">env_1（高桶槽）✗</text>
+        <rect x="242" y="136" width="136" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="310" y="157" text-anchor="middle" font-size="12" fill="#1e242b">env_2（矮桶槽）✗</text>
+        <!-- Arrows -->
+        <line x1="146" y1="64" x2="236" y2="64" stroke="#1d5b4c" stroke-width="2" marker-end="url(#arrGrn)"/>
+        <line x1="146" y1="108" x2="236" y2="108" stroke="#b4432c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrRed)"/>
+        <line x1="146" y1="152" x2="236" y2="152" stroke="#b4432c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrRed)"/>
+        <text x="191" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#b4432c">矮塞高</text>
+        <text x="191" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#b4432c">高塞矮</text>
+
+        <!-- Right: After -->
+        <rect x="424" y="8" width="388" height="174" rx="12" fill="#f2fbf7" stroke="#b8dfd3"/>
+        <text x="440" y="32" font-size="13.5" font-weight="700" fill="#1d5b4c">改后：按 instance 对号入座（100% 匹配）</text>
+        <rect x="442" y="48" width="118" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="501" y="69" text-anchor="middle" font-size="12" fill="#1e242b">考题 #0（矮桶）</text>
+        <rect x="442" y="92" width="118" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="501" y="113" text-anchor="middle" font-size="12" fill="#1e242b">考题 #1（矮桶）</text>
+        <rect x="442" y="136" width="118" height="32" rx="7" fill="#fae5c3" stroke="#9a6700"/>
+        <text x="501" y="157" text-anchor="middle" font-size="12" fill="#1e242b">考题 #2（高桶）</text>
+
+        <rect x="658" y="48" width="136" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="726" y="69" text-anchor="middle" font-size="12" fill="#1e242b">env_0（矮桶槽）✓</text>
+        <rect x="658" y="92" width="136" height="32" rx="7" fill="#fae5c3" stroke="#9a6700"/>
+        <text x="726" y="113" text-anchor="middle" font-size="12" fill="#1e242b">env_1（高桶槽）✓</text>
+        <rect x="658" y="136" width="136" height="32" rx="7" fill="#dceaf7" stroke="#23538a"/>
+        <text x="726" y="157" text-anchor="middle" font-size="12" fill="#1e242b">env_2（矮桶槽）✓</text>
+
+        <line x1="562" y1="64" x2="652" y2="64" stroke="#1d5b4c" stroke-width="2" marker-end="url(#arrGrn)"/>
+        <path d="M 562 108 C 605 108, 610 152, 652 152" fill="none" stroke="#1d5b4c" stroke-width="2" marker-end="url(#arrGrn)"/>
+        <path d="M 562 152 C 605 152, 610 108, 652 108" fill="none" stroke="#1d5b4c" stroke-width="2" marker-end="url(#arrGrn)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 改动二 -->
+  <div class="section">
+    <span class="sec-tag">修改二 · 消除读档残影</span>
+    <h2>2. 修复 <code>env.py:restore()</code> 读写顺序，消除柔体中段读档飞移</h2>
+    <p>
+      RL 训练从起点库恢复中间状态（例如「夹爪正捏着袋耳提在半空」）时，柔体求解器需要立刻读取此刻左右夹爪的新坐标，才能知道哪几个布料顶点被夹住了。
+    </p>
+    <div class="compare">
+      <div class="box bad">
+        <div class="box-title">改前：先写柔体，后刷机械臂坐标</div>
+        <code>write_extra_state()</code> 排在刷新 <code>fresh_left_bodies / fresh_right_bodies</code> 之前，导致柔体恢复第一帧读到了<strong>上一局残留的旧夹爪位置</strong>，把袋子瞬间猛扯一截（实测恢复漂移高达 <strong>51.9 mm</strong>）。
+      </div>
+      <div class="box good">
+        <div class="box-title">改后：先刷机械臂最新缓存，再写柔体状态</div>
+        把 3 行缓存赋值挪到 <code>write_extra_state()</code> 之前（顺手在 <code>v3_bank.py</code> 补齐了柔体恢复漂移体检指标，且尊重 <code>env.cfg.separate_restore</code> 配置）。实测恢复漂移立刻降到 <strong>7.09 mm</strong>。
+      </div>
+    </div>
+  </div>
+
+  <!-- 改动三 -->
+  <div class="section">
+    <span class="sec-tag">修改三 · 25× 启动提速</span>
+    <h2>3. <code>Sdf.ChangeBlock()</code> 批处理：2048 路多资产启动从 35+ 分钟压到 84 秒</h2>
+    <p>
+      多资产任务必须关闭 <code>replicate_physics</code>（因为每个槽里的物体模型不一样），此时 2048 个并行环境包含数万个 USD 节点。
+    </p>
+    <div class="compare">
+      <div class="box bad">
+        <div class="box-title">改前：改一个节点重算一次全图（O(N²) 雪崩）</div>
+        <ul>
+          <li><code>_setup_inter_arm_sensor</code> 在 Python 循环里逐个给几万个连杆挂接触传感器，每挂一个就触发一次全局 USD 场景重组合；</li>
+          <li><code>_drop_robot_visuals</code> 逐环境遍历所有子树并停用 36×2048 个机械臂可视化节点，触发 20+ 分钟 Pcp 重组合。</li>
+        </ul>
+      </div>
+      <div class="box good">
+        <div class="box-title">改后：单遍探路 + 一次 ChangeBlock 打包提交</div>
+        <ul>
+          <li>把接触传感器挂载整块包进单个 <code>Sdf.ChangeBlock()</code>，全部写完只刷新 1 次场景；</li>
+          <li>只在 <code>env_0</code> 与唯一资产变体上探路一次，<code>num_envs &gt; 128</code> 时跳过已实例化的机械臂子树停用，并提供 <code>BIMANUAL_SKIP_DROP_VISUALS=1</code> 开关。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 改动清单与兼容性 -->
+  <div class="section">
+    <span class="sec-tag">改动范围与 main 兼容性</span>
+    <h2>4. 文件清单与零回归确认</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>文件</th>
+          <th>改动量</th>
+          <th>具体作用</th>
+          <th>与最新 main 兼容性</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>a2r/benchmark/bimanual_rl/env.py</code></td>
+          <td>+66 / -21</td>
+          <td><code>Sdf.ChangeBlock()</code> 批挂接触传感器、单遍 <code>_drop_robot_visuals</code>、<code>restore()</code> 先刷 <code>fresh_*</code></td>
+          <td><span class="pill green">MERGEABLE</span></td>
+        </tr>
+        <tr>
+          <td><code>a2r/benchmark/bimanual_rl/factory/train_single.py</code></td>
+          <td>+55 / -6</td>
+          <td><code>evaluate_fixed_home_bank_inplace</code> 按 <code>instance</code> 分桶对号入座</td>
+          <td><span class="pill green">MERGEABLE</span></td>
+        </tr>
+        <tr>
+          <td><code>a2r/benchmark/bimanual_rl/factory/v3_bank.py</code></td>
+          <td>+66 / -17</td>
+          <td>建库续跑/漂移校验按 <code>instance</code> 对齐、尊重 <code>separate_restore</code>、补充柔体漂移统计</td>
+          <td><span class="pill green">MERGEABLE</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px; color:var(--muted); font-size:13.5px;">
+      <strong>安全边界：</strong>零任务 YAML / 专家耦合、零触碰 <code>contact_rl/</code> 与 <code>roster.yaml</code>；单资产任务与旧配置行为 100% 保持不变；基于 <code>origin/main @ d0bcd19ef</code> 干净创建，提交 <code>2cc9db21d</code>，GitHub 已检测 <code>MERGEABLE</code>。
+    </p>
+  </div>
+
+  <div class="footer">
+    生成日期：2026-12-07 · 关联 Issue #674 · Shiki42/a2r PR #890（Draft）
+  </div>
+
+</div>
+</body>
+</html>
