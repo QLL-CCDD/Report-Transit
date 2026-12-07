@@ -1,0 +1,89 @@
+{
+  "spec": "cooperative/bimanual_fold_glasses_bridge",
+  "rtx_glass_render": {
+    "mode": "quality",
+    "effective_mode": "quality",
+    "detected_glass": null,
+    "matched_shaders": [],
+    "pt_spp": null,
+    "applied": {
+      "/rtx/translucency/enabled": true,
+      "/rtx/translucency/maxRefractionBounces": 8,
+      "/rtx/translucency/reflectAtAllBounce": true,
+      "/rtx/translucency/virtualDepth": true,
+      "/rtx/reflections/enabled": true,
+      "/rtx/reflections/maxReflectionBounces": 4,
+      "/rtx/raytracing/fractionalCutoutOpacity": true,
+      "/rtx/pathtracing/fractionalCutoutOpacity": true,
+      "/rtx/indirectDiffuse/enabled": true,
+      "/rtx/ambientOcclusion/enabled": true,
+      "/rtx-transient/dldenoiser/enabled": true,
+      "/rtx/post/dlss/execMode": 2
+    },
+    "skipped": []
+  },
+  "videos": [
+    {
+      "name": "rl_s7001_e1_r0.41_th-1deg",
+      "outcome": "success",
+      "frames": 102,
+      "mp4": "gate4_v23_bridge_videos_rtx/rl_s7001_e1_r0.41_th-1deg_success.mp4",
+      "contact_strip": "gate4_v23_bridge_videos_rtx/strip_rl_s7001_e1_r0.41_th-1deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 34.658,
+        "overhead": 36.232,
+        "side": 58.472
+      },
+      "per_camera_min_rgb_std": {
+        "main": 33.794,
+        "overhead": 34.349,
+        "side": 56.082
+      },
+      "min_camera_rgb_std": 33.794,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e2_r0.33_th+21deg",
+      "outcome": "success",
+      "frames": 117,
+      "mp4": "gate4_v23_bridge_videos_rtx/rl_s7001_e2_r0.33_th+21deg_success.mp4",
+      "contact_strip": "gate4_v23_bridge_videos_rtx/strip_rl_s7001_e2_r0.33_th+21deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 34.018,
+        "overhead": 36.596,
+        "side": 57.942
+      },
+      "per_camera_min_rgb_std": {
+        "main": 32.864,
+        "overhead": 34.802,
+        "side": 55.803
+      },
+      "min_camera_rgb_std": 32.864,
+      "threshold": 10.0,
+      "non_black_ok": true
+    },
+    {
+      "name": "rl_s7001_e13_r0.34_th-22deg",
+      "outcome": "success",
+      "frames": 143,
+      "mp4": "gate4_v23_bridge_videos_rtx/rl_s7001_e13_r0.34_th-22deg_success.mp4",
+      "contact_strip": "gate4_v23_bridge_videos_rtx/strip_rl_s7001_e13_r0.34_th-22deg_success.png",
+      "per_camera_mean_rgb_std": {
+        "main": 34.673,
+        "overhead": 36.339,
+        "side": 57.928
+      },
+      "per_camera_min_rgb_std": {
+        "main": 34.081,
+        "overhead": 34.944,
+        "side": 56.087
+      },
+      "min_camera_rgb_std": 34.081,
+      "threshold": 10.0,
+      "non_black_ok": true
+    }
+  ],
+  "min_camera_rgb_std": 32.864,
+  "non_black_ok": true
+}
