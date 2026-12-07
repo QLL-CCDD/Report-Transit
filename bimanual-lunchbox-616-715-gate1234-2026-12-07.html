@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>#616 关饭盒卡扣 &amp; #715 开饭盒卡扣（SnapLatchPlugin 重建）Gate 1–4 持续更新报告</title>
+<title>#616 关饭盒卡扣 &amp; #715 开饭盒卡扣（SnapLatchPlugin 重建）Gate 1–4 全周期验收报告</title>
 <style>
   :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --border:#e2e8f0; --accent:#2563eb; --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7; }
   * { box-sizing: border-box; }
   body { margin:0; padding:22px 14px 48px; background:var(--bg); color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
-  .wrap { max-width:1160px; margin:0 auto; }
+  .wrap { max-width:1180px; margin:0 auto; }
   header { background:linear-gradient(135deg,#0f172a,#1d4ed8); color:#fff; border-radius:14px; padding:22px 26px; margin-bottom:18px; }
   header h1 { margin:0 0 8px; font-size:21px; }
   header .meta { font-size:13px; color:#dbeafe; display:flex; flex-wrap:wrap; gap:14px; }
   .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; }
   .badge.ok { background:var(--ok-bg); color:var(--ok); }
   .badge.live { background:var(--warn-bg); color:var(--warn); }
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:14px 0 6px; }
+  .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .kpi .label { font-size:12px; color:var(--muted); }
+  .kpi .val { font-size:20px; font-weight:700; color:#15803d; margin-top:2px; }
+  .kpi .sub { font-size:12px; color:var(--muted); margin-top:2px; }
   section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
   h2 { margin:0 0 12px; font-size:17px; color:#1e3a8a; border-bottom:2px solid #eff6ff; padding-bottom:6px; }
-  h3 { margin:14px 0 8px; font-size:15px; }
+  h3 { margin:16px 0 8px; font-size:15px; }
   .table-wrap { overflow-x:auto; margin:10px 0; }
-  table { width:100%; border-collapse:collapse; font-size:13px; min-width:600px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
   th, td { border:1px solid var(--border); padding:7px 10px; text-align:left; }
   th { background:#f1f5f9; font-weight:600; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
@@ -28,14 +33,15 @@
   figure img, figure video { width:100%; height:auto; display:block; border-radius:6px; background:#0f172a; }
   figcaption { font-size:12px; color:var(--muted); margin-top:7px; }
   code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  .note { background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:6px; margin:10px 0; font-size:13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>#616 关饭盒卡扣 &amp; #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin）全周期验收报告</h1>
+    <h1>#616 关饭盒卡扣 &amp; #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin）Gate 1–4 全周期验收报告</h1>
     <div class="meta">
-      <span class="badge live">持续更新 · 当前阶段：Gate 1 &amp; Gate 2 完成（待建库前两道确认 A + B）</span>
+      <span class="badge ok">Gate 1–4 全部 PASS · 两题 Seed-7001 独立评测均 100.0%</span>
       <span>资产：NVIDIA USDCraft-10K <code>ds_R038_02</code> (SHA256 <code>36d58db6…</code>)</span>
       <span>插件：<code>SnapLatchPlugin</code> (<code>k=0.35</code>, <code>peak=16°/10°</code>, <code>max_effort=20</code>) + <code>LatchInterlockPlugin</code> (<code>strict_hard_rule2=true</code>)</span>
       <span>日期：2026-12-07</span>
@@ -43,35 +49,59 @@
   </header>
 
   <section>
-    <h2>一、Gate 1 &amp; Gate 2 总览（双 RTX 5090 并行实测全 PASS）</h2>
+    <h2>一、全周期总览（Gate 1 → Gate 2 → Gate 3 → Gate 4 一键对照）</h2>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">#616 关饭盒卡扣 · Gate 4 Seed-7001</div>
+        <div class="val">245 / 245 (100.0%)</div>
+        <div class="sub">Fixed-200 99.0% @ it=175 · 均值 5.55 s · 0 互撞</div>
+      </div>
+      <div class="kpi">
+        <div class="label">#715 开饭盒卡扣 · Gate 4 Seed-7001</div>
+        <div class="val">239 / 239 (100.0%)</div>
+        <div class="sub">Fixed-200 100.0% @ it=325 · 均值 3.98 s · 0 互撞</div>
+      </div>
+      <div class="kpi">
+        <div class="label">同网格空间退化（RL − Expert）</div>
+        <div class="val">0 / 36 格退化 (+0.0%)</div>
+        <div class="sub">两题 36 空间网格均 100% 全绿无掉点</div>
+      </div>
+      <div class="kpi">
+        <div class="label">弹性卡扣真实物理约束</div>
+        <div class="val">8.46 N / 0.110 N·m</div>
+        <div class="sub">纯稀疏奖励零 shaping · 0 穿模 / 0 翻盒 / 0 掀盖</div>
+      </div>
+    </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>任务</th><th>规格 / 分支</th><th>Authoring / Preflight</th><th>PR #618 双底座净空</th>
-            <th class="num">Nominal (64)</th><th class="num">Wide Fan (3×128) 可行率 / 成功率</th><th class="num">T12 p95</th><th>互撞 / 随机基线</th>
+            <th>任务</th><th>规格 / 分支</th><th>Gate 1 &amp; 2 (Wide 3×128)</th>
+            <th>Gate 3 8k 干净库体检</th><th class="num">Gate 3 Fixed-200</th>
+            <th class="num">Gate 4 Seed-7001 (256)</th><th class="num">RL 耗时 (均值 / p95)</th><th>互撞 / 失败 / 超时</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>#616 关饭盒卡扣</strong></td>
             <td><code>cooperative/bimanual_close_lunchbox_latch</code><br /><code>feat/bimanual-close-lunchbox-latch-616</code></td>
-            <td><span class="badge ok">PASS</span> T8=0</td>
-            <td><span class="badge ok">OK</span> 400 mm (角点最小 292.8 mm ≥ 150)</td>
-            <td class="num"><strong>64/64 (100.0%)</strong></td>
-            <td class="num"><strong>95.3% (366/384)</strong> / <strong>366/366 (100.0%)</strong></td>
-            <td class="num"><strong>12.60 s</strong></td>
-            <td>0 互撞 · 随机 0.0%</td>
+            <td><span class="badge ok">PASS</span> 95.3% 可行 / 366/366 (100%)<br />T12 p95 12.60 s · 随机 0.0%</td>
+            <td>8000 行 / 100 轨 · 静帧 0<br /><code>step_diff</code> 5.0 · 漂移 0.35 mm · T9 91.7%</td>
+            <td class="num"><strong>198/200 (99.0%)</strong><br />@ it=175 早停</td>
+            <td class="num"><strong>245/245 (100.0%)</strong><br />36/36 格 Δ=+0.0%</td>
+            <td class="num"><strong>5.55 s</strong> / 6.17 s<br />(较专家 2.0× 提速)</td>
+            <td><span class="badge ok">0 / 0 / 0</span><br />peak 0.0 N</td>
           </tr>
           <tr>
             <td><strong>#715 开饭盒卡扣</strong></td>
             <td><code>cooperative/bimanual_open_lunchbox_latch</code><br /><code>feat/bimanual-open-lunchbox-latch-715</code></td>
-            <td><span class="badge ok">PASS</span> T8=0</td>
-            <td><span class="badge ok">OK</span> 400 mm (角点最小 292.8 mm ≥ 150)</td>
-            <td class="num"><strong>64/64 (100.0%)</strong></td>
-            <td class="num"><strong>94.3% (362/384)</strong> / <strong>362/362 (100.0%)</strong></td>
-            <td class="num"><strong>14.07 s</strong></td>
-            <td>0 互撞 · 随机 0.0%</td>
+            <td><span class="badge ok">PASS</span> 94.3% 可行 / 362/362 (100%)<br />T12 p95 14.07 s · 随机 0.0%</td>
+            <td>8000 行 / 100 轨 · 静帧 0 · PASS<br /><code>step_diff</code> 4.0 · 漂移 0.61 mm · T9 91.7%</td>
+            <td class="num"><strong>200/200 (100.0%)</strong><br />@ it=325 早停</td>
+            <td class="num"><strong>239/239 (100.0%)</strong><br />36/36 格 Δ=+0.0%</td>
+            <td class="num"><strong>3.98 s</strong> / 4.17 s<br />(较专家 3.3× 提速)</td>
+            <td><span class="badge ok">0 / 0 / 0</span><br />peak 0.0 N</td>
           </tr>
         </tbody>
       </table>
@@ -79,68 +109,115 @@
   </section>
 
   <section>
-    <h2>二、硬关卡 A：真实饭盒资产与双臂脚本专家 3 机位 H.264 视频（可直接播放）</h2>
-    <h3>2.1 #616 关饭盒卡扣（右臂压稳盒盖前角，左臂 45° 下探将 52°–60° 开扣扫过 10° 弹性峰锁死至 0°，双臂撤离）</h3>
+    <h2>二、Gate 4 最终策略验收：Seed-7001 256-Env 三联热力图与 3 机位 H.264 策略视频</h2>
+    <h3>2.1 #616 关饭盒卡扣 — RL 策略（245/245 = 100.0%，均值 5.55 s，36/36 格零退化）</h3>
+    <figure>
+      <img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_gate4_heatmap_3panel.png" alt="616 Gate 4 3-panel heatmap" />
+      <figcaption>#616 同网格三联热力图（左：Gate 2 专家 366/366；中：Gate 4 RL 245/245；右：RL − Expert 差值全格 OK，mean +0.0%）</figcaption>
+    </figure>
+    <div class="grid2">
+      <figure>
+        <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e0_strip.png">
+          <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e0_success.mp4" type="video/mp4" />
+        </video>
+        <figcaption>#616 RL 策略边缘位姿成功视频（Seed-7001 <code>r=0.43m, θ=+8°</code>，<code>min_rgb_std=34.17</code>，<code>non_black_ok=true</code>）</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e1_strip.png">
+          <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e1_success.mp4" type="video/mp4" />
+        </video>
+        <figcaption>#616 RL 策略中心偏远位姿成功视频（Seed-7001 <code>r=0.42m, θ=0°</code>，<code>min_rgb_std=34.88</code>）</figcaption>
+      </figure>
+    </div>
+    <div class="grid2">
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e0_strip.png" alt="616 RL e0 strip" /><figcaption>#616 RL 策略 2×3 关键帧拼图（<code>e0</code>）：右臂稳压盒盖前角，左臂下扫推扣越过 10° 落锁峰贴紧盒壁至 0°，双臂平稳撤离</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_rl_e1_strip.png" alt="616 RL e1 strip" /><figcaption>#616 RL 策略 2×3 关键帧拼图（<code>e1</code>）：零穿模、零翻盒、撤离后卡扣与盒盖保持闭锁</figcaption></figure>
+    </div>
+
+    <h3>2.2 #715 开饭盒卡扣 — RL 策略（239/239 = 100.0%，均值 3.98 s，36/36 格零退化）</h3>
+    <figure>
+      <img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_gate4_heatmap_3panel.png" alt="715 Gate 4 3-panel heatmap" />
+      <figcaption>#715 同网格三联热力图（左：Gate 2 专家 362/362；中：Gate 4 RL 239/239；右：RL − Expert 差值全格 OK，mean +0.0%）</figcaption>
+    </figure>
+    <div class="grid2">
+      <figure>
+        <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e0_strip.png">
+          <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e0_success.mp4" type="video/mp4" />
+        </video>
+        <figcaption>#715 RL 策略边缘位姿成功视频（Seed-7001 <code>r=0.43m, θ=+8°</code>，<code>min_rgb_std=34.18</code>，<code>non_black_ok=true</code>）</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e1_strip.png">
+          <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e1_success.mp4" type="video/mp4" />
+        </video>
+        <figcaption>#715 RL 策略中心偏远位姿成功视频（Seed-7001 <code>r=0.42m, θ=0°</code>，<code>min_rgb_std=34.72</code>）</figcaption>
+      </figure>
+    </div>
+    <div class="grid2">
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e0_strip.png" alt="715 RL e0 strip" /><figcaption>#715 RL 策略 2×3 关键帧拼图（<code>e0</code>）：右臂下压防翘，左臂下指精准勾入闭合扣底缘克服 8.46 N 弹性峰撬开至 ≥50°，双臂撤离盒体稳立</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_rl_e1_strip.png" alt="715 RL e1 strip" /><figcaption>#715 RL 策略 2×3 关键帧拼图（<code>e1</code>）：4.0 s 内完成按压—勾托—越峰开扣—双臂撤离闭环，零掀盖、零翻盒</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、Gate 3 起点库实测体检与纯稀疏 BimanualPPO 训练曲线</h2>
+    <div class="note">
+      <strong>#715 关键工程排障与复盘（无任何 reward shaping / 物理作弊）：</strong><br />
+      1. <strong>分位节奏平衡</strong>：首版专家前置逼近占 75% 步数，把 16° 弹性棘突硬挤在 <code>D8/D9</code> 边界，导致 <code>D9</code> 学到的外撤动作在 <code>D8</code> 拉脱下指；改为双臂并行前置逼近并平滑上撬步调后（<code>bank_8k_v2</code>，轨长 394→266 步），<code>D8</code> 自然包含 70% 已越峰 + 30% 临峰样本。<br />
+      2. <strong>竖直夹爪漂张反事实定位</strong>：反事实对照验证仅固定左爪 <code>grip_L=0</code> 即可让 <code>D8</code> 临峰开扣率从 <code>1.6%</code> 跳至 <code>82.8%</code>（因竖直双指张开会使下指同时下移 <code>-6.1 mm</code> 并外移 <code>+5.1 mm</code> 脱钩）；将 <code>--grip_std</code> 收紧至 <code>0.08</code> 后立即触发 <code>D8→D0</code> 级联解锁。<br />
+      3. <strong>严格失败热接力收口</strong>：<code>it=300</code> 全链解锁（<code>D0 96.8%</code>）但因训练期 <code>--train_no_fail_types reach</code> 放行轻倾倒导致 <code>Fixed-200</code> 为 <code>39.5%</code>；从 <code>ckpt_00300.pt</code> 关闭该开关热接力仅 <strong>25 轮（6 分钟）</strong>，<code>Fixed-200</code> 即从 <code>39.5%</code> 跃迁至 <strong><code>200/200 (100.0%)</code></strong> 早停。
+    </div>
+    <div class="grid2">
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_gate3_ppo_curves.png" alt="616 PPO curves" /><figcaption>#616 Gate 3 纯稀疏 PPO 训练曲线（2048-env / mb=4096 / bf16，D9→D0 级联瀑布，it=175 达 Fixed-200 99.0% 早停）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_gate3_ppo_curves_full.png" alt="715 PPO curves full" /><figcaption>#715 Gate 3 纯稀疏 PPO 全程曲线（it=1–300 全链解锁 + it=300 严格失败热接力，it=325 达 Fixed-200 100.0% 早停）</figcaption></figure>
+    </div>
+    <div class="grid2">
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_bank_dist.png" alt="616 bank dist" /><figcaption>#616 实测 8k 训练库与独立 Fixed-200 空间覆盖（<code>home_outside_train_15mm=0</code>，<code>J4–J6 OOB=0.0%</code>）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_bank_dist.png" alt="715 bank dist" /><figcaption>#715 实测 8k 训练库（<code>bank_8k_v2</code>）与独立 Fixed-200 空间覆盖（<code>check_bank_health.py</code> v2.1 PASS）</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、历史存档：Gate 1 &amp; Gate 2 专家视频与建库前预演（硬关卡 A + B）</h2>
+    <h3>4.1 #616 关饭盒卡扣专家演示与 Gate 2 热力图</h3>
     <div class="grid2">
       <figure>
         <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_strip_nominal.png">
           <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_nominal_success.mp4" type="video/mp4" />
         </video>
-        <figcaption>#616 Nominal 成功演示（3 机位 H.264，<code>min_rgb_std=34.22</code>，<code>non_black_ok=true</code>）</figcaption>
+        <figcaption>#616 专家 Nominal 成功演示（3 机位 H.264，<code>min_rgb_std=34.22</code>）</figcaption>
       </figure>
       <figure>
         <video controls playsinline preload="metadata">
           <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_edge_fan_success.mp4" type="video/mp4" />
         </video>
-        <figcaption>#616 宽扇形边缘位姿（<code>θ=12°</code>）成功演示（3 机位 H.264）</figcaption>
+        <figcaption>#616 专家宽扇形边缘位姿（<code>θ=12°</code>）成功演示</figcaption>
       </figure>
     </div>
     <div class="grid2">
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_strip_nominal.png" alt="616 strip" /><figcaption>#616 2×3 关键帧拼图（清晰可见右臂稳压 + 左臂扫扣落锁 + 双臂撤离后扣稳锁）</figcaption></figure>
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_gate2_heatmap.png" alt="616 heatmap" /><figcaption>#616 Gate 2 宽扇形热力图（366/384 可行，366/366 = 100.0% 全绿）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_gate2_heatmap.png" alt="616 gate2 heatmap" /><figcaption>#616 Gate 2 宽扇形热力图（366/384 可行，366/366 = 100.0%）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_bank_init_preview.png" alt="616 bank preview" /><figcaption>#616 建库初始化分布预览（双底座净空 min 292.8 mm ≥ 150 mm OK）</figcaption></figure>
     </div>
 
-    <h3>2.2 #715 开饭盒卡扣（右臂压稳盒盖，左臂高位 40° 竖直双指下指勾入闭合扣底缘，克服 8.46 N 弹性峰撬开至 60° 解锁，双臂撤离）</h3>
+    <h3>4.2 #715 开饭盒卡扣专家演示与 Gate 2 热力图</h3>
     <div class="grid2">
       <figure>
         <video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_strip_nominal.png">
           <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_nominal_success.mp4" type="video/mp4" />
         </video>
-        <figcaption>#715 Nominal 成功演示（3 机位 H.264，<code>min_rgb_std=34.27</code>，<code>non_black_ok=true</code>）</figcaption>
+        <figcaption>#715 专家 Nominal 成功演示（3 机位 H.264，<code>min_rgb_std=34.27</code>）</figcaption>
       </figure>
       <figure>
         <video controls playsinline preload="metadata">
           <source src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_edge_fan_success.mp4" type="video/mp4" />
         </video>
-        <figcaption>#715 宽扇形边缘位姿（<code>θ=12°</code>）成功演示（3 机位 H.264）</figcaption>
+        <figcaption>#715 专家宽扇形边缘位姿（<code>θ=12°</code>）成功演示</figcaption>
       </figure>
     </div>
     <div class="grid2">
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_strip_nominal.png" alt="715 strip" /><figcaption>#715 2×3 关键帧拼图（清晰可见右臂稳压 + 左臂下指勾托底缘撬过弹性峰至 60° + 双臂撤离）</figcaption></figure>
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_gate2_heatmap.png" alt="715 heatmap" /><figcaption>#715 Gate 2 宽扇形热力图（362/384 可行，362/362 = 100.0% 全绿）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_gate2_heatmap.png" alt="715 gate2 heatmap" /><figcaption>#715 Gate 2 宽扇形热力图（362/384 可行，362/362 = 100.0%）</figcaption></figure>
+      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_bank_init_preview.png" alt="715 bank preview" /><figcaption>#715 建库初始化分布预览（双底座净空 min 292.8 mm ≥ 150 mm OK）</figcaption></figure>
     </div>
-  </section>
-
-  <section>
-    <h2>三、硬关卡 B：预计 v3 建库初始化范围与 C13 空间分布预览（秒级纯 CPU 预演，N=4000）</h2>
-    <ul>
-      <li><strong>工作空间与 PR #618 双底座净空</strong>：<code>r ∈ [0.35, 0.44] m</code>，<code>θ ∈ [-12°, +12°]</code>（<code>x ∈ [0.343, 0.440] m, y ∈ [-0.090, +0.090] m</code>），盒体四角到双臂底座最小净空 <strong><code>292.8 mm ≥ 150 mm (OK)</code></strong>；</li>
-      <li><strong>朝向与卡扣初态</strong>：饭盒偏航 <code>yaw ∈ [-14.9°, +14.9°]</code> 均匀覆盖；#616 初始开扣 <code>latch_a ∈ [52°, 60°]</code>、#715 对侧开扣 <code>latch_b ∈ [52°, 60°]</code>；</li>
-      <li><strong>C13 双臂相对目标可达跨度</strong>：左臂 Home→<code>latch_a</code> 初始水平距 <code>96–286 mm</code>，右臂 Home→<code>brace_pad</code> <code>131–329 mm</code>；</li>
-      <li><strong>拟定建库参数（确认后立刻双机并行开建）</strong>：两题均为 <code>--max_rows 8000 --augment_held_frac 0.0 --points_per_group 8 --expert script</code>（干净 8k 库 + 2s <code>check_bank_health.py</code> v2.1 全检），随后双 5090 并行跑纯稀疏 PPO（<code>1024-env</code> + <code>--amp bf16</code> + <code>init_std/grip_std=0.35, grip_bias=0.0, sgs_window=5, aux_priv</code>）。</li>
-    </ul>
-    <div class="grid2">
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/616_bank_init_preview.png" alt="616 bank preview" /><figcaption>#616 预计建库初始化分布预览（XY / 极坐标扇形 / Yaw+初态角 / 双臂相对距离）</figcaption></figure>
-      <figure><img src="https://raw.githubusercontent.com/QLL-CCDD/Report-Transit/main/bimanual-lunchbox-616-715/715_bank_init_preview.png" alt="715 bank preview" /><figcaption>#715 预计建库初始化分布预览（XY / 极坐标扇形 / Yaw+初态角 / 双臂相对距离）</figcaption></figure>
-    </div>
-  </section>
-
-  <section>
-    <h2>四、待更新阶段（建库确认后持续增量补齐）</h2>
-    <ul>
-      <li>Gate 3 v3 起点库体检（<code>check_bank_health.py</code> v2.1 + T9 续接 + 10 步恢复漂移）与纯稀疏 PPO 训练曲线；</li>
-      <li>Gate 4 Seed-7001 256-env 无偏评测、三联热力图（专家 | RL | 差值）与策略 3 机位视频。</li>
-    </ul>
   </section>
 </div>
 </body>

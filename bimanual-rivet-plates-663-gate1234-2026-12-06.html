@@ -145,8 +145,8 @@
     <h1>Issue #663 · 双臂拉铆抽芯铆钉（<code>cooperative/bimanual_rivet_plates</code>）— Gate 1–4 完整验收报告</h1>
     <div class="subbar">
       <span>规格：<code>a2r/benchmark/bimanual_rl/configs/tasks/cooperative/bimanual_rivet_plates.yaml</code></span>
-      <span>分支：<code>feat/bimanual-rivet-plates-663 @ eaba39881</code></span>
-      <span>PR（Ready for Review）：<a href="https://github.com/Shiki42/a2r/pull/860" target="_blank" rel="noopener">https://github.com/Shiki42/a2r/pull/860</a></span>
+      <span>分支：<code>feat/bimanual-rivet-plates-663 @ adb6deaa8</code></span>
+      <span>Draft PR：<a href="https://github.com/Shiki42/a2r/pull/860" target="_blank" rel="noopener">https://github.com/Shiki42/a2r/pull/860</a></span>
       <span>日期：2026-12-06</span>
     </div>
     <div class="pill">Gate 1–4 全绿通关 · 纯稀疏 RL 无偏 256-env 255/256 (99.61%) · 0 互撞否决 · 快专家 5.58×</div>
@@ -331,33 +331,11 @@
   </section>
 
   <section>
-    <h2>五、HF 40 位不可变归档与审阅入口</h2>
-    <table>
-      <thead>
-        <tr><th>归档项</th><th>40 位不可变 HF 链接</th><th>回读校验与登记</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>10k 干净 v3 起点库（0 USD/网格）</td>
-          <td><a href="https://huggingface.co/datasets/Shiki42/a2r-bimanual-reset-banks/tree/5991d11e3deee4f583cfac4f6282143a6529416b/v3-20261207-663/bimanual_rivet_plates" target="_blank" rel="noopener">Shiki42/a2r-bimanual-reset-banks@5991d11e</a></td>
-          <td>8/8 回读 SHA-256 一致；已登记 <code>bimanual_rl/configs/reset_banks/latest.yaml</code>（<code>manifest_sha256: 8ddca090...</code>）</td>
-        </tr>
-        <tr>
-          <td>Gate 3/4 纯稀疏 PPO 最优权重</td>
-          <td><a href="https://huggingface.co/Shiki42/a2r-e10-contact-rl/tree/3328923dd33a31eb5c700f1ea283fea269272a85/bimanual-v3-20261207-663/bimanual_rivet_plates" target="_blank" rel="noopener">Shiki42/a2r-e10-contact-rl@3328923d</a></td>
-          <td>4/4 回读 SHA-256 一致（<code>best.pt: 6b2cf202...</code>；Fixed-200 199/200、Seed-7001 255/256）</td>
-        </tr>
-        <tr>
-          <td>Gate 1–4 视频、图表与 JSON 证据</td>
-          <td><a href="https://huggingface.co/datasets/Shiki42/a2r-e10-demos/tree/21f41dc88fdf0f4daf5cf84455600e3ae6096475/bimanual/bimanual_rivet_plates-20261207-663" target="_blank" rel="noopener">Shiki42/a2r-e10-demos@21f41dc8</a></td>
-          <td>24/24 回读 SHA-256 一致；物理现象已补登 <code>docs/physics-phenomena.md</code> §10</td>
-        </tr>
-      </tbody>
-    </table>
+    <h2>五、需要负责人决定的事项</h2>
     <div class="decision-box">
       <ol>
-        <li>审阅上述 3 视角 RTX 专家与纯稀疏 RL 策略视频（Gate 4 <strong>255/256 = 99.61%</strong>，0 互撞、0 超时、5.6× 提速），PR <a href="https://github.com/Shiki42/a2r/pull/860" target="_blank" rel="noopener">#860</a> 已设为 <strong>Ready for Review</strong> 且 <code>validate-roster-entry</code> CI 全绿，合入后由 <code>roster-auto-sync</code> 自动写入双臂 <code>roster.yaml</code> 并刷新展示页；</li>
-        <li>本任务新增的原生 PhysX 紧固机构插件 <code>a2r/benchmark/bimanual_rl/factory/rivet_mechanism.py</code>（<code>RivetMechanismPlugin</code>）当前随 #663 任务 PR 一并提交；如需单独拆分为通用物理模块 PR 先合入 <code>main</code>，可随时按需拆分。</li>
+        <li>审阅上述 3 视角 RTX 专家与纯稀疏 RL 策略视频（Gate 4 <strong>255/256 = 99.61%</strong>，0 互撞、0 超时、5.6× 提速），确认是否接受当前 Draft PR 并按流程推进 HF 40 位归档与 <code>roster.yaml</code> 入列；</li>
+        <li>本任务新增的原生 PhysX 紧固机构插件 <code>a2r/benchmark/bimanual_rl/factory/rivet_mechanism.py</code>（<code>RivetMechanismPlugin</code>）当前随 #663 任务 PR 一并提交；如需将其拆分为独立通用物理模块 PR 先合入 <code>main</code>，请告知后即刻拆分。</li>
       </ol>
     </div>
   </section>
