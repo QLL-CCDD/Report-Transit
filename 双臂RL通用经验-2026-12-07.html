@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双臂 RL 通用经验指南（简明分享版）</title>
+<title>双臂 RL 通用经验指南</title>
 <style>
   :root {
     --bg: #FAF8F4; --surface: #FFFFFF; --soft: #F4F1EA;
@@ -74,6 +74,13 @@
   }
   .mini h4 { margin: 0 0 4px; font-size: 14px; }
   .mini p { margin: 0; font-size: 12.7px; color: var(--ink2); line-height: 1.5; }
+  .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 660px) { .check-grid { grid-template-columns: 1fr; } }
+  .check-item {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 13px; font-size: 13px; color: var(--ink2);
+  }
+  .check-item b { color: var(--ink); }
   code {
     font-family: "JetBrains Mono", Menlo, Consolas, monospace;
     font-size: 12.2px; background: #EFECE5; padding: 1px 5px; border-radius: 5px;
@@ -85,8 +92,8 @@
 <div class="wrap">
   <header class="hero">
     <div class="eyebrow">双臂接触操作 · 通用工程方法论</div>
-    <h1>双臂 RL 通用经验指南（简明版）</h1>
-    <p>面向纯稀疏成功/失败奖励下的双臂仿真任务构建，梳理从物理静置与净空体检、防作弊判据设计、双臂脚本专家与起点库质检，到纯稀疏 PPO 核心抓手与无偏验收的四关工程闭环。</p>
+    <h1>双臂 RL 通用经验指南</h1>
+    <p>面向纯稀疏成功/失败奖励下的双臂仿真任务构建，梳理从物理静置与净空体检、防作弊判据设计、双臂脚本专家与起点库质检，到纯稀疏 PPO 核心抓手与无偏验收的四关稳妥闭环。</p>
   </header>
 
   <section class="card">
@@ -104,7 +111,7 @@
         <text x="20" y="68" font-size="14.5" font-weight="800" fill="#1C1B18">物理体检与判据</text>
         <text x="20" y="90" font-size="12" fill="#49453D">• 多环境零动作 t=0 静置 2s</text>
         <text x="20" y="109" font-size="12" fill="#49453D">• 双底座工作区净空 ≥ 0.15 m</text>
-        <text x="20" y="128" font-size="12" fill="#49453D">• 纯稀疏结果判据 · 防死区</text>
+        <text x="20" y="128" font-size="12" fill="#49453D">• 纯稀疏结果判据 · 防漏洞死区</text>
         <text x="20" y="149" font-size="11.5" font-weight="700" fill="#7B3F7B">门禁：位移 &lt;2mm · 0 穿模</text>
         <line x1="234" y1="87" x2="256" y2="87" stroke="#9A9182" stroke-width="2" marker-end="url(#arr)"/>
 
@@ -112,9 +119,9 @@
         <rect x="272" y="26" width="66" height="22" rx="11" fill="#B84A27"/>
         <text x="305" y="41" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">Gate 2</text>
         <text x="272" y="68" font-size="14.5" font-weight="800" fill="#1C1B18">双臂脚本专家</text>
-        <text x="272" y="90" font-size="12" fill="#49453D">• 宽域稳定 ~90% 即收口</text>
+        <text x="272" y="90" font-size="12" fill="#49453D">• 先名义冒烟 · 宽域 ~90% 收口</text>
         <text x="272" y="109" font-size="12" fill="#49453D">• 主平面优先 · 马尔可夫续接</text>
-        <text x="272" y="128" font-size="12" fill="#49453D">• 抓放过渡平滑 · 读档稳态帧</text>
+        <text x="272" y="128" font-size="12" fill="#49453D">• 过渡平滑 · 高重心连续托撑</text>
         <text x="272" y="149" font-size="11.5" font-weight="700" fill="#B84A27">门禁：0 互撞 · 随机基线 0%</text>
         <line x1="486" y1="87" x2="508" y2="87" stroke="#9A9182" stroke-width="2" marker-end="url(#arr)"/>
 
@@ -124,7 +131,7 @@
         <text x="524" y="68" font-size="14.5" font-weight="800" fill="#1C1B18">起点库与纯稀疏 RL</text>
         <text x="524" y="90" font-size="12" fill="#49453D">• 保全随机化 · 开训前检库</text>
         <text x="524" y="109" font-size="12" fill="#49453D">• 小滑窗 + 防饱和 + 分段方差</text>
-        <text x="524" y="128" font-size="12" fill="#49453D">• 默认白噪 · 定期诊断不盲堆</text>
+        <text x="524" y="128" font-size="12" fill="#49453D">• 默认白噪 · 分位/子模态诊断</text>
         <text x="524" y="149" font-size="11.5" font-weight="700" fill="#236B4E">门禁：漂移 ≤5mm · 严防盲堆</text>
         <line x1="738" y1="87" x2="760" y2="87" stroke="#9A9182" stroke-width="2" marker-end="url(#arr)"/>
 
@@ -134,7 +141,7 @@
         <text x="776" y="68" font-size="14.5" font-weight="800" fill="#1C1B18">无偏评测与审片</text>
         <text x="776" y="90" font-size="12" fill="#49453D">• 独立种子大样本无偏评测</text>
         <text x="776" y="109" font-size="12" fill="#49453D">• 定向录成功 + 真实失败视频</text>
-        <text x="776" y="128" font-size="12" fill="#49453D">• 输出逐谓词失败残差归因</text>
+        <text x="776" y="128" font-size="12" fill="#49453D">• 残差归因 + 单臂冻结/遥测</text>
         <text x="776" y="149" font-size="11.5" font-weight="700" fill="#2C4F8C">门禁：0 互撞 · 0 作弊 · 人工审片</text>
       </svg>
     </div>
@@ -151,11 +158,12 @@
     </section>
 
     <section class="card" style="margin-top:0;">
-      <h2><span class="pill" style="background:var(--c0bg);color:var(--c0);">判据</span> 纯稀疏防作弊四原则</h2>
+      <h2><span class="pill" style="background:var(--c0bg);color:var(--c0);">判据</span> 纯稀疏防作弊原则</h2>
       <ul class="clean">
         <li><b>坚持纯稀疏结果奖励</b>：以终态成功/失败信号为主，不靠随意添加过程引导或任务特定动作 hack 凑分。</li>
         <li><b>异形容器按真实内腔裁切</b>：避免粗放外接矩形留空角，结合真实轮廓、高度与速度下限防止“空套”骗判据。</li>
         <li><b>密集场景防附带破坏</b>：不能只限邻物倾角（平推推飞时倾角可接近 0°）；应同时约束邻物位移/挤出量与终态双爪撤离。</li>
+        <li><b>工具接触类防点按与单臂自锁</b>：核查工件与桌面有效摩擦避免单臂重压自锁替代副手稳固，进度判据要求真实连续接触而非瞬时点按。</li>
         <li><b>消除成功/失败死区</b>：失败线按合法专家自然波动留出物理可逆余量，避免策略停在中间悬停死区耗尽超时。</li>
       </ul>
     </section>
@@ -165,10 +173,10 @@
     <section class="card" style="margin-top:0;">
       <h2><span class="pill" style="background:var(--c1bg);color:var(--c1);">Gate 2</span> 双臂专家收口要点</h2>
       <ul class="clean">
-        <li><b>宽域 ~90% 左右即收口</b>：排除物理/判据硬伤、0 互撞、随机基线 0% 即可收口，不必为最后 5% 极端边角过度打磨。</li>
+        <li><b>先小规模冒烟，宽域 ~90% 即收口</b>：改动逻辑先跑名义冒烟排硬伤再跑全量宽域；稳定 ~90%、0 互撞、随机基线 0% 即可收口。</li>
         <li><b>主平面优先与低姿态转场</b>：优先搜零扭转贴合工作平面的抓姿，不可达时再按关节余量回退外倾，避开腕部限位。</li>
-        <li><b>窄预备开口与柔和释放</b>：狭缝场景将预备开口收窄至“物厚 + 适度余量”；紧槽松手先微松卸力停稳，再渐进张开撤离。</li>
-        <li><b>严守马尔可夫续接</b>：每阶段重读实时观测，依赖接触传感器读档续接的节点补短稳态等待，确保中途恢复连贯。</li>
+        <li><b>高重心物体保持连续支撑</b>：翻转或扶起窄底易倒物体时，避免双臂交接出现无支撑自由站立窗口，尽量持续托撑直至主臂锁紧。</li>
+        <li><b>窄预备开口与柔和释放</b>：狭缝场景收窄预备开口；紧槽松手先微松卸力停稳，再渐进张开撤离；严守每阶段重读观测的马尔可夫续接。</li>
       </ul>
     </section>
 
@@ -176,14 +184,14 @@
       <h2><span class="pill" style="background:var(--c1bg);color:var(--c1);">起点库</span> 覆盖、平滑性与基础质检</h2>
       <ul class="clean">
         <li><b>绝不以缩水随机化换速度</b>：同时覆盖可抓物体全位姿与朝向、被拿动物体相对目标物体的相对位姿解耦，以及机械臂合理抓姿随机化。</li>
-        <li><b>防范反向课程过渡断层</b>：避免专家轨迹中存在长时间原地停滞帧，或关键状态（夹爪开合、物体翻起等）瞬时跳变导致相邻难度分位脱节；保持过渡段平滑连续。</li>
-        <li><b>开训前基础质检</b>：核查轨迹中途续接率、读档后短时恢复漂移（建议 <code>≤ 5 mm</code>）、训练与独立评测库空间包络一致；柔体禁用刚体式大位移分离停放。</li>
+        <li><b>广义平滑过渡防课程断层</b>：避免专家轨迹存在长时间原地停滞帧，或夹爪开合、物体大角度翻转等关键状态瞬时跳变导致相邻分位脱节。</li>
+        <li><b>开训前基础质检</b>：核查轨迹中途续接率、读档后短时恢复漂移（建议 <code>≤ 5 mm</code>）、训练与独立评测库空间与关节分支一致；柔体禁用刚体式大位移分离停放；多模态长短轨并存时提前核查回合步数上限不截断长模态。</li>
       </ul>
     </section>
   </div>
 
   <section class="card">
-    <h2><span class="pill" style="background:var(--c2bg);color:var(--c2);">Gate 3 &amp; 4</span> 纯稀疏 PPO 四大抓手与无偏验收</h2>
+    <h2><span class="pill" style="background:var(--c2bg);color:var(--c2);">Gate 3 &amp; 4</span> 纯稀疏 PPO 核心抓手与无偏验收</h2>
     <div class="grid-4">
       <div class="mini">
         <span class="num" style="background:var(--c2);">1</span>
@@ -203,13 +211,23 @@
       <div class="mini">
         <span class="num" style="background:var(--c3);">4</span>
         <h4>白噪优先与诊断</h4>
-        <p>闭链/柔体默认用纯白噪声；训练中段停滞时先做确定性 vs 采样与分位诊断，不盲目硬堆步数。</p>
+        <p>闭链/柔体默认纯白噪；留意紧失败冷启动退化；停滞时按分位与子模态拆解诊断，不盲目硬堆。</p>
       </div>
     </div>
-    <p style="margin-top:12px;"><b>Gate 4 双遍录屏与防作弊审片：</b>高成功率下随机录前几局几乎看不到真实失败。建议先跑完独立种子大样本无偏评测拿成败索引，再<b>定向录制代表性成功与真实失败/超时样本</b>的多视角视频，对照逐谓词失败残差与双臂协作有效性，人工审片确认零互撞、非黑帧、零物理作弊。</p>
+    <p style="margin-top:12px;"><b>Gate 4 双遍录屏与防作弊核验：</b>高成功率下随机录前几局几乎看不到真实失败。建议先跑完独立种子大样本无偏评测拿成败索引，再<b>定向录制代表性成功与真实失败/超时样本</b>的多视角视频，结合逐谓词残差、单臂冻结消融与接触遥测抽查，人工审片确认真双臂协同、零互撞、非黑帧、零物理作弊。</p>
   </section>
 
-  <footer>双臂 RL 通用经验指南（简明分享版） · 单文件离线可读 · 2026-12-07</footer>
+  <section class="card">
+    <h2><span class="pill" style="background:var(--c1bg);color:var(--c1);">清单</span> 四关推进简明自查</h2>
+    <div class="check-grid">
+      <div class="check-item"><b>Gate 1</b>：多环境 <code>t=0</code> 静置 2s 位移 <code>&lt; 2 mm</code> 且零弹飞；双底座净空核查通过；稀疏判据无死区、无空套/附带破坏/单臂自锁漏洞。</div>
+      <div class="check-item"><b>Gate 2</b>：先名义冒烟再跑全量宽域，稳定 <code>~90%</code>、0 互撞、随机 <code>0%</code>；抓放与翻转过渡平滑，严守马尔可夫续接。</div>
+      <div class="check-item"><b>Gate 3</b>：三维随机化无缩水；起点库续接与漂移 <code>≤ 5 mm</code> 过检；已配小滑窗、<code>bound_coef</code>、<code>per_type_std</code> 与白噪基线；停滞先拆模态诊断。</div>
+      <div class="check-item"><b>Gate 4</b>：独立种子大样本无偏评测通过；已完成代表性成功与真实失败的双遍定向录屏、残差归因与单臂冻结/接触遥测确认。</div>
+    </div>
+  </section>
+
+  <footer>双臂 RL 通用经验指南 · 单文件离线可读 · 2026-12-07</footer>
 </div>
 </body>
 </html>
