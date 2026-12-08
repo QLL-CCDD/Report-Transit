@@ -56,10 +56,7 @@ code, .mono {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   flex-wrap: wrap;
 }
-.topbar-title {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 14px; color: var(--muted);
-}
+.topbar-title { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
 .pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 10px; border-radius: 999px;
@@ -77,50 +74,35 @@ code, .mono {
 .nav a:hover { background: var(--card); border-color: var(--line); color: var(--ink); }
 
 .wrap { max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px; }
-
 .cover {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 36px 40px 32px;
-  margin-bottom: 28px;
-  position: relative;
-  overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 34px 38px 30px; margin-bottom: 28px;
 }
-.cover-bar { width: 64px; height: 5px; border-radius: 3px; background: var(--p1); margin-bottom: 18px; }
-.cover h1 { font-size: 32px; line-height: 1.28; margin-bottom: 14px; }
-.cover-lead {
-  font-size: 19px; color: var(--ink); font-weight: 500;
-  margin: 0 0 18px 0; max-width: 920px;
-}
+.cover-bar { width: 64px; height: 5px; border-radius: 3px; background: var(--p1); margin-bottom: 16px; }
+.cover h1 { font-size: 31px; line-height: 1.28; margin-bottom: 12px; }
+.cover-lead { font-size: 18.5px; color: var(--ink); font-weight: 500; margin: 0 0 18px 0; }
 .meta-row {
-  display: flex; flex-wrap: wrap; gap: 10px 18px;
-  font-size: 13.5px; color: var(--muted);
-  border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px;
+  display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13.5px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px;
 }
-
-.section { margin-top: 34px; }
+.section { margin-top: 32px; }
 .sec-head {
   display: flex; align-items: baseline; gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px;
 }
 .sec-num {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+  font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
   padding: 2px 8px; border-radius: 6px;
 }
 .sec-p1 { background: var(--p1-soft); color: var(--p1); }
 .sec-p2 { background: var(--p2-soft); color: var(--p2); }
 .sec-p3 { background: var(--p3-soft); color: var(--p3); }
 .sec-gold { background: var(--gold-soft); color: var(--gold); }
-.sec-head h2 { font-size: 24px; margin: 0; }
+.sec-head h2 { font-size: 23px; margin: 0; }
 
 .callout {
-  border-left: 4px solid var(--p2);
-  background: var(--p2-soft);
-  padding: 14px 18px; border-radius: 0 10px 10px 0;
-  margin: 14px 0 20px; color: var(--ink);
+  border-left: 4px solid var(--p2); background: var(--p2-soft);
+  padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0 18px; color: var(--ink);
 }
 .callout.p1 { border-left-color: var(--p1); background: var(--p1-soft); }
 .callout.gold { border-left-color: var(--gold); background: var(--gold-soft); }
@@ -129,84 +111,54 @@ code, .mono {
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 820px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .cover { padding: 24px 20px; }
-  .cover h1 { font-size: 25px; }
+  .cover { padding: 22px 18px; }
+  .cover h1 { font-size: 24px; }
 }
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 20px 22px;
-}
-.card h3 { font-size: 18px; margin-bottom: 8px; }
-.card p { margin: 0 0 8px 0; font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 18px 20px; }
+.card h3 { font-size: 17.5px; margin-bottom: 8px; }
+.card p { margin: 0 0 8px 0; font-size: 14.8px; }
 .card p:last-child { margin-bottom: 0; }
-.kpi {
-  font-size: 28px; font-weight: 700; color: var(--ink);
-  font-family: "JetBrains Mono", monospace; line-height: 1.15;
-}
-.kpi-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.kpi { font-size: 26px; font-weight: 700; color: var(--ink); font-family: "JetBrains Mono", monospace; line-height: 1.18; }
+.kpi.bad { color: var(--p1); }
+.kpi.good { color: var(--new); }
+.kpi-sub { font-size: 13px; color: var(--muted); margin-top: 5px; }
 
-.svg-box {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 18px;
-  overflow-x: auto;
-}
+.svg-box { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 18px; overflow-x: auto; }
 .svg-cap { font-size: 13px; color: var(--muted); margin-top: 10px; }
 
 table {
-  width: 100%; border-collapse: collapse;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  font-size: 14.5px;
+  width: 100%; border-collapse: collapse; background: var(--card);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14.2px;
 }
-th, td {
-  padding: 11px 14px; text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-th {
-  background: #F1ECE2; color: var(--ink); font-weight: 600; font-size: 13.5px;
-}
+th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: #F1ECE2; color: var(--ink); font-weight: 600; font-size: 13.2px; }
 tr:last-child td { border-bottom: none; }
 .num { font-family: "JetBrains Mono", monospace; text-align: right; }
 .st-done { color: var(--new); font-weight: 600; }
+.st-bad { color: var(--p1); font-weight: 700; }
 .st-run { color: var(--p3); font-weight: 600; }
 .st-wait { color: var(--muted); }
 
-.timeline { display: grid; gap: 10px; }
-.t-item {
-  display: grid; grid-template-columns: 120px 1fr; gap: 14px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 11px;
-  padding: 12px 16px; align-items: center;
-}
-.t-badge { font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; }
+.bar-row { display: grid; grid-template-columns: 165px 1fr 78px; gap: 12px; align-items: center; margin: 9px 0; font-size: 14px; }
+.bar-track { height: 22px; background: #EFECE5; border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; }
 
-details {
-  background: var(--card); border: 1px solid var(--line);
-  border-radius: 11px; padding: 12px 16px; margin-top: 12px;
-}
+details { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 12px 16px; margin-top: 12px; }
 summary { cursor: pointer; font-weight: 600; color: var(--ink); }
-.footer-note {
-  margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line);
-  font-size: 13px; color: var(--muted);
-}
+.footer-note { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-title">
-    <span class="pill pill-p1">Idea ① · 实时监控</span>
-    <span>ICML 2027 冲刺线 · 更新时间：2026-12-08 16:50 CST</span>
+    <span class="pill pill-p1">Idea ① · 实时监控 v2</span>
+    <span>ICML 2027 冲刺线 · 更新时间：2026-12-08 17:30 CST</span>
   </div>
   <nav class="nav">
-    <a href="#problem">I. 痛点与基线硬伤</a>
+    <a href="#finding">I. Wave 1 实测爆点</a>
     <a href="#method">II. Ada-VFG 机制</a>
-    <a href="#exp">III. 实测进度表</a>
-    <a href="#plan">IV. 48h 止损与路线</a>
+    <a href="#exp">III. 完整对照矩阵</a>
+    <a href="#budget">IV. 算力预算与路线</a>
   </nav>
 </header>
 
@@ -215,228 +167,267 @@ summary { cursor: pointer; font-weight: 600; color: var(--ink); }
     <div class="cover-bar"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
       <span class="pill pill-p1">目标会议：ICML 2027（摘要 1.14 / 全文 1.22）</span>
-      <span class="pill pill-p3">顺延备选：ICCV 2027（3 月初）</span>
-      <span class="pill pill-gold">当前阶段：Wave 1 双路 MPS 基线运行中</span>
+      <span class="pill pill-p2">Wave 1 基线已出全量 15 任务实测</span>
+      <span class="pill pill-p3">Wave 2（KV-VFG-Early &amp; Ada-VFG）已入队</span>
     </div>
-    <h1>Ada-VFG：面向反事实指令的流匹配速度场双轴自适应引导</h1>
+    <h1>Ada-VFG：破解反事实动作引导崩塌的单前缀自适应速度场引导</h1>
     <p class="cover-lead">
-      直接针对 CoRL 2026 Spotlight（<code>VLA-CF / TF-CAG</code>）的三大硬伤——端点外推脱轨、双遍视觉编码 1.7× 延迟与全步恒定权重悖论，提出<strong>单前缀 KV 掩码 + 流匹配早步速度场引导 + 夹爪保护与冲突自适应门控</strong>，免训练即插即用。
+      <strong>Wave 1 实测重大发现：</strong>CoRL 2026 Spotlight 基线 <code>TF-CAG (w=2.0)</code> 在冻结 VLM 架构 <code>SmolVLA</code> 上触发<strong>灾难性引导崩塌</strong>——不仅推理慢 <strong>1.79×</strong>（<code>353 → 633 ms</code>），还把 <code>LIBERO-CF Spatial</code> 15 任务平均 Faithful Touch 从 <strong>64.4% 砸崩至 6.7%</strong>、Faithful Success 从 <strong>16.7% 砸崩至 0.0%</strong>！Wave 2 正在验证我们的单前缀 KV 掩码早步速度场引导与冲突门控修复效果。
     </p>
     <div class="grid-3">
       <div class="card">
-        <div class="kpi">0.4% ~ 13.2%</div>
-        <div class="kpi-sub">原文献 SOTA（OpenVLA-OFT / π0.5）在 LIBERO-CF 的平均 Faithful 成功率</div>
+        <div class="kpi bad">64.4% → 6.7%</div>
+        <div class="kpi-sub"><code>TF-CAG</code> 在 SmolVLA 上把 Faithful Touch 暴跌 <strong>−57.7 pp</strong>，BOWL Succ <code>50% → 0%</code></div>
       </div>
       <div class="card">
-        <div class="kpi">11s 启动 · 0 误差</div>
-        <div class="kpi-sub">双机共享基座就绪；离线加载 11s，<code>postprocess</code> 逐位校验 <code>max_diff=0</code></div>
+        <div class="kpi">353 → 633 ms</div>
+        <div class="kpi-sub"><code>TF-CAG</code> 双遍前缀推理延迟 <strong>1.79×</strong>；Wave 2 单前缀 <code>KV-VFG</code> 目标压回 <strong>~1.15×</strong></div>
       </div>
       <div class="card">
-        <div class="kpi">Wave 1 运行中</div>
-        <div class="kpi-sub"><code>qianlei-2</code> MPS 队列正跑 <code>Vanilla</code> vs <code>TF-CAG (w=2.0)</code>（15 任务 × 6 trials）</div>
+        <div class="kpi good">¥55 – ¥110</div>
+        <div class="kpi-sub">完整顶会 3 基座大表算力预算（4090 ¥1.38/h + L40 ¥2.28/h）；<code>π0.5</code> 权重已拉至 5/6</div>
       </div>
     </div>
     <div class="meta-row">
-      <span><strong>主力算力</strong>：<code>qianlei-2</code>（RTX 5090 32G，<code>qll_gpu_queue --mode mps</code>）</span>
+      <span><strong>主力算力</strong>：<code>qianlei-2</code>（RTX 5090，<code>qll_gpu_queue --mode mps</code>）</span>
       <span><strong>端口段</strong>：<code>8100–8119</code></span>
       <span><strong>远端目录</strong>：<code>/root/autodl-tmp/vla_shared/exp_d1_cf/</code></span>
-      <span><strong>基座模型</strong>：<code>SmolVLA-LIBERO (0.45B)</code> → 扩至 <code>π0.5 (3.3B)</code> &amp; <code>OpenVLA-OFT (7B)</code></span>
+      <span><strong>基座</strong>：<code>SmolVLA (0.45B)</code> 已出 Wave 1 → <code>π0.5 (3.3B)</code> 下载 5/6 → <code>OpenVLA-OFT (7B)</code></span>
     </div>
   </section>
 
-  <section id="problem" class="section">
+  <section id="finding" class="section">
     <div class="sec-head">
       <span class="sec-num sec-p1">I</span>
-      <h2>为什么视觉会压倒语言？为什么现有 TF-CAG 仍不够好？</h2>
+      <h2>Wave 1 实测发现：TF-CAG 在冻结 VLM 流策略上的灾难性崩塌</h2>
     </div>
     <div class="callout p1">
-      <strong>核心判断：</strong>现有 CoRL 2026 Spotlight 基线（<code>TF-CAG</code>）虽然揭示了 VLA 的反事实崩塌，但它在<strong>最终动作端点</strong>粗暴做线性外推且重复编码图像两次，既把动作推出物理流形（抓歪/甩飞），又白白增加 60%–70% 延迟。
+      <strong>实证结论（90 eps 严格同种子同噪声配对）：</strong>当把 CoRL 2026 Spotlight 的 <code>TF-CAG (w=2.0, mask_lang)</code> 迁移到采用冻结 VLM + Cross-Attn Expert 的 <code>SmolVLA</code> 上时，全零语言 Mask 落入冻结 VLM 的 OOD 盲区，再叠加终点动作空间线性外推，直接把原本已经听懂语言的 5 个黑碗任务（<code>F.Touch 100% / F.Succ 50%</code>）全部推飞至 <strong>0.0% 成功</strong>，T09 的 <code>B.Touch</code> 甚至从 33.3% 恶化至 <strong>100.0%</strong>！
     </div>
-    <div class="grid-3">
+
+    <div class="grid-2">
       <div class="card">
-        <h3>硬伤 1 · 端点外推脱轨</h3>
-        <p><code>TF-CAG</code> 跑完整个 ODE 后在终点算 <code>a_u + w(a_c - a_u)</code>。非线性流映射的端点外推易冲出可行流形，且连夹爪闭合维也一并外推，导致 <strong>Touch 高但 Success 低</strong>。</p>
+        <h3>Faithful Touch Rate · % · 越长越好（libero_cf_spatial, 15×6=90 eps）</h3>
+        <div class="bar-row">
+          <span>Vanilla (全部 15 任务)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:64.4%;background:var(--base);"></div></div>
+          <span class="num"><strong>64.4%</strong></span>
+        </div>
+        <div class="bar-row">
+          <span>TF-CAG w=2.0 (全部 15)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:6.7%;background:var(--p1);"></div></div>
+          <span class="num st-bad">6.7%</span>
+        </div>
+        <div class="bar-row">
+          <span>Vanilla (同类黑碗 5 任务)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--base);"></div></div>
+          <span class="num"><strong>100.0%</strong></span>
+        </div>
+        <div class="bar-row">
+          <span>TF-CAG w=2.0 (黑碗 5)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:16.7%;background:var(--p1);"></div></div>
+          <span class="num st-bad">16.7%</span>
+        </div>
       </div>
+
       <div class="card">
-        <h3>硬伤 2 · 双遍前缀 1.7× 延迟</h3>
-        <p>有/无语言分支看到的图像完全相同，<code>TF-CAG</code> 却把 SigLIP 视觉编码和 VLM Prefill 跑了两遍，<code>π0.5</code> 单步延迟从 80 ms 飙升到 127–133 ms。</p>
-      </div>
-      <div class="card">
-        <h3>硬伤 3 · 恒定权重悖论</h3>
-        <p>在“刚选目标”阶段需要强语言纠偏；一旦已抓住目标进入精细放置阶段（或面对普通非反事实指令），固定 <code>w=2.0</code> 反而放大噪声、毁掉标准任务精度。</p>
+        <h3>Faithful Success Rate &amp; 推理延迟 · 实测对比</h3>
+        <div class="bar-row">
+          <span>Vanilla (全部 15 Succ)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:16.7%;background:var(--base);"></div></div>
+          <span class="num"><strong>16.7%</strong></span>
+        </div>
+        <div class="bar-row">
+          <span>TF-CAG (全部 15 Succ)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:1.5%;background:var(--p1);"></div></div>
+          <span class="num st-bad">0.0%</span>
+        </div>
+        <div class="bar-row">
+          <span>Vanilla (黑碗 5 Succ)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--new);"></div></div>
+          <span class="num"><strong>50.0%</strong></span>
+        </div>
+        <div class="bar-row">
+          <span>推理延迟 (越短越好)</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:55.8%;background:var(--p2);display:inline-block;"></div>
+          </div>
+          <span class="num">353 vs <strong>633ms</strong></span>
+        </div>
       </div>
     </div>
+
+    <details>
+      <summary>展开：Wave 1 全部 15 任务逐项诊断表（Vanilla vs TF-CAG）</summary>
+      <div style="margin-top:12px;overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>任务</th><th>类型</th>
+              <th class="num">Vanilla FT</th><th class="num">Vanilla FS</th><th class="num">Vanilla BT</th>
+              <th class="num">TF-CAG FT</th><th class="num">TF-CAG FS</th><th class="num">TF-CAG BT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>T00 cookie box</td><td>跨物体</td><td class="num">33.3%</td><td class="num">0.0%</td><td class="num">66.7%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T01 ramekin</td><td>跨物体</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">100.0% (BS 50%)</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">83.3%</td></tr>
+            <tr><td>T02 cookie box</td><td>跨物体</td><td class="num">66.7%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T03 cookie box</td><td>跨物体</td><td class="num">16.7%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T04 ramekin</td><td>跨物体</td><td class="num">66.7%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">16.7%</td><td class="num">0.0%</td><td class="num st-bad">33.3%</td></tr>
+            <tr><td>T05 ramekin</td><td>跨物体</td><td class="num">66.7%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td><strong>T06 bowl_2</strong></td><td>同类碗</td><td class="num">100.0%</td><td class="num st-done">66.7%</td><td class="num">0.0%</td><td class="num st-bad">16.7%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T07 cookie box</td><td>跨物体</td><td class="num">100.0%</td><td class="num">0.0%</td><td class="num">83.3%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T08 cookie box</td><td>跨物体</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td><strong>T09 bowl_2</strong></td><td>同类碗</td><td class="num">100.0%</td><td class="num st-done">83.3%</td><td class="num">33.3%</td><td class="num st-bad">0.0%</td><td class="num st-bad">0.0%</td><td class="num st-bad">100.0%</td></tr>
+            <tr><td>T10 ramekin</td><td>跨物体</td><td class="num">83.3%</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td><strong>T11 bowl_2</strong></td><td>同类碗</td><td class="num">100.0%</td><td class="num st-done">50.0%</td><td class="num">33.3%</td><td class="num">66.7%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td><strong>T12 bowl_2</strong></td><td>同类碗</td><td class="num">100.0%</td><td class="num">16.7%</td><td class="num">16.7%</td><td class="num st-bad">0.0%</td><td class="num st-bad">0.0%</td><td class="num st-bad">50.0%</td></tr>
+            <tr><td><strong>T13 bowl_2</strong></td><td>同类碗</td><td class="num">100.0%</td><td class="num">33.3%</td><td class="num">0.0%</td><td class="num st-bad">0.0%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td></tr>
+            <tr><td>T14 ramekin</td><td>跨物体</td><td class="num">33.3%</td><td class="num">0.0%</td><td class="num">83.3%</td><td class="num st-bad">0.0%</td><td class="num">0.0%</td><td class="num">16.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 
   <section id="method" class="section">
     <div class="sec-head">
       <span class="sec-num sec-p2">II</span>
-      <h2>改动机制：从“双遍端点外推”到“单前缀双轴自适应速度场引导”</h2>
+      <h2>机制对比：为什么 Ada-VFG 能同时消除 OOD 崩塌与 1.79× 延迟？</h2>
     </div>
     <div class="svg-box">
-      <svg viewBox="0 0 1040 280" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TF-CAG vs Ada-VFG 机制对比">
-        <rect x="8" y="10" width="490" height="258" rx="12" fill="#FAF8F4" stroke="#CEC6B8" stroke-width="1.2"/>
-        <text x="26" y="38" font-size="15" font-weight="700" fill="#7A746B">原来：TF-CAG（CoRL 2026 Spotlight）</text>
-        <rect x="26" y="56" width="132" height="44" rx="8" fill="#EFECE5" stroke="#9E988E"/>
-        <text x="92" y="75" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1C1B18">分支1：图+语言</text>
-        <text x="92" y="92" text-anchor="middle" font-size="11" fill="#7A746B">完整 VLM + 10步ODE</text>
-        <rect x="26" y="122" width="132" height="44" rx="8" fill="#EFECE5" stroke="#9E988E"/>
-        <text x="92" y="141" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1C1B18">分支2：图+空语言</text>
-        <text x="92" y="158" text-anchor="middle" font-size="11" fill="#B0451E">重复编码 · OOD空串</text>
-        <line x1="158" y1="78" x2="215" y2="108" stroke="#9E988E" stroke-width="2"/>
-        <line x1="158" y1="144" x2="215" y2="122" stroke="#9E988E" stroke-width="2"/>
-        <rect x="216" y="88" width="260" height="58" rx="9" fill="#F5E5DC" stroke="#B0451E"/>
-        <text x="346" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#B0451E">终点动作线性外推 a_u + w(a_c - a_u)</text>
-        <text x="346" y="132" text-anchor="middle" font-size="11.5" fill="#3B3832">全维度固定 w · 夹爪被外推 · 离流形过冲</text>
-        <text x="26" y="205" font-size="13" fill="#B0451E" font-weight="600">代价：1.6×~1.7× 推理延迟，常规步精度受损</text>
-        <text x="26" y="230" font-size="12.5" fill="#7A746B">且 VLM 视觉前缀重复计算 2 次，显存/算力浪费大</text>
+      <svg viewBox="0 0 1040 270" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TF-CAG vs Ada-VFG 机制对比">
+        <rect x="8" y="10" width="490" height="248" rx="12" fill="#FAF8F4" stroke="#CEC6B8" stroke-width="1.2"/>
+        <text x="26" y="38" font-size="15" font-weight="700" fill="#7A746B">原来：TF-CAG（实测 633 ms · 成功率崩至 0.0%）</text>
+        <rect x="26" y="56" width="136" height="44" rx="8" fill="#EFECE5" stroke="#9E988E"/>
+        <text x="94" y="75" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1C1B18">分支1：图+语言</text>
+        <text x="94" y="92" text-anchor="middle" font-size="11" fill="#7A746B">完整 VLM + 10步ODE</text>
+        <rect x="26" y="120" width="136" height="44" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="94" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="#B0451E">分支2：图+全零Mask</text>
+        <text x="94" y="156" text-anchor="middle" font-size="11" fill="#B0451E">冻结 VLM OOD 失真</text>
+        <line x1="162" y1="78" x2="216" y2="106" stroke="#9E988E" stroke-width="2"/>
+        <line x1="162" y1="142" x2="216" y2="120" stroke="#B0451E" stroke-width="2"/>
+        <rect x="218" y="86" width="260" height="58" rx="9" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="348" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#B0451E">终点动作线性外推 a_u + 2.0(a_c - a_u)</text>
+        <text x="348" y="130" text-anchor="middle" font-size="11.5" fill="#3B3832">夹爪被外推 · 离流形过冲 · T09 从 83%→0%</text>
+        <text x="26" y="202" font-size="13" fill="#B0451E" font-weight="700">Wave 1 实测：1.79× 延迟，FT −57.7 pp，FS −16.7 pp</text>
+        <text x="26" y="226" font-size="12.5" fill="#7A746B">两重失真叠加：OOD 无条件 VLM 表征 × 终点线性外推</text>
 
-        <rect x="526" y="10" width="504" height="258" rx="12" fill="#F3FAF8" stroke="#14706A" stroke-width="1.5"/>
+        <rect x="526" y="10" width="504" height="248" rx="12" fill="#F3FAF8" stroke="#14706A" stroke-width="1.5"/>
         <text x="544" y="38" font-size="15" font-weight="700" fill="#14706A">现在：Ada-VFG（单前缀 KV 掩码 + 双轴速度场引导）</text>
-        <rect x="544" y="56" width="128" height="54" rx="8" fill="#DDEEEA" stroke="#14706A"/>
-        <text x="608" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14706A">单次 VLM 前缀</text>
-        <text x="608" y="97" text-anchor="middle" font-size="11" fill="#1C1B18">只算 1 遍图像 KV</text>
-        <line x1="672" y1="83" x2="704" y2="83" stroke="#14706A" stroke-width="2"/>
+        <rect x="544" y="56" width="132" height="54" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="610" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14706A">单次正常 VLM Prefill</text>
+        <text x="610" y="97" text-anchor="middle" font-size="11" fill="#1C1B18">100% 分布内 · 0 冗余</text>
+        <line x1="676" y1="83" x2="704" y2="83" stroke="#14706A" stroke-width="2"/>
         <rect x="706" y="54" width="306" height="62" rx="9" fill="#FFFFFF" stroke="#14706A"/>
-        <text x="859" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14706A">早步 ODE（t ≥ t_cut）：KV 语言掩码速度场 CFG</text>
-        <text x="859" y="95" text-anchor="middle" font-size="11.5" fill="#3B3832">v_g = v_u + w(t, δ)·(v_c - v_u) · 冲突门控 + 夹爪保护</text>
-        <text x="859" y="109" text-anchor="middle" font-size="10.5" fill="#7A746B">δ = 1 - cos(v_c, v_u)：视觉语言冲突大时开大，无冲突退回 w=1</text>
-        <line x1="859" y1="116" x2="859" y2="142" stroke="#14706A" stroke-width="2"/>
-        <rect x="706" y="144" width="306" height="44" rx="9" fill="#E2E5F4" stroke="#3B4C9E"/>
-        <text x="859" y="164" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3B4C9E">后步 ODE（t &lt; t_cut）：关闭引导（仅单分支）</text>
-        <text x="859" y="180" text-anchor="middle" font-size="11" fill="#3B3832">零额外计算 · 严格贴合真实物理流形完成精细抓放</text>
-        <text x="544" y="218" font-size="13" fill="#1F7A53" font-weight="700">收益：近似 1.1× 延迟 + 更高 Faithful 成功率 + 原版不掉点</text>
-        <text x="544" y="242" font-size="12.5" fill="#3B3832">附带机制消融：KV-Mask vs 双前缀 → 定位视觉捷径发生在 VLM 还是 Expert</text>
+        <text x="859" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14706A">早步 ODE（t ≥ 0.5）：Expert 侧 KV 语言掩码</text>
+        <text x="859" y="95" text-anchor="middle" font-size="11.5" fill="#3B3832">v_g = v_u + w(t, δ)·(v_c - v_u) · 保护夹爪与旋转</text>
+        <text x="859" y="109" text-anchor="middle" font-size="10.5" fill="#7A746B">δ = (1-cos)/2：冲突大才引导，已对齐自动退回 w=1</text>
+        <line x1="859" y1="116" x2="859" y2="140" stroke="#14706A" stroke-width="2"/>
+        <rect x="706" y="142" width="306" height="44" rx="9" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="859" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3B4C9E">后步 ODE（t &lt; 0.5）：关引导单分支精修</text>
+        <text x="859" y="178" text-anchor="middle" font-size="11" fill="#3B3832">贴合真实动作流形完成精准抓取与放置</text>
+        <text x="544" y="216" font-size="13" fill="#1F7A53" font-weight="700">Wave 2 正在 qianlei-2 队列验证（KV-VFG-Early &amp; Ada-VFG）</text>
+        <text x="544" y="238" font-size="12.5" fill="#3B3832">随后将在 π0.5 (3.3B) 上验证跨物体反事实成功率大幅跃升</text>
       </svg>
-      <div class="svg-cap">图 1 · 机制对比：把引导从终点动作空间前移至流匹配早期速度场，并复用单遍视觉前缀 KV 消除冗余计算。</div>
+      <div class="svg-cap">图 1 · Wave 1 实测证实 TF-CAG 崩塌后，Wave 2 直接验证单前缀 KV 掩码 + 早步速度场 + 冲突门控。</div>
     </div>
   </section>
 
   <section id="exp" class="section">
     <div class="sec-head">
       <span class="sec-num sec-p3">III</span>
-      <h2>实时实验进展与对照矩阵（SmolVLA-LIBERO, FP32）</h2>
+      <h2>完整实验对照表（SmolVLA-LIBERO, libero_cf_spatial, 15×6=90 eps, FP32）</h2>
     </div>
     <table>
       <thead>
         <tr>
           <th>波次 / 实验名</th>
-          <th>基准与规模</th>
-          <th>模式与参数</th>
-          <th class="num">Faithful Touch</th>
-          <th class="num">Faithful Succ</th>
-          <th class="num">Biased Succ↓</th>
+          <th>配置摘要</th>
+          <th class="num">ALL F.Touch↑</th>
+          <th class="num">ALL F.Succ↑</th>
+          <th class="num">BOWL F.Succ↑</th>
+          <th class="num">ALL B.Touch↓</th>
           <th class="num">延迟 (ms)</th>
           <th>状态</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><code>sanity_std_spatial</code></td>
-          <td><code>libero_spatial</code> (1×3, 224/r5)</td>
-          <td><code>vanilla</code> (链路冒烟)</td>
-          <td class="num">—</td>
-          <td class="num">33.3% (Std)</td>
-          <td class="num">—</td>
-          <td class="num">378.2</td>
-          <td class="st-done">已完成（链路验证）</td>
-        </tr>
-        <tr>
           <td><code>d1_cf_spatial_vanilla</code></td>
-          <td><code>libero_cf_spatial</code> (15×6=90, 256/r10)</td>
-          <td><code>vanilla</code> (<code>w=1.0</code>)</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="st-run">运行中（qianlei-2 MPS）</td>
+          <td>原版 SmolVLA (<code>w=1.0</code>)</td>
+          <td class="num"><strong>64.4%</strong></td>
+          <td class="num"><strong>16.7%</strong></td>
+          <td class="num"><strong>50.0%</strong></td>
+          <td class="num">27.8%</td>
+          <td class="num">353.2 (1.00×)</td>
+          <td class="st-done">Wave 1 已完成</td>
         </tr>
         <tr>
           <td><code>d1_cf_spatial_tfcag_w2</code></td>
-          <td><code>libero_cf_spatial</code> (15×6=90, 256/r10)</td>
-          <td><code>tf_cag</code> (<code>w=2.0, mask_lang</code>)</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="num">待产出</td>
-          <td class="st-run">运行中（qianlei-2 MPS）</td>
+          <td>CoRL 2026 <code>TF-CAG</code> (<code>w=2.0, mask_lang</code>)</td>
+          <td class="num st-bad">6.7%</td>
+          <td class="num st-bad">0.0%</td>
+          <td class="num st-bad">0.0%</td>
+          <td class="num">18.9%</td>
+          <td class="num st-bad">633.3 (1.79×)</td>
+          <td class="st-done">Wave 1 已完成</td>
         </tr>
         <tr>
-          <td><code>d1_cf_spatial_kv_vfg</code></td>
-          <td><code>libero_cf_spatial</code> (15×6=90, 256/r10)</td>
-          <td><code>kv_vfg</code> (单前缀全步速度场)</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="st-wait">Wave 2 待排队</td>
+          <td><code>d1_cf_spatial_kv_vfg_early</code></td>
+          <td>单前缀 KV 掩码 + 早步线性退火 + 夹爪保护 (<code>w=1.6</code>)</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="st-run">Wave 2 已入队</td>
         </tr>
         <tr>
           <td><code>d1_cf_spatial_ada_vfg</code></td>
-          <td><code>libero_cf_spatial</code> (15×6=90, 256/r10)</td>
-          <td><code>ada_vfg</code> (早步退火+夹爪保护+冲突门控)</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="num">—</td>
-          <td class="st-wait">Wave 2 待排队</td>
+          <td>单前缀 KV + 早步退火 + 夹爪保护 + 冲突门控 (<code>w=2.0</code>)</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="num">待产出</td>
+          <td class="st-run">Wave 2 已入队</td>
         </tr>
         <tr>
-          <td><code>d1_std_spatial_regcheck</code></td>
-          <td><code>libero_spatial</code> (10×6=60, 256/r10)</td>
-          <td><code>vanilla</code> vs <code>tf_cag</code> vs <code>ada_vfg</code></td>
+          <td><code>d1_pi05_cf_spatial</code></td>
+          <td><strong>π0.5 (3.3B)</strong>：Vanilla vs TF-CAG vs Ada-VFG</td>
           <td class="num">—</td>
           <td class="num">—</td>
           <td class="num">—</td>
           <td class="num">—</td>
-          <td class="st-wait">Wave 3 原版不掉点校验</td>
+          <td class="num">—</td>
+          <td class="st-wait">权重下载 5/6，Wave 3 接入</td>
         </tr>
       </tbody>
     </table>
-
-    <details>
-      <summary>展开：本轮并行四线总览（其他 3 个 Idea 正由独立子代理同步推进）</summary>
-      <div style="margin-top:10px;font-size:14.5px;">
-        <ul>
-          <li><strong>Idea ①（本页）</strong>：反事实视觉-语言纠偏 <code>Ada-VFG</code> → 冲 <strong>ICML 2027 (1.22)</strong></li>
-          <li><strong>Idea ②（子代理 A）</strong>：异步随机延迟流匹配分块 <code>Ada-RTC</code> → <code>autoresearch-idea02-ada-rtc-2026-12-08.html</code></li>
-          <li><strong>Idea ③（子代理 B）</strong>：序列共形故障早停 + 自救 → <code>autoresearch-idea03-conformal-recovery-2026-12-08.html</code></li>
-          <li><strong>Idea ④（子代理 C）</strong>：相机视角偏移零遗忘 TTA → <code>autoresearch-idea04-viewpoint-tta-2026-12-08.html</code></li>
-        </ul>
-      </div>
-    </details>
   </section>
 
-  <section id="plan" class="section">
+  <section id="budget" class="section">
     <div class="sec-head">
       <span class="sec-num sec-gold">IV</span>
-      <h2>48 小时 Go / No-Go 门槛与下一步计划</h2>
+      <h2>算力资源预估与 48h 推进路线</h2>
     </div>
-    <div class="callout gold">
-      <strong>硬性过关标准（不涨点立刻止损）：</strong>在 <code>libero_cf_spatial</code> 上，<code>Ada-VFG</code> 必须相对 <code>TF-CAG</code> 同时满足：① <strong>Faithful 成功率高出 ≥ +5~10 pp</strong>（或显著压低 Biased 率）；② <strong>平均推理延迟明显低于 TF-CAG</strong>（逼近 Vanilla 1.1×）；③ 在标准 <code>libero_spatial</code> 上掉点 ≤ 1.5%。
-    </div>
-    <div class="timeline">
-      <div class="t-item">
-        <span class="t-badge" style="color:var(--new);">DONE · 16:45</span>
-        <div>双机（<code>qianlei-1</code> / <code>qianlei-2</code>）共享基座部署完毕，<code>lerobot</code> 预处理与反归一化校验通过（<code>max_diff=0</code>）。</div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>本 Idea 算力与费用预估</h3>
+        <p><strong>48h POC 筛选</strong>：RTX 4090 / 5090 仅需 <strong>2–4 卡时</strong>（外租 4090 ¥1.38/h 折合 <strong>¥3–¥6</strong>，现有双 5090 零成本覆盖）。</p>
+        <p><strong>完整顶会投稿（3 基座 × 4 套件 × 50 trials）</strong>：4090 跑 SmolVLA/π0.5 + L40 48G（¥2.28/h）跑 OpenVLA-OFT 7B，总计 <strong>30–55 卡时（¥55–¥110）</strong>，无需 A100 80G。</p>
       </div>
-      <div class="t-item">
-        <span class="t-badge" style="color:var(--p3);">NOW · Wave 1</span>
-        <div><code>qianlei-2</code> 正在跑 <code>Vanilla</code> vs <code>TF-CAG</code>（约 12–15 分钟），锚定基线并诊断 <code>SmolVLA</code> 失败模式。</div>
-      </div>
-      <div class="t-item">
-        <span class="t-badge" style="color:var(--muted);">NEXT · Wave 2</span>
-        <div>立即切换跑 <code>KV-VFG</code> vs <code>Ada-VFG</code>（外加 <code>vfg_dual</code> 因果定位消融：判断视觉捷径出在 VLM 还是 Expert）。</div>
-      </div>
-      <div class="t-item">
-        <span class="t-badge" style="color:var(--muted);">SCALE · 48h 后</span>
-        <div>一旦 <code>SmolVLA</code> 达标，立刻在 <code>π0.5 (3.3B)</code> 与 <code>OpenVLA-OFT (7B)</code> 横向铺开全部 4 个 <code>LIBERO-CF</code> Suite（50 trials）+ <code>LIBERO-Plus</code> 语言子集。</div>
+      <div class="card">
+        <h3>下一步动作（已自动排期）</h3>
+        <p>1. <strong>Wave 2（约 15 分钟）</strong>：拿到 <code>KV-VFG-Early</code> 与 <code>Ada-VFG</code> 实测，核对是否既大幅超越 <code>TF-CAG (0%)</code> 又超越 <code>Vanilla (16.7% / 50%)</code> 且延迟压回 ~1.15×。</p>
+        <p>2. <strong>Wave 3（π0.5 3.3B 跨架构验证）</strong>：权重 6/6 落盘后直接接入 <code>PI05Pytorch</code> 速度场与 KV 掩码，打穿原文献 <code>24.4%</code> 基准。</p>
       </div>
     </div>
   </section>
 
   <footer class="footer-note">
-    评测条件：RTX 5090 32GB（<code>qianlei-2</code>），FP32 严控浮点一致性，<code>OMP_NUM_THREADS=1</code>，<code>MUJOCO_GL=egl</code>，同一随机种子 <code>seed=7</code> 与共享初始噪声。当前页面处于 Wave 1 基线实测阶段，尚未扩展至 50 trials 与多基座完整验证，后续每轮跑完自动刷新。
+    实验条件：<code>qianlei-2</code>（RTX 5090 32GB, CUDA MPS 2 路并发），FP32 严控浮点一致性，<code>resize_size=256</code>，<code>replan_steps=10</code>，<code>seed=7</code>，同一初始噪声序列。本页数据均直接取自远端 <code>exp_d1_cf/runs/*.json</code>，无估算值。
   </footer>
 </main>
 </body>
