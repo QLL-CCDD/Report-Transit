@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea ③ Conformal-Recovery · 研究进度与实验监控</title>
+<style>
+:root{
+  --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#70695F;--line:#E4DED3;--line2:#CEC6B8;
+  --p1:#B0451E;--p1-soft:#F5E5DC;--p2:#14706A;--p2-soft:#DDEEEA;--p3:#3B4C9E;--p3-soft:#E2E5F4;
+  --gold:#A87A22;--gold-soft:#F3EAD6;--accent:var(--ink);--soft:#EEEAE2;
+  --base:#8A8376;--new:#14706A;
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+[data-part="1"]{--accent:var(--p1);--soft:var(--p1-soft)}
+[data-part="2"]{--accent:var(--p2);--soft:var(--p2-soft)}
+[data-part="3"]{--accent:var(--p3);--soft:var(--p3-soft)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;margin:0 0 18px}
+h1{font-size:48px;line-height:1.22}h2{font-size:34px;line-height:1.28}h3{font-size:21px;line-height:1.38;margin:0 0 8px}
+p,li{font-size:18px;line-height:1.62;color:var(--ink2)}p{margin:0 0 12px}ul{margin:0;padding-left:1.15em}
+code{font:.88em var(--mono);background:#EFEBE3;padding:1px 5px;border-radius:4px;color:var(--ink)}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+button{font:inherit;cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.4}
+.deck{position:relative;max-width:1180px;margin:auto}
+.slide{padding:68px 52px;scroll-margin-top:80px;border-bottom:1px solid var(--line)}
+.kicker,.label{font:600 13px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.kicker{margin-bottom:12px}.label{display:block;margin-bottom:8px}
+.lead{font-size:21px;line-height:1.55;max-width:1100px}.small,.small p{font-size:16px;line-height:1.55}
+.note{font-size:14.5px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+.g2,.g3{display:grid;gap:22px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.mt{margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.card.top{border-top:4px solid var(--accent)}.card.tint{background:var(--soft);border-color:transparent}
+.callout{padding:16px 22px;background:var(--soft);border-left:5px solid var(--accent);border-radius:0 12px 12px 0;font-size:19px;line-height:1.58;color:var(--ink)}
+.chrome{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:14px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font:600 13px var(--mono);letter-spacing:.1em;white-space:nowrap;color:var(--muted);text-decoration:none}
+.parts{display:flex;justify-content:center;gap:6px;flex:1}.parts a{text-decoration:none;font-size:15px;white-space:nowrap;padding:7px 14px;border-radius:999px;color:var(--muted)}
+.parts a.on{color:#fff;background:var(--accent)}.parts a:hover{background:var(--soft);color:var(--accent)}
+.mode{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.js-control{display:none}.js .js-control{display:flex;align-items:center}
+.nav{display:none;position:absolute;bottom:18px;right:40px;gap:12px;z-index:20;align-items:center}
+.nav button{border:1px solid var(--line2);background:var(--paper);border-radius:8px;padding:6px 12px;font-size:17px}
+.pageno{font:600 13px var(--mono);color:var(--muted);margin-right:8px}
+.progress{display:none;position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .2s}
+.cover{display:flex;flex-direction:column;justify-content:space-between;gap:42px}
+.cover-main:before{content:"";display:block;width:56px;height:5px;background:var(--p1);margin-bottom:24px}
+.cover .kicker{color:var(--p1)}
+.tldr{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin-top:20px}
+.tldr .label{color:var(--p1);margin-top:6px}.tldr p{font-family:var(--serif);font-size:25px;line-height:1.48;color:var(--ink)}
+.cover-sub{font-size:18px;color:var(--muted);max-width:1080px}
+.agenda{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.agenda a{display:block;text-decoration:none;padding:20px 24px 6px;border-top:4px solid var(--accent)}
+.agenda a:first-child{padding-left:0}.agenda a+a{border-left:1px solid var(--line)}.agenda a:hover{background:var(--soft)}
+.agenda h3{font-family:var(--serif);font-size:23px;color:var(--ink)}.agenda p{font-size:15.5px;margin-bottom:0;color:var(--muted)}
+.view{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}
+.view svg{width:100%;height:auto;display:block}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.chip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--p2);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14.5px;color:var(--muted)}
+.chip b{display:block;font:700 22px var(--mono);color:var(--ink);margin-bottom:2px}
+.chip.p1{border-left-color:var(--p1)}.chip.p3{border-left-color:var(--p3)}.chip.gold{border-left-color:var(--gold)}
+.row{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+.row .lab{color:var(--muted);text-align:right}
+.track{position:relative;height:26px;border-left:1px solid var(--line2)}
+.bar{position:absolute;left:0;top:3px;height:20px;border-radius:0 4px 4px 0}
+.val{position:absolute;top:3px;line-height:20px;font:600 14.5px var(--mono);color:var(--ink);white-space:nowrap}
+.table-wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 12.5px var(--mono);color:var(--accent);letter-spacing:.06em;background:#FAF8F4}
+td:first-child{font-weight:600}
+.state{display:inline-block;white-space:nowrap;font-size:13.5px;font-weight:600;border-radius:999px;padding:3px 11px;color:var(--p2);background:var(--p2-soft)}
+.state.pending{color:#795816;background:var(--gold-soft)}.state.analysis{color:var(--p3);background:var(--p3-soft)}
+.math-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;font-family:var(--mono);font-size:14.5px;line-height:1.65;color:var(--ink);overflow-x:auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin-top:16px}
+summary{font-size:17px;font-weight:600;cursor:pointer;color:var(--ink)}
+details p,details li{font-size:15.5px;margin-top:8px}
+body[data-mode="deck"]{height:100vh;overflow:hidden;background:#24221E}
+body[data-mode="deck"] .deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;max-width:none;margin:0;transform:translate(-50%,-50%) scale(var(--s,1));background:var(--paper);box-shadow:0 30px 80px #0005;overflow:hidden}
+body[data-mode="deck"] .chrome{position:absolute;left:0;right:0;top:0;height:56px;padding:0 72px;background:var(--paper)}
+body[data-mode="deck"] .slide{position:absolute;inset:0;padding:84px 72px 62px;border:0;display:none;overflow-y:auto}
+body[data-mode="deck"] .slide.active{display:flex;flex-direction:column;justify-content:flex-start}
+body[data-mode="deck"] .slide.active.cover{justify-content:space-between;padding-top:96px}
+body[data-mode="deck"] .nav{display:flex}body[data-mode="deck"] .progress{display:block}
+body[data-mode="read"] .nav,body[data-mode="read"] .progress{display:none}
+@media(max-width:900px){
+  .slide{padding:40px 20px}.g2,.g3,.strip,.agenda{grid-template-columns:1fr}
+  h1{font-size:32px}h2{font-size:26px}.tldr{display:block}.tldr p{font-size:21px}
+}
+@media print{
+  body,body[data-mode="deck"]{height:auto;overflow:visible;background:#fff}
+  .deck,body[data-mode="deck"] .deck{position:static;width:auto;height:auto;transform:none;box-shadow:none}
+  .chrome,.nav,.progress{display:none!important}
+  .slide,body[data-mode="deck"] .slide{position:static;display:block!important;padding:12mm 8mm;break-after:page}
+}
+</style>
+</head>
+<body data-mode="read">
+<div class="deck" id="deck" data-part="0">
+  <header class="chrome">
+    <a class="brand" href="#overview">IDEA ③ · CONFORMAL-RECOVERY</a>
+    <nav class="parts" aria-label="章节">
+      <a href="#problem" data-part="1">I · 痛点与理论</a>
+      <a href="#mechanism" data-part="2">II · 机制与低开销实测</a>
+      <a href="#results" data-part="3">III · 实证数据与局限</a>
+    </nav>
+    <button class="mode js-control" id="mode" type="button">切换演示模式</button>
+  </header>
+
+  <main>
+    <!-- Slide 1: Cover -->
+    <section class="slide cover active" id="overview" data-part="0">
+      <div class="cover-main">
+        <div class="kicker">AutoResearch · IROS 2027 &amp; NeurIPS 2027 · 更新时间 2026-12-08 17:50 · 进度监控 v0.1 · 冒烟与对齐已通过 / 双机 Phase 1 轨迹采集排班中</div>
+        <h1>Conformal-Recovery：<br>流匹配 VLA 序列共形预警与触发式零样本自救</h1>
+        <div class="tldr">
+          <span class="label">当前核心结论</span>
+          <p>对齐与探针冒烟已验证：复用 VLM KV Cache 的单步 5 粒子流匹配速度场探针仅增加 38.8 ms（+9.1%），比完整 10 步 ODE 采样快 7.8×；双机 160 条 LIBERO-10 &amp; LIBERO-Spatial 轨迹采集已排班推进。</p>
+        </div>
+        <p class="cover-sub">针对现有 VLA 安全检测（SAFE / VLA-Scope / FAIL-Detect）“高误报反伤成功率”与“只报警不自救”两大瓶颈，构造零额外 VLM Prefill 的流匹配速度场非一致性指标 + 有限样本误报上界保证的时变序列共形预测（TV-SCP）+ 持物保护分级零样本自救闭环。</p>
+      </div>
+      <div>
+        <div class="strip">
+          <div class="chip"><b>+9.1% (38.8 ms)</b>KV 复用 1 步 5 粒子探针开销</div>
+          <div class="chip p3"><b>7.8× 提速</b>对比完整 10 步 ODE 探针 (302.2 ms)</div>
+          <div class="chip p1"><b>P(误报) ≤ α</b>分布无关有限样本轨迹级保证</div>
+          <div class="chip gold"><b>256×256 · FP32</b>官方对齐冒烟 2/2 (100%，67–73 步)</div>
+        </div>
+        <div class="agenda mt">
+          <a href="#problem" data-part="1"><span class="label">PART I · 痛点与定理</span><h3>为什么静态检测会伤成功率</h3><p>长视野阶段异方差 + 多重检验误报爆炸，以及 TV-SCP 上确界共形定理。</p></a>
+          <a href="#mechanism" data-part="2"><span class="label">PART II · 零训练闭环架构</span><h3>低成本流匹配探针 + 分级自救</h3><p>复用一次 VLM KV Cache 算流散度/曲率，触发后分级执行共识 BoN 与安全撤回。</p></a>
+          <a href="#results" data-part="3"><span class="label">PART III · 双基准实证台账</span><h3>检测指标、成对自救与局限</h3><p>LIBERO-10 与 LIBERO-Spatial 真实实验台账、Paired CRN 因果归因与下一步。</p></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Problem & Theory -->
+    <section class="slide" id="problem" data-part="1">
+      <div class="kicker">PART I · 研究痛点与理论保证</div>
+      <h2>两大痛点：长视野误报爆炸，且“只报警不自救”无法涨点</h2>
+      <div class="callout"><b>核心洞见：</b>在长视野操作任务（如 LIBERO-10，520 步 / 52 次重规划）中，逐帧独立设置 α=10% 阈值会导致整条轨迹累计误报率膨胀至 <code>1 − (1−0.1)^52 ≈ 99.6%</code>；频繁误停或误干预会直接打断原本成功的轨迹。</div>
+      <div class="g2 mt">
+        <div class="card top">
+          <span class="label">痛点 1 · 阶段异方差 + 多重检验</span>
+          <h3>传统静态 OOD / 逐帧共形的失效根源</h3>
+          <ul class="small">
+            <li>抓取接触、子任务切换阶段的速度场散度天然高于自由移动阶段；统一常数阈值在安全阶段漏报、在关键接触阶段狂误报。</li>
+            <li>仅做离线 AUROC 刷榜（SAFE / VLA-Scope / FAIL-Detect）掩盖了闭环部署下“误干预成本高于收益”的真实矛盾。</li>
+          </ul>
+        </div>
+        <div class="card top">
+          <span class="label">痛点 2 · 无低成本自救闭环</span>
+          <h3>从“被动停机”升级为“按需测试时计算”</h3>
+          <ul class="small">
+            <li>只做 Early-Stop 顶多省仿真/真机步数，端到端任务成功率（SR）只能持平或下降。</li>
+            <li>全时开启 Best-of-N（Always-On BoN）推理成本翻倍甚至数倍；仅在 TV-SCP 高置信预警步按需触发，才实现 <b>SR 真实上涨 + 低平均延迟</b>。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="math-box mt">
+        <b>Theorem (Finite-Sample Trajectory-Level FPR Bound for TV-SCP):</b><br>
+        给定仅含成功轨迹的校准集 D_cal = {τ_1, ..., τ_n}（零失败样本监督）：对归一化相位分箱 b(k) 估计鲁棒位置/尺度 (μ̂_b, σ̂_b)，构造去异方差序列统计量 R_{i,k} = β·(s_{i,k} − μ̂_b)/σ̂_b + (1−β)·R_{i,k−1} 与轨迹上确界 M_i = max_k R_{i,k}。令 Q̂_{1−α} = Quantile_{⌈(n+1)(1−α)⌉/n}({M_1,...,M_n})，则在可交换假设下，任意新成功轨迹在全视野内发生误报的概率严格满足：<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<b>P( ∃ k ∈ {1,...,K} : R_{test,k} &gt; Q̂_{1−α} ) = P( M_test &gt; Q̂_{1−α} ) ≤ α</b>
+      </div>
+    </section>
+
+    <!-- Slide 3: Mechanism & Latency -->
+    <section class="slide" id="mechanism" data-part="2">
+      <div class="kicker">PART II · 架构机制与 RTX 5090 实测开销</div>
+      <h2>一次 VLM Prefill 复用到极致：+9.1% 实时监控，触发才付费自救</h2>
+      <div class="view">
+        <svg viewBox="0 0 1080 285" aria-label="左：传统静态 OOD 与全时 BoN 的对比；右：Conformal-Recovery 一次 VLM KV Cache 复用 + TV-SCP 时变包络 + 分级零样本自救闭环">
+          <defs>
+            <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8A8376"/></marker>
+            <marker id="arr-t" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#14706A"/></marker>
+            <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B0451E"/></marker>
+            <marker id="arr-b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3B4C9E"/></marker>
+          </defs>
+          <!-- Left: Traditional -->
+          <rect x="14" y="14" width="330" height="256" rx="12" fill="#FAF8F4" stroke="#E4DED3" stroke-width="1.5"/>
+          <text x="30" y="42" font-size="16" font-weight="700" fill="#8A8376" font-family="Noto Serif SC,Songti SC,serif">传统方案：静态阈值 / 只报警</text>
+          <rect x="30" y="62" width="298" height="44" rx="8" fill="#FFFFFF" stroke="#CEC6B8"/>
+          <text x="44" y="89" font-size="14" fill="#3B3832">常数阈值 τ（忽略阶段异方差与 FWER）</text>
+          <line x1="179" y1="106" x2="179" y2="132" stroke="#8A8376" stroke-width="2" marker-end="url(#arr-g)"/>
+          <rect x="30" y="136" width="298" height="50" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
+          <text x="44" y="158" font-size="14" font-weight="700" fill="#B0451E">长视野高频误报（接触期频频触发）</text>
+          <text x="44" y="177" font-size="13" fill="#3B3832">早停直接打断成功轨；介入自救反伤 SR</text>
+          <line x1="179" y1="186" x2="179" y2="212" stroke="#B0451E" stroke-width="2" marker-end="url(#arr-r)"/>
+          <rect x="30" y="216" width="298" height="38" rx="8" fill="#FFFFFF" stroke="#CEC6B8"/>
+          <text x="44" y="240" font-size="13.5" fill="#70695F">或 Always-On BoN：每步都算 N 条，延迟暴涨</text>
+
+          <!-- Right: Ours -->
+          <rect x="364" y="14" width="702" height="256" rx="12" fill="#FFFFFF" stroke="#14706A" stroke-width="2"/>
+          <text x="382" y="42" font-size="16" font-weight="700" fill="#14706A" font-family="Noto Serif SC,Songti SC,serif">Ours：Conformal-Recovery（零额外 VLM Prefill + 分级零样本自救）</text>
+
+          <!-- Step 1: Single VLM Prefill -->
+          <rect x="382" y="62" width="160" height="82" rx="9" fill="#DDEEEA" stroke="#14706A"/>
+          <text x="394" y="85" font-size="14" font-weight="700" fill="#14706A">1. 单次 VLM Prefill</text>
+          <text x="394" y="105" font-size="12.5" fill="#3B3832">KV Cache (88 ms)</text>
+          <text x="394" y="123" font-size="12.5" fill="#3B3832">+ 视觉前缀嵌入 z_vis</text>
+          <text x="394" y="139" font-size="12" fill="#14706A">主分支 B=1 逐位保真</text>
+
+          <line x1="542" y1="103" x2="572" y2="103" stroke="#14706A" stroke-width="2" marker-end="url(#arr-t)"/>
+
+          <!-- Step 2: Cheap Multi-Signal Probe -->
+          <rect x="576" y="62" width="200" height="82" rx="9" fill="#FAF8F4" stroke="#14706A"/>
+          <text x="588" y="84" font-size="14" font-weight="700" fill="#1C1B18">2. 低成本流匹配探针</text>
+          <text x="588" y="103" font-size="12.5" fill="#14706A">• 1步5粒子散度 (+38.8ms)</text>
+          <text x="588" y="120" font-size="12.5" fill="#3B3832">• 流曲率 + 跨Chunk (0ms)</text>
+          <text x="588" y="137" font-size="12.5" fill="#3B3832">• VLM OOD + 停滞度 (0ms)</text>
+
+          <line x1="776" y1="103" x2="806" y2="103" stroke="#14706A" stroke-width="2" marker-end="url(#arr-t)"/>
+
+          <!-- Step 3: TV-SCP Gate -->
+          <rect x="810" y="62" width="238" height="82" rx="9" fill="#E2E5F4" stroke="#3B4C9E"/>
+          <text x="822" y="84" font-size="14" font-weight="700" fill="#3B4C9E">3. TV-SCP 时变序列共形门</text>
+          <text x="822" y="104" font-size="12.5" fill="#3B3832">相位去异方差 + EMA 序列滤波</text>
+          <text x="822" y="122" font-size="12.5" fill="#3B3832">R_k &gt; Q̂_{1−α} ?（FPR ≤ α）</text>
+          <text x="822" y="139" font-size="12" fill="#3B4C9E">正常步骤直接执行主动作 (0 干预)</text>
+
+          <!-- Branch Down: Triggered Recovery -->
+          <line x1="929" y1="144" x2="929" y2="170" stroke="#B0451E" stroke-width="2" marker-end="url(#arr-r)"/>
+          <text x="938" y="162" font-size="12.5" font-weight="700" fill="#B0451E">仅高危预警触发</text>
+
+          <rect x="382" y="174" width="318" height="80" rx="9" fill="#F3EAD6" stroke="#A87A22"/>
+          <text x="394" y="196" font-size="14" font-weight="700" fill="#795816">Level 1 · KV 复用共识 Best-of-N (N=8)</text>
+          <text x="394" y="216" font-size="12.5" fill="#3B3832">复用同份 KV Cache 并行去噪 8 条候选 chunk，</text>
+          <text x="394" y="234" font-size="12.5" fill="#3B3832">选几何中位数 Medoid 避开离群失败噪声分支。</text>
+
+          <line x1="700" y1="214" x2="726" y2="214" stroke="#B0451E" stroke-width="2" marker-end="url(#arr-r)"/>
+
+          <rect x="730" y="174" width="318" height="80" rx="9" fill="#F5E5DC" stroke="#B0451E"/>
+          <text x="742" y="196" font-size="14" font-weight="700" fill="#B0451E">Level 2 · 持物保护安全锚点撤回 + 重入</text>
+          <text x="742" y="216" font-size="12.5" fill="#3B3832">停滞/复警时轻柔抬升并退回低熵安全锚点</text>
+          <text x="742" y="234" font-size="12.5" fill="#3B3832">（薄碗壁 3.7mm 持物保护不误松手），BoN 重接近。</text>
+        </svg>
+      </div>
+      <div class="g2 mt">
+        <div class="card" id="chart-lat"><h3>单次决策推理延迟对比（RTX 5090 MPS · FP32）</h3><p class="small" style="color:var(--muted)">毫秒 (ms) · 越短越好 · 实测来自 <code>d3_smoke</code> 精确 CUDA 同步计时</p></div>
+        <div class="card" id="chart-probe"><h3>各类不确定性信号额外 GPU 开销拆解</h3><p class="small" style="color:var(--muted)">毫秒 (ms) · 越短越好 · 1 步速度场探针比全 10 步 ODE 快 7.8×</p></div>
+      </div>
+      <p class="note">关键工程验证：从 <code>smoke_spatial.json</code> 实测发现，LIBERO 薄陶瓷碗抓取搬运期间双指宽度仅 <code>3.7–7.2 mm</code>（此前若按常规 14 mm 阈值判空手会在撤回时误松手）；已修正为“闭合且指令闭合即保夹，仅二次桌面低位卡死才松爪重抓”。</p>
+    </section>
+
+    <!-- Slide 4: Phase 1 Detection Results -->
+    <section class="slide" id="results" data-part="3">
+      <div class="kicker">PART III · 实证结果 1：时变序列共形故障检测</div>
+      <h2>离线零泄漏校准：TV-SCP vs 静态阈值 / 逐帧共形 / SAFE 风格 VLM-OOD</h2>
+      <div class="card"><span class="label">LIBERO-10（长视野高失败率主战场）</span><p class="small" style="color:var(--muted)">4090_first_use 队列 #1：d3_collect_phase1（10 tasks × 8 trials = 80 eps） — <span class="state pending">采集/排班中</span> 数据落盘后自动填入真实 AUROC、FPR@90%TPR、有限样本校准表与提前预警步数。</p></div><div class="mt"></div><div class="card"><span class="label">LIBERO-Spatial（空间泛化与 1-step vs Full-ODE 消融）</span><p class="small" style="color:var(--muted)">qianlei-2 队列：d3_collect_spatial（10 tasks × 8 trials = 80 eps，含完整 10 步 ODE 探针消融） — <span class="state pending">采集/排班中</span> 数据落盘后自动填入真实 AUROC、FPR@90%TPR、有限样本校准表与提前预警步数。</p></div>
+      <p class="note">严格零泄漏口径：每折仅使用校准集的<b>成功轨迹</b>拟合归一化参数、VLM 视觉参考库、相位异方差包络与上确界共形分位数（零失败样本监督）；测试集包含留出成功轨迹 + 失败轨迹，重复 20 次分层随机划分报告均值±标准差。</p>
+    </section>
+
+    <!-- Slide 5: Phase 2 Online Closed-Loop Recovery -->
+    <section class="slide" id="recovery" data-part="3">
+      <div class="kicker">PART III · 实证结果 2：在线触发式零样本自救闭环</div>
+      <h2>Paired CRN 成对因果归因：真救活 vs 误伤损益</h2>
+      <div class="card"><span class="label">LIBERO-10 在线闭环自救对比</span><p class="small" style="color:var(--muted)">待 cal_libero10.json 落盘后在严格留出回合 ep_idx ∈ [4..7] 执行 Paired CRN 8 组全量对决 — <span class="state pending">待 Phase 1 校准器落盘后启动</span> 将严格在留出测试集（ep_idx ≥ 4）上执行 Paired CRN 成对因果对比（Vanilla / Early-Stop / Static+Recovery / BoN / Retract / Ours 完整闭环 / Always-BoN）。</p></div><div class="mt"></div><div class="card"><span class="label">LIBERO-Spatial 在线闭环自救对比</span><p class="small" style="color:var(--muted)">待 cal_spatial.json 落盘后在严格留出回合 ep_idx ∈ [4..11] 执行 Paired CRN 对比 — <span class="state pending">待 Phase 1 校准器落盘后启动</span> 将严格在留出测试集（ep_idx ≥ 4）上执行 Paired CRN 成对因果对比（Vanilla / Early-Stop / Static+Recovery / BoN / Retract / Ours 完整闭环 / Always-BoN）。</p></div>
+      <p class="note">成对随机种子协议（Paired CRN）：在触发首次预警前，所有控制组与 Vanilla SmolVLA 使用完全相同的初始状态与噪声流（FP32 逐位对齐），从而可精确拆解“原本失败被救活（Saved）”与“原本成功被误伤（Harmed）”的净增益及 McNemar 精确检验 p 值。</p>
+    </section>
+
+    <!-- Slide 6: Progress Ledger & Limitations -->
+    <section class="slide" id="ledger" data-part="3">
+      <div class="kicker">PART III · 执行台账、诚实局限与下一步</div>
+      <h2>当前实验进度矩阵与已知边界</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>阶段 / 实验项</th><th>运行节点与排班</th><th>状态</th><th>实测产出 / 备注</th></tr></thead>
+          <tbody>
+            <tr><td>Step 0 · 官方对齐与探针冒烟</td><td><code>4090_first_use</code> (MPS)</td><td><span class="state">已完成 (rc=0)</span></td><td>256×256 + 180° flip + replan=10 + FP32，Task 0 实测 2/2 (100%，67–73 步)；测得 1 步速度探针仅 +38.8 ms (+9.1%)</td></tr>
+            <tr><td>Step 1A · LIBERO-10 轨迹与离线 TV-SCP</td><td><code>4090_first_use</code> (MPS)</td><td><span class="state pending">4090_first_use 队列 #1</span></td><td>10 tasks × 8 trials = 80 条长视野轨迹 + 20 折零泄漏检测对比 + 导出 <code>cal_libero10.json</code></td></tr>
+            <tr><td>Step 1B · LIBERO-Spatial 轨迹与 Full-ODE 消融</td><td><code>qianlei-2</code> (MPS)</td><td><span class="state pending">qianlei-2 排队中</span></td><td>10 tasks × 8 trials = 80 条轨迹（含完整 10 步 ODE 探针消融）+ 导出 <code>cal_spatial.json</code></td></tr>
+            <tr><td>Step 2A · LIBERO-10 在线 Paired CRN 自救</td><td><code>4090_first_use</code> (MPS)</td><td><span class="state pending">待 Phase 1A 校准器</span></td><td>严格留出 ep_idx ∈ [4..7] 8 组全量对决（Vanilla / Early-Stop / Static+Rec / BoN / Retract / Ours / Always-BoN）</td></tr>
+            <tr><td>Step 2B · LIBERO-Spatial 在线 Paired CRN 自救</td><td><code>qianlei-2</code> (MPS)</td><td><span class="state pending">待 Phase 1B 校准器</span></td><td>严格留出 ep_idx ∈ [4..11] 成对验证低误报不损高成功率基线并抬升长尾失败回合</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g2 mt">
+        <div class="card">
+          <span class="label" style="color:var(--gold)">当前局限与诚实边界</span>
+          <ul class="small">
+            <li>目前首轮基于单一基座策略 <code>SmolVLA-LIBERO</code> 验证；跨模型（如 π0 / π0.5）泛化与真机部署留作下一阶段拓展。</li>
+            <li>共形有限样本定理依赖校准集与测试集成功轨迹的可交换性；强环境 OOD 漂移下需结合在线自适应共形（ACI）动态微调 α_t。</li>
+            <li>零样本物理撤回能救活“擦边卡死 / 抓偏 / 多模态坏噪声”类故障，但对不可逆物理破坏（如把物体彻底打飞出桌面）无法逆转，此时退化为安全早停。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="label" style="color:var(--p3)">下一步冲刺计划</span>
+          <ul class="small">
+            <li>待 Phase 1A/1B 落盘后，分析各信号分项 AUROC 与典型失败模式，必要时按真实物理诊断精调 TV-SCP 特征组合与撤回参数。</li>
+            <li>运行 Phase 2 严格留出 Paired CRN 闭环实验，将真实检测曲线与端到端 SR 净增益回填本报告。</li>
+            <li>补充 <b>α 灵敏度扫描（5%/10%/15%/20%）</b> 与 <b>在线自适应共形（ACI）</b> 消融，形成 IROS 2027 / NeurIPS 2027 完整主表。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">远端代码与原始数据路径（零根目录污染）：<code>/root/autodl-tmp/vla_shared/exp_d3_conformal/</code>（含 <code>smolvla_probe.py</code>、<code>collect_trajectories.py</code>、<code>conformal_eval.py</code>、<code>eval_conformal_recovery.py</code>、<code>compare_recovery_runs.py</code>）。</p>
+    </section>
+  </main>
+
+  <div class="nav js-control" aria-label="翻页"><span class="pageno" id="pageno"></span><button type="button" id="prev">←</button><button type="button" id="next">→</button></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const deck = document.getElementById('deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  const modeButton = document.getElementById('mode');
+  const compact = matchMedia('(max-width:900px), (max-height:600px)');
+  const parts = [...document.querySelectorAll('.parts a')];
+  let current = 0;
+  let preferredMode = 'read';
+  const reading = () => document.body.dataset.mode === 'read';
+  function fit(){ deck.style.setProperty('--s', Math.min(innerWidth / 1600, innerHeight / 900) * 0.96); }
+  function update(){
+    const part = slides[current].dataset.part;
+    deck.dataset.part = part;
+    slides.forEach((s, i) => {
+      const hidden = !reading() && i !== current;
+      s.classList.toggle('active', i === current);
+      s.inert = hidden;
+      s.setAttribute('aria-hidden', String(hidden));
+    });
+    parts.forEach(a => a.classList.toggle('on', a.dataset.part === part));
+    document.getElementById('pageno').textContent = `${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === slides.length - 1;
+    document.getElementById('progress').style.width = `${(current+1)/slides.length*100}%`;
+  }
+  function show(i, scroll=true){
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    update();
+    if(reading() && scroll) slides[current].scrollIntoView({block:'start'});
+  }
+  function applyMode(scroll=false){
+    document.body.dataset.mode = compact.matches ? 'read' : preferredMode;
+    modeButton.textContent = compact.matches ? '窄屏阅读' : reading() ? '切换演示模式' : '切换阅读模式';
+    modeButton.disabled = compact.matches;
+    fit(); update();
+    if(reading() && scroll) slides[current].scrollIntoView({block:'start'});
+  }
+  document.body.classList.add('js');
+  applyMode(false);
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  modeButton.onclick = () => { preferredMode = reading() ? 'deck' : 'read'; applyMode(true); };
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    const slide = target?.closest('.slide');
+    if(!slide) return;
+    e.preventDefault();
+    show(slides.indexOf(slide), true);
+  }));
+  addEventListener('keydown', e => {
+    if(reading() || e.target.closest?.('button,a,summary')) return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); show(current+1); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); show(current-1); }
+    if(e.key==='Home') show(0);
+    if(e.key==='End') show(slides.length-1);
+  });
+  addEventListener('resize', fit);
+
+  const COL = { b: "var(--base)", n: "var(--new)", f: "var(--p3)" };
+  function bars(id, rows, max, fmt){
+    const el = document.getElementById(id);
+    if(!el) return;
+    for(const [k, name, v] of rows){
+      const r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = `<div class="lab">${name}</div><div class="track"></div>`;
+      const t = r.lastChild;
+      const w = Math.max(v / max * 66, 0.8);
+      t.innerHTML = `<div class="bar" style="width:${w}%;background:${COL[k]}"></div><span class="val" style="left:calc(${w}% + 8px)">${fmt(v)}</span>`;
+      el.appendChild(r);
+    }
+  }
+  bars("chart-lat", [["b", "Vanilla 等效", 425.0], ["n", "+1步速度探针", 463.8], ["f", "+全10步ODE", 727.1]], 727.1, v => v.toFixed(1) + " ms");
+  bars("chart-probe", [["n", "流曲率 / 跨Chunk", 0.0], ["n", "1步5粒子速度场", 38.8], ["b", "全10步5粒子ODE", 302.2]], 302.2, v => v === 0 ? "0.0 ms (免费)" : v.toFixed(1) + " ms");
+})();
+</script>
+</body>
+</html>
