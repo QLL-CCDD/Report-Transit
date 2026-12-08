@@ -228,6 +228,11 @@ body.all-mode section.pane:last-of-type{{border-bottom:none}}
 .vtag.rl{{background:var(--p2);color:#fff}}
 .vid-box video{{width:100%;display:block;background:#121210;aspect-ratio:16/9}}
 .vid-pending{{padding:13px 16px;border:1px dashed var(--line2);border-radius:10px;background:#FAF8F4;font-size:13.5px;color:var(--muted)}}
+.mod-overview{{background:#F4F5FB;border:1px solid #D3D8EE;border-left:5px solid var(--c,var(--p3));border-radius:0 14px 14px 0;padding:18px 22px;display:flex;flex-direction:column;gap:11px;margin-bottom:16px}}
+.mod-overview h3{{font-size:19.5px;line-height:1.34}}
+.mod-overview p{{font-size:14.4px;line-height:1.58;color:var(--ink2)}}
+.mod-subcap{{font:600 12.6px var(--sans);color:var(--muted);letter-spacing:.03em;margin:14px 0 10px;display:flex;align-items:center;gap:10px}}
+.mod-subcap::after{{content:"";flex:1;height:1px;background:var(--line)}}
 .mod-grid{{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
 .mod-card{{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c,var(--p3));border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}}
 .mod-card.full{{grid-column:1 / -1}}
@@ -239,7 +244,6 @@ body.all-mode section.pane:last-of-type{{border-bottom:none}}
 .mod-metrics{{display:flex;gap:8px;flex-wrap:wrap}}
 .mchip{{font:600 12.4px var(--mono);background:var(--cs,var(--p3-soft));color:var(--c,var(--p3));padding:3.5px 10px;border-radius:6px}}
 .sub3{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}
-.sub5{{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}}
 .sub-item{{background:#FAF8F4;border:1px solid var(--line);border-radius:10px;padding:12px 14px}}
 .sub-item>b{{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}}
 .sub-item span{{font-size:13px;line-height:1.5;color:var(--ink2)}}
@@ -282,7 +286,7 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 #lb.on{{display:flex}}
 #lb img{{max-width:95vw;max-height:90vh;border-radius:10px;background:#fff;padding:6px}}
 @media (max-width:960px){{
-  .kpi-row,.cover-grid,.mod-grid,.sub3,.sub5,.g2,.g4,.pair-vids,.img-4grid,.mini-list{{grid-template-columns:1fr}}
+  .kpi-row,.cover-grid,.mod-grid,.sub3,.g2,.g4,.pair-vids,.img-4grid,.mini-list{{grid-template-columns:1fr}}
   .hero-title{{font-size:28px}}.sec-title{{font-size:23px}}
   main.wrap{{padding:22px 14px 60px}}
 }}
@@ -359,85 +363,79 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 <section class="pane" id="modules">
   <div class="rule" style="--c:var(--p3)"></div>
   <div class="kicker">贡献 ② · 可复用模块整理（求解器模块 / 通用模块）</div>
-  <h2 class="sec-title">沉淀 7 大类求解器模块 + 5 项通用底座，全仓即插即用</h2>
+  <h2 class="sec-title">沉淀 6 类求解器模块 + 5 项通用底座，全仓即插即用</h2>
   <div class="answer" style="--c:var(--p3);--cs:var(--p3-soft)">
-    <b>所有能力均与具体任务解耦，老任务零破坏。</b>按职责明确拆分为两层：<b>求解器模块</b>负责液体、软体、布料、线缆及精密机械阻力等非刚体真实物理；<b>通用模块</b>负责双臂仿真框架、资产碰撞自动修复、透明玻璃光追渲染与模块化脚本原语。
+    <b>所有能力均与具体任务解耦，老任务零破坏。</b>按职责明确拆分为两层：<b>求解器模块</b>覆盖已采纳的液体、体积弹性软体、纯摩擦布料与抽绳布袋，以及卡扣、折痕、削剥物理模块；<b>通用模块</b>负责双臂仿真框架、资产碰撞自动修复、透明玻璃光追渲染与模块化脚本原语。
   </div>
 
   <div class="filter-bar" role="group" aria-label="筛选模块类别">
     <button type="button" class="fbtn on" data-mf="all">全部模块</button>
-    <button type="button" class="fbtn" data-mf="solver">求解器模块（7 类物理）</button>
+    <button type="button" class="fbtn" data-mf="solver">求解器模块（6 类）</button>
     <button type="button" class="fbtn" data-mf="common">通用模块（5 项底座）</button>
   </div>
 
   <!-- 子区 A：求解器模块 -->
   <div class="mod-section" data-msec="solver">
-    <div class="gh" style="--c:var(--p3)"><span class="num">求解器模块</span>7 大类 GPU 批量多物理求解器与插件<em>千级并发原生批处理，消灭“钢珠冒充水流、硬砖冒充海绵、粘连冒充夹布”</em></div>
-    <div class="mod-grid">
-      <div class="mod-card full primary" style="--c:var(--p3);--cs:var(--p3-soft)">
-        <div class="mod-head">
-          <span class="prio-tag">重点 ① · 求解器总览</span>
-          <h3>1. 统一 GPU 批量多物理求解器底座：告别权宜近似，千级并发不拖慢 RL</h3>
-        </div>
-        <p>此前非刚体与精密接触任务普遍依赖刚体硬块或假粘连近似，既失真又容易被 RL 钻空子。现系统补齐 7 大类 GPU 批处理求解器，支持千级并发图形加速且默认老任务零改动。</p>
-        <svg viewBox="0 0 1120 226" width="100%" role="img" aria-label="旧近似方案与自研多物理求解器对比图" style="display:block;margin:2px 0">
-          <rect x="0" y="0" width="1120" height="226" rx="12" fill="#FAF8F4" stroke="#E4DED3"/>
-          <text x="24" y="30" font-size="14.5" font-weight="700" fill="#6F695F">优化前：用刚体与假粘连凑合（易穿模、易被 RL 钻漏洞、拖慢训练）</text>
-          <rect x="24" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
-          <text x="122" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">16 颗钢珠冒充倒水</text>
-          <text x="122" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">无连续水流 · 无法测洒漏</text>
-          <rect x="234" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
-          <text x="332" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">硬砖块冒充软海绵</text>
-          <text x="332" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">擦板不贴合 · 有限元太慢</text>
-          <rect x="444" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
-          <text x="542" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">刚体硬棍冒充电线</text>
-          <text x="542" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">杠杆乱甩 · RL 仅 73.8%</text>
-          <rect x="654" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
-          <text x="752" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">粒子布穿指 + 硬粘抓握</text>
-          <text x="752" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">布袋穿桶剧抖 · 违背摩擦</text>
-          <rect x="864" y="42" width="232" height="44" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
-          <text x="980" y="61" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">螺纹/卡扣/削剥靠简陋脚本</text>
-          <text x="980" y="78" font-size="11.5" fill="#B0451E" text-anchor="middle">易拔盖作弊 · 缺自锁阻尼峰</text>
+    <div class="gh" style="--c:var(--p3)"><span class="num">求解器模块</span>6 类已采纳 GPU 批量多物理求解器与插件<em>液体、体积弹性软体、纯摩擦布料与抽绳布袋，以及卡扣 / 折痕 / 削剥</em></div>
 
-          <text x="24" y="126" font-size="14.5" font-weight="700" fill="#14706A">优化后：7 大类通用 GPU 批量物理求解器（真实形变/阻力 + 千级并发高吞吐 + 零破坏旧题）</text>
-          <rect x="24" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="122" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">GPU 批量连续水流</text>
-          <text x="122" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">倒水/咖啡/皂液 3 题通关</text>
-          <text x="122" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">RL 95.5% ~ 100%</text>
-          <rect x="234" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="332" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">3D 体积弹性软体</text>
-          <text x="332" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">真实压痕 · 6,067 步/秒</text>
-          <text x="332" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">快 2.1× · 显存 −88.5%</text>
-          <rect x="444" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="542" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">1D 柔性电线求解器</text>
-          <text x="542" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">局部弯曲吸能 · 仅占 1.7% 耗时</text>
-          <text x="542" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">剪切 RL 跃升至 97.7%</text>
-          <rect x="654" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
-          <text x="752" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">纯摩擦布料与抽绳布袋</text>
-          <text x="752" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">快 4–6.5× · 展平去皱零穿桶</text>
-          <text x="752" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">落桌抖动 −97.9%</text>
-          <rect x="864" y="138" width="232" height="66" rx="8" fill="#E2E5F4" stroke="#3B4C9E"/>
-          <text x="980" y="162" font-size="13.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">5 类机械与界面剥离插件</text>
-          <text x="980" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">螺纹 · 卡扣 · 撕膜 · 折痕 · 削剥</text>
-          <text x="980" y="196" font-size="11.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">步长减半收敛全过 · 零作弊</text>
-        </svg>
-        <div class="mod-metrics">
-          <span class="mchip">7 大类求解器模块</span>
-          <span class="mchip">千级并发 GPU 原生批处理</span>
-          <span class="mchip">0 破坏既有任务</span>
-        </div>
+    <!-- 顶部总览（不与下方具体条目并列编号） -->
+    <div class="mod-overview" style="--c:var(--p3);--cs:var(--p3-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">总览 · 改前后整体对照</span>
+        <span class="mchip">6 类已采纳物理模块</span>
+        <span class="mchip">千级并发 GPU 批处理</span>
+        <span class="mchip">0 破坏既有任务</span>
       </div>
+      <h3>统一 GPU 批量多物理求解器底座：告别刚体与假粘连近似</h3>
+      <p>此前非刚体与接触任务多依赖刚体硬块或假粘连近似，既失真又易被 RL 钻空子；现补齐 6 类已采纳的 GPU 批量物理模块，支持千级并发且既有任务零改动。</p>
+      <svg viewBox="0 0 1120 226" width="100%" role="img" aria-label="旧近似方案与已采纳多物理求解器整体对照图" style="display:block;margin:2px 0">
+        <rect x="0" y="0" width="1120" height="226" rx="12" fill="#FFFFFF" stroke="#DCE0EE"/>
+        <text x="24" y="30" font-size="14.5" font-weight="700" fill="#6F695F">优化前：用刚体与假粘连凑合（易穿模、易被 RL 钻漏洞、拖慢训练）</text>
+        <rect x="24" y="42" width="256" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="152" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">16 颗钢珠冒充倒水</text>
+        <text x="152" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">无连续水流 · 无法测洒漏</text>
+        <rect x="296" y="42" width="256" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="424" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">硬砖块冒充软海绵</text>
+        <text x="424" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">擦板不贴合 · 有限元太慢</text>
+        <rect x="568" y="42" width="256" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="696" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">粒子布穿指 + 硬粘 / 穿桶</text>
+        <text x="696" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">布袋穿桶剧抖 · 违背真实摩擦</text>
+        <rect x="840" y="42" width="256" height="44" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="968" y="61" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">卡扣/折痕/削剥靠简陋脚本</text>
+        <text x="968" y="78" font-size="11.5" fill="#B0451E" text-anchor="middle">缺阻尼峰、回弹与切槽自锁</text>
 
-      <div class="mod-card full" id="phys-sponge-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
+        <text x="24" y="126" font-size="14.5" font-weight="700" fill="#14706A">优化后：6 类已采纳 GPU 批量物理模块（真实形变/阻力 + 千级并发高吞吐 + 零破坏旧题）</text>
+        <rect x="24" y="138" width="256" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="152" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">连续水流（液体）</text>
+        <text x="152" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">倒水 / 咖啡 / 皂液 3 题通关</text>
+        <text x="152" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">RL 95.5% ~ 100%</text>
+        <rect x="296" y="138" width="256" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="424" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">3D 体积弹性软体</text>
+        <text x="424" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">真实压痕 · 6,067 步/秒</text>
+        <text x="424" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">快 2.1× · 显存 −88.5%</text>
+        <rect x="568" y="138" width="256" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="696" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">纯摩擦布料与抽绳布袋</text>
+        <text x="696" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">快 4–6.5× · 展平去皱零穿桶</text>
+        <text x="696" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">落桌抖动 −97.9%</text>
+        <rect x="840" y="138" width="256" height="66" rx="8" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="968" y="162" font-size="13.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">3 类接触与形变插件</text>
+        <text x="968" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">弹性卡扣 · 弹塑性折痕 · 表层削剥</text>
+        <text x="968" y="196" font-size="11.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">步长减半收敛全过 · 零作弊</text>
+      </svg>
+    </div>
+
+    <div class="mod-subcap">具体求解器模块（1–4）</div>
+    <div class="mod-grid">
+      <div class="mod-card full primary" id="phys-sponge-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
         <div class="mod-head">
-          <span class="prio-tag">重点 ② · 流体与体积软体</span>
-          <h3>2. 真实水流与 3D 体积弹性体双引擎：物理真实与训练速度兼得</h3>
+          <span class="prio-tag">重点 ① · 液体与体积软体</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-sponge-pair">▶ 同步对比</button>
         </div>
+        <h3>1. 真实水流与 3D 体积弹性体双引擎：物理真实与训练速度兼得</h3>
         <div class="sub3">
           <div class="sub-item"><b>真实连续水流（3 题闭环）</b><span>数百粒子流体取代 16 颗刚体球，支撑连续倒水（99.0%）、带液咖啡防洒（95.5%）与线性出液皂液泵（100%）；正同步推进细粒度真水动力学与透射水渲染升级。</span></div>
           <div class="sub-item"><b>3D 体积弹性海绵（显存 −88.5%）</b><span>GPU 批量弹性求解器替代硬块与慢速有限元，1024 并发达 6,067 步/秒（快 2.1×），显存从 1.33 GB 压到 153 MB，数值误差 0.04%。</span></div>
-          <div class="sub-item"><b>彻底扭转策略行为</b><span>刚体“硬砖海绵”擦板 50 秒超时失败；换用弹性海绵后真实下压贴合，纯稀疏 RL 仅 5.6 秒以 97.5% 高分通关。</span></div>
+          <div class="sub-item"><b>扭转策略行为</b><span>刚体“硬砖海绵”擦板 50 秒超时失败；换用弹性海绵后真实下压贴合，纯稀疏 RL 仅 5.6 秒以 97.5% 通关。</span></div>
         </div>
         <div class="pair-vids">
           <div class="vid-box">
@@ -453,16 +451,14 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
       <div class="mod-card full" id="phys-kerf-pair" style="--c:var(--p1);--cs:var(--p1-soft)">
         <div class="mod-head">
-          <span class="prio-tag">重点 ③ · 精密接触与界面物理</span>
-          <h3>3. 精细机械与界面剥离插件族：一次覆盖 5 类典型工业与日常阻力</h3>
+          <span class="prio-tag">重点 ② · 接触与形变插件</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-kerf-pair">▶ 同步对比</button>
         </div>
-        <div class="sub5">
-          <div class="sub-item"><b>真实两圈螺旋副</b><span>强制 720° 旋转配合 9 mm 升程，100 N 硬拔仅动 0.3 mm，彻底堵死拔盖作弊。</span></div>
-          <div class="sub-item"><b>弹性卡扣求解器</b><span>离线高精度标定后 0.07 ms 实时还原 8.5 N 扣入阻尼峰，开关饭盒均 100%。</span></div>
-          <div class="sub-item"><b>薄膜剥离与锯齿撕断</b><span>还原方向各向异性粘接撕剥（6,256 步/秒），同时支持保护膜与保鲜膜任务。</span></div>
-          <div class="sub-item"><b>弹塑性折痕插件</b><span>支持无底座瓦楞纸板真实按压起折与回弹，千级并发近零耗时，单手压不弯。</span></div>
-          <div class="sub-item"><b>表层削剥与切槽自锁</b><span>过陡扎入后错向硬拉 100% 几何自锁，唯有顺槽卸力拔出再调平才能平稳削剥。</span></div>
+        <h3>2. 接触与形变物理插件：覆盖卡扣、折痕与削剥 3 类阻力</h3>
+        <div class="sub3">
+          <div class="sub-item"><b>弹性卡扣求解器</b><span>离线高精度标定后 0.07 ms 实时还原 8.5 N 扣入阻尼峰，开关饭盒双臂 RL 均达 100%。</span></div>
+          <div class="sub-item"><b>弹塑性折痕插件</b><span>支持无底座瓦楞纸板真实按压起折与回弹，千级并发近零开销，单手未按压无法折弯。</span></div>
+          <div class="sub-item"><b>表层削剥与切槽自锁</b><span>过陡扎入后错向硬拉 100% 几何自锁，唯有顺槽卸力拔出再调平才能连续卷屑削剥。</span></div>
         </div>
         <div class="pair-vids">
           <div class="vid-box">
@@ -478,10 +474,10 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
       <div class="mod-card" id="phys-bag-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
         <div class="mod-head">
-          <span class="prio-tag">补充 ④ · 刚柔防穿桶</span>
+          <span class="prio-tag">补充 ③ · 刚柔防穿桶</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-bag-pair">▶ 同步对比</button>
         </div>
-        <h3>4. 抽绳布袋与刚柔耦合防抖防穿模</h3>
+        <h3>3. 抽绳布袋与刚柔耦合防抖防穿模</h3>
         <p>补齐无固定锚点的双臂抽绳、精确封口防露杯与历史侧性防薄壁穿桶，三款垃圾桶穿桶帧数归零；搬运抖动降 <b>84.2%</b>，落桌交接抖动降 <b>97.9%</b>（11.38 → 0.24 mm）。</p>
         <div class="pair-vids push-bottom">
           <div class="vid-box">
@@ -497,11 +493,11 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
       <div class="mod-card" id="phys-shirt-pair" style="--c:var(--gold);--cs:var(--gold-soft)">
         <div class="mod-head">
-          <span class="prio-tag">补充 ⑤ · 布料与柔性线缆</span>
+          <span class="prio-tag">补充 ④ · 纯摩擦布料</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-shirt-pair">▶ 同步对比</button>
         </div>
-        <h3>5. 纯摩擦连续布料展平 &amp; 1D 柔性电线</h3>
-        <p>连续三角面片纯摩擦布料替换旧粒子布（提速 <b>4–6.5×</b>、显存 <b>−71%</b>、指尖穿布 5.17 → 0），并新增自动展平去皱（起伏 15.5 → 4.1 mm）；1D 电线求解器仅占 1.7% 耗时，剪线 RL 升至 <b>97.7%</b>。</p>
+        <h3>4. 纯摩擦连续布料与衣物自动展平去皱</h3>
+        <p>连续三角面片纯摩擦布料替换旧粒子布，取消假粘连抓握（提速 <b>4–6.5×</b>、显存 <b>−71%</b>、指尖穿布 5.17 → 0、满训 27.7 → 4.4 小时），并新增自动展平去皱（起伏 15.5 → 4.1 mm）。</p>
         <div class="pair-vids push-bottom">
           <div class="vid-box">
             <div class="vid-cap"><span class="vtag exp">去皱前</span><span>衣物初始起皱翘边</span></div>
