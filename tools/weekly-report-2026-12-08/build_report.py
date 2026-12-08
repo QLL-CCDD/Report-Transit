@@ -364,114 +364,76 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 <section class="pane" id="modules">
   <div class="rule" style="--c:var(--p3)"></div>
   <div class="kicker">贡献 ② · 可复用模块整理（求解器模块 / 通用模块）</div>
-  <h2 class="sec-title">沉淀 6 项独立求解器模块 + 5 项通用底座，全仓即插即用</h2>
+  <h2 class="sec-title">沉淀 4 项独立求解器模块 + 5 项通用底座，全仓即插即用</h2>
   <div class="answer" style="--c:var(--p3);--cs:var(--p3-soft)">
-    <b>所有能力均与具体任务解耦、逐项独立，老任务零破坏。</b><b>求解器模块（6 项）</b>含连续水流、纯摩擦布料、抽绳布袋、表层削剥、弹性卡扣与弹塑性折痕；<b>通用模块（5 项）</b>含双臂框架、碰撞自动修复、透明玻璃渲染、动作原语与速度分档早停。
+    <b>所有能力均与具体任务解耦、逐项独立，老任务零破坏。</b><b>求解器模块（4 项）</b>含纯摩擦布料、抽绳布袋、弹性卡扣与弹塑性折痕；<b>通用模块（5 项）</b>含双臂框架、碰撞自动修复、透明玻璃渲染、动作原语与速度分档早停。
   </div>
 
   <div class="filter-bar" role="group" aria-label="筛选模块类别">
-    <button type="button" class="fbtn on" data-mf="all">全部模块 (11)</button>
-    <button type="button" class="fbtn" data-mf="solver">求解器模块 (6)</button>
+    <button type="button" class="fbtn on" data-mf="all">全部模块 (9)</button>
+    <button type="button" class="fbtn" data-mf="solver">求解器模块 (4)</button>
     <button type="button" class="fbtn" data-mf="common">通用模块 (5)</button>
   </div>
 
   <!-- 子区 A：求解器模块 -->
   <div class="mod-section" data-msec="solver">
-    <div class="gh" style="--c:var(--p3)"><span class="num">求解器模块</span>6 项已采纳 GPU 批量物理求解器与插件<em>总览与具体条目分离，每张卡片只对应 1 项独立模块</em></div>
+    <div class="gh" style="--c:var(--p3)"><span class="num">求解器模块</span>4 项已完成 GPU 批量物理求解器与插件<em>总览与具体条目分离，每张卡片只对应 1 项独立模块</em></div>
 
     <!-- 独立总览区（无编号，位于具体条目上方） -->
     <div class="mod-overview" style="--c:var(--p3);--cs:var(--p3-soft)">
       <div class="mod-head">
         <span class="prio-tag">总览 · 改前后对照</span>
-        <span class="mchip">6 项已采纳</span>
+        <span class="mchip">4 项已完成</span>
         <span class="mchip">千级并发 GPU 批处理</span>
         <span class="mchip">0 破坏既有任务</span>
       </div>
-      <h3>求解器整体对照：替代刚体球与假粘连近似</h3>
-      <p>以下 6 项已采纳求解器均支持千级并发且零改动既有任务，下方按 1–6 逐项独立展开。</p>
-      <svg viewBox="0 0 1120 222" width="100%" role="img" aria-label="6 项已采纳物理求解器优化前后整体对照图" style="display:block;margin:2px 0">
+      <h3>求解器整体对照：替代粒子布、假粘连与简陋脚本近似</h3>
+      <p>以下 4 项已完成求解器均支持千级并发且零改动既有任务，下方按 1–4 逐项独立展开。</p>
+      <svg viewBox="0 0 1120 222" width="100%" role="img" aria-label="4 项已完成物理求解器优化前后整体对照图" style="display:block;margin:2px 0">
         <rect x="0" y="0" width="1120" height="222" rx="12" fill="#FFFFFF" stroke="#DCE0EE"/>
-        <text x="26" y="29" font-size="14" font-weight="700" fill="#6F695F">优化前：刚体球、粒子布或简陋脚本近似（易穿模、易被 RL 钻空子）</text>
-        <rect x="26" y="40" width="168" height="44" rx="7" fill="#EFEBE3" stroke="#CEC6B8"/>
-        <text x="110" y="59" font-size="12" font-weight="700" fill="#3B3832" text-anchor="middle">16 颗钢珠冒充倒水</text>
-        <text x="110" y="75" font-size="10.8" fill="#6F695F" text-anchor="middle">无连续水流 · 难测洒漏</text>
-        <rect x="206" y="40" width="168" height="44" rx="7" fill="#EFEBE3" stroke="#CEC6B8"/>
-        <text x="290" y="59" font-size="12" font-weight="700" fill="#3B3832" text-anchor="middle">粒子布穿指 + 硬粘</text>
-        <text x="290" y="75" font-size="10.8" fill="#6F695F" text-anchor="middle">起皱翘边 · 违背摩擦</text>
-        <rect x="386" y="40" width="168" height="44" rx="7" fill="#EFEBE3" stroke="#CEC6B8"/>
-        <text x="470" y="59" font-size="12" font-weight="700" fill="#3B3832" text-anchor="middle">布袋穿桶 + 剧烈抖动</text>
-        <text x="470" y="75" font-size="10.8" fill="#6F695F" text-anchor="middle">杯体穿袋 · 落桌弹跳</text>
-        <rect x="566" y="40" width="168" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
-        <text x="650" y="59" font-size="12" font-weight="700" fill="#B0451E" text-anchor="middle">削剥缺切槽自锁</text>
-        <text x="650" y="75" font-size="10.8" fill="#B0451E" text-anchor="middle">过陡扎入可错向硬拔</text>
-        <rect x="746" y="40" width="168" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
-        <text x="830" y="59" font-size="12" font-weight="700" fill="#B0451E" text-anchor="middle">卡扣无阻尼峰</text>
-        <text x="830" y="75" font-size="10.8" fill="#B0451E" text-anchor="middle">缺弹性越峰与锁止感</text>
-        <rect x="926" y="40" width="168" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
-        <text x="1010" y="59" font-size="12" font-weight="700" fill="#B0451E" text-anchor="middle">折弯依赖固定底座</text>
-        <text x="1010" y="75" font-size="10.8" fill="#B0451E" text-anchor="middle">缺塑性折痕与回弹</text>
+        <text x="24" y="29" font-size="14" font-weight="700" fill="#6F695F">优化前：粒子布、假粘连或简陋脚本近似（易穿模、易抖动、缺阻尼峰）</text>
+        <rect x="24" y="40" width="256" height="44" rx="7" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="152" y="59" font-size="12.8" font-weight="700" fill="#3B3832" text-anchor="middle">粒子布穿指 + 硬粘抓握</text>
+        <text x="152" y="75" font-size="11.2" fill="#6F695F" text-anchor="middle">起皱翘边 · 违背真实摩擦</text>
+        <rect x="296" y="40" width="256" height="44" rx="7" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="424" y="59" font-size="12.8" font-weight="700" fill="#3B3832" text-anchor="middle">布袋穿桶 + 剧烈抖动</text>
+        <text x="424" y="75" font-size="11.2" fill="#6F695F" text-anchor="middle">杯体穿袋 · 落桌弹跳</text>
+        <rect x="568" y="40" width="256" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="696" y="59" font-size="12.8" font-weight="700" fill="#B0451E" text-anchor="middle">卡扣无阻尼峰</text>
+        <text x="696" y="75" font-size="11.2" fill="#B0451E" text-anchor="middle">缺弹性越峰与锁止感</text>
+        <rect x="840" y="40" width="256" height="44" rx="7" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="968" y="59" font-size="12.8" font-weight="700" fill="#B0451E" text-anchor="middle">折弯依赖固定底座</text>
+        <text x="968" y="75" font-size="11.2" fill="#B0451E" text-anchor="middle">缺塑性折痕与回弹</text>
 
-        <text x="26" y="123" font-size="14" font-weight="700" fill="#14706A">优化后：6 项独立 GPU 批量物理模块（对应下方 1–6 条）</text>
-        <rect x="26" y="134" width="168" height="66" rx="7" fill="#DDEEEA" stroke="#14706A"/>
-        <text x="110" y="157" font-size="12.5" font-weight="700" fill="#14706A" text-anchor="middle">1. 连续水流</text>
-        <text x="110" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">倒水/咖啡/皂液 3 题</text>
-        <text x="110" y="191" font-size="10.8" font-weight="700" fill="#14706A" text-anchor="middle">RL 95.5% ~ 100%</text>
-        <rect x="206" y="134" width="168" height="66" rx="7" fill="#DDEEEA" stroke="#14706A"/>
-        <text x="290" y="157" font-size="12.5" font-weight="700" fill="#14706A" text-anchor="middle">2. 纯摩擦布料</text>
-        <text x="290" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">连续面片 + 自动展平</text>
-        <text x="290" y="191" font-size="10.8" font-weight="700" fill="#14706A" text-anchor="middle">快 4–6.5× · 显存 −71%</text>
-        <rect x="386" y="134" width="168" height="66" rx="7" fill="#DDEEEA" stroke="#14706A"/>
-        <text x="470" y="157" font-size="12.5" font-weight="700" fill="#14706A" text-anchor="middle">3. 抽绳布袋</text>
-        <text x="470" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">无锚点抽绳 · 零穿桶</text>
-        <text x="470" y="191" font-size="10.8" font-weight="700" fill="#14706A" text-anchor="middle">落桌抖动 −97.9%</text>
-        <rect x="566" y="134" width="168" height="66" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
-        <text x="650" y="157" font-size="12.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">4. 表层削剥</text>
-        <text x="650" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">切槽自锁 + 顺槽退刀</text>
-        <text x="650" y="191" font-size="10.8" font-weight="700" fill="#3B4C9E" text-anchor="middle">错向硬拉 100% 卡死</text>
-        <rect x="746" y="134" width="168" height="66" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
-        <text x="830" y="157" font-size="12.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">5. 弹性卡扣</text>
-        <text x="830" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">8.5 N 扣入阻尼峰</text>
-        <text x="830" y="191" font-size="10.8" font-weight="700" fill="#3B4C9E" text-anchor="middle">0.07 ms · 开关 100%</text>
-        <rect x="926" y="134" width="168" height="66" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
-        <text x="1010" y="157" font-size="12.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">6. 弹塑性折痕</text>
-        <text x="1010" y="175" font-size="11" fill="#1C1B18" text-anchor="middle">桌面纸板起折与回弹</text>
-        <text x="1010" y="191" font-size="10.8" font-weight="700" fill="#3B4C9E" text-anchor="middle">9,706 步/秒 · 单手 0%</text>
+        <text x="24" y="123" font-size="14" font-weight="700" fill="#14706A">优化后：4 项独立 GPU 批量物理模块（对应下方 1–4 条）</text>
+        <rect x="24" y="134" width="256" height="66" rx="7" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="152" y="157" font-size="13.2" font-weight="700" fill="#14706A" text-anchor="middle">1. 纯摩擦连续布料</text>
+        <text x="152" y="175" font-size="11.6" fill="#1C1B18" text-anchor="middle">连续面片 + 自动展平去皱</text>
+        <text x="152" y="191" font-size="11.2" font-weight="700" fill="#14706A" text-anchor="middle">快 4–6.5× · 显存 −71%</text>
+        <rect x="296" y="134" width="256" height="66" rx="7" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="424" y="157" font-size="13.2" font-weight="700" fill="#14706A" text-anchor="middle">2. 抽绳布袋耦合</text>
+        <text x="424" y="175" font-size="11.6" fill="#1C1B18" text-anchor="middle">无锚点抽绳 · 三桶零穿模</text>
+        <text x="424" y="191" font-size="11.2" font-weight="700" fill="#14706A" text-anchor="middle">落桌抖动 −97.9%</text>
+        <rect x="568" y="134" width="256" height="66" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="696" y="157" font-size="13.2" font-weight="700" fill="#3B4C9E" text-anchor="middle">3. 弹性卡扣插件</text>
+        <text x="696" y="175" font-size="11.6" fill="#1C1B18" text-anchor="middle">实时还原 8.5 N 扣入阻尼峰</text>
+        <text x="696" y="191" font-size="11.2" font-weight="700" fill="#3B4C9E" text-anchor="middle">0.07 ms/步 · 开关 100%</text>
+        <rect x="840" y="134" width="256" height="66" rx="7" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="968" y="157" font-size="13.2" font-weight="700" fill="#3B4C9E" text-anchor="middle">4. 弹塑性折痕插件</text>
+        <text x="968" y="175" font-size="11.6" fill="#1C1B18" text-anchor="middle">无底座桌面纸板起折与回弹</text>
+        <text x="968" y="191" font-size="11.2" font-weight="700" fill="#3B4C9E" text-anchor="middle">9,706 步/秒 · 单手 0%</text>
       </svg>
     </div>
 
-    <div class="mod-subcap">具体求解器模块（1–6，逐项独立）</div>
+    <div class="mod-subcap">具体求解器模块（1–4，逐项独立）</div>
     <div class="mod-grid">
-      <div class="mod-card full primary" id="phys-fluid-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
-        <div class="mod-head">
-          <span class="prio-tag">求解器 ① · 液体</span>
-          <span class="mchip">3 题 RL 95.5% ~ 100%</span>
-          <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-fluid-pair">▶ 同步对比</button>
-        </div>
-        <h3>1. GPU 批量连续水流求解器</h3>
-        <div class="sub3">
-          <div class="sub-item"><b>双杯连续倒水（RL 99.0%）</b><span>数百粒子连续流体替代旧版 16 颗刚体球，支持精确统计交付水量（≥80%）与防洒比例（≥90%）。</span></div>
-          <div class="sub-item"><b>带液咖啡取杯（RL 95.5% / 新机型 100%）</b><span>全程双向耦合盛液重心与晃动，约束杯身倾角 ≤15°、洒漏 ≤10%，新机型零样本通过。</span></div>
-          <div class="sub-item"><b>线性按压皂液泵（RL 100.0%）</b><span>按按压行程线性挤出连续流体，随机起点 200/200 通过；正同步推进细粒度真水动力学与透射水渲染升级。</span></div>
-        </div>
-        <div class="pair-vids">
-          <div class="vid-box">
-            <div class="vid-cap"><span class="vtag rl">双杯连续倒水 · RL 99.0%</span><span>连续水流倾倒与静置防洒交付</span></div>
-            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task2_pour_rl_pbd.mp4"></video>
-          </div>
-          <div class="vid-box">
-            <div class="vid-cap"><span class="vtag rl">咖啡机带液取杯 · RL 95.5%</span><span>全程限倾 ≤15° 防洒抽出与平稳放置</span></div>
-            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task1_coffee_rl_pbd.mp4"></video>
-          </div>
-        </div>
-      </div>
-
       <div class="mod-card" id="phys-shirt-pair" style="--c:var(--gold);--cs:var(--gold-soft)">
         <div class="mod-head">
-          <span class="prio-tag">求解器 ② · 布料</span>
+          <span class="prio-tag">求解器 ① · 布料</span>
           <span class="mchip">快 4–6.5× · 显存 −71%</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-shirt-pair">▶ 同步对比</button>
         </div>
-        <h3>2. 纯摩擦连续布料与自动展平</h3>
+        <h3>1. 纯摩擦连续布料与自动展平</h3>
         <p>连续三角面片纯摩擦布料替换旧粒子布，取消假粘连抓握（指尖穿布 5.17 → 0、满训 27.7 → 4.4 小时），并支持自动展平去皱（起伏 15.5 → 4.1 mm）。</p>
         <div class="pair-vids push-bottom">
           <div class="vid-box">
@@ -487,11 +449,11 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
       <div class="mod-card" id="phys-bag-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
         <div class="mod-head">
-          <span class="prio-tag">求解器 ③ · 刚柔布袋</span>
+          <span class="prio-tag">求解器 ② · 刚柔布袋</span>
           <span class="mchip">落桌抖动 −97.9%</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-bag-pair">▶ 同步对比</button>
         </div>
-        <h3>3. 抽绳布袋与刚柔耦合防穿桶</h3>
+        <h3>2. 抽绳布袋与刚柔耦合防穿桶</h3>
         <p>补齐无固定锚点的双臂抽绳、精确封口防露杯与历史侧性防薄壁穿桶，三款垃圾桶穿桶帧数归零；搬运抖动降 <b>84.2%</b>，落桌交接抖动 <b>11.38 → 0.24 mm</b>。</p>
         <div class="pair-vids push-bottom">
           <div class="vid-box">
@@ -505,34 +467,13 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
         </div>
       </div>
 
-      <div class="mod-card full" id="phys-kerf-pair" style="--c:var(--p1);--cs:var(--p1-soft)">
-        <div class="mod-head">
-          <span class="prio-tag">求解器 ④ · 削剥与切槽自锁</span>
-          <span class="mchip">错向硬拉 100% 自锁</span>
-          <span class="mchip">8,856 步/秒</span>
-          <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-kerf-pair">▶ 同步对比</button>
-        </div>
-        <h3>4. 表层削剥与切槽卡刀自锁插件</h3>
-        <p>当刀具以过陡角度扎入工件后，沿错误方向硬拉（25–40 N）会 100% 触发几何自锁；唯有顺切槽轴向卸力退刀（100% 脱困）并调平至 22°，才能连续削剥卷屑。</p>
-        <div class="pair-vids">
-          <div class="vid-box">
-            <div class="vid-cap"><span class="vtag exp">反例 · 过陡扎入后错向硬拔</span><span>直向上/侧向 28 N 硬拉 100% 几何自锁</span></div>
-            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/kerf_wrong_lock.mp4"></video>
-          </div>
-          <div class="vid-box">
-            <div class="vid-cap"><span class="vtag rl">正解 · 顺槽拔出并调平削剥</span><span>沿切槽退刀 100% 脱困，调平 22° 连续卷屑</span></div>
-            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/kerf_right_shave.mp4"></video>
-          </div>
-        </div>
-      </div>
-
       <div class="mod-card" id="phys-latch-pair" style="--c:var(--p3);--cs:var(--p3-soft)">
         <div class="mod-head">
-          <span class="prio-tag">求解器 ⑤ · 弹性卡扣</span>
+          <span class="prio-tag">求解器 ③ · 弹性卡扣</span>
           <span class="mchip">0.07 ms/步 · 8.5 N 阻尼峰</span>
           <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-latch-pair">▶ 同步对比</button>
         </div>
-        <h3>5. 弹性卡扣插件</h3>
+        <h3>3. 弹性卡扣插件</h3>
         <p>离线高精度标定卡扣越峰曲线后，在千级并发中以每步 <b>0.07 ms</b> 实时还原 <b>8.5 N</b> 弹性扣入阻尼峰与咔嗒锁止，支撑开、关饭盒双臂 RL 均达 <b>100%</b>。</p>
         <div class="pair-vids push-bottom">
           <div class="vid-box">
@@ -548,10 +489,10 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
       <div class="mod-card" style="--c:var(--p3);--cs:var(--p3-soft)">
         <div class="mod-head">
-          <span class="prio-tag">求解器 ⑥ · 弹塑性折痕</span>
+          <span class="prio-tag">求解器 ④ · 弹塑性折痕</span>
           <span class="mchip">9,706 步/秒 · 零漂移</span>
         </div>
-        <h3>6. 弹塑性折痕插件</h3>
+        <h3>4. 弹塑性折痕插件</h3>
         <p>面向无底座平铺桌面的 8 mm 瓦楞纸板等薄板件，建模真实屈服起折、塑性保持与回弹力矩，千级并发近零额外开销。</p>
         <div class="mini-list">
           <div class="mini-box"><b>状态恢复零漂移</b><span>分离恢复角度误差 0.000 rad，三轴步长减半收敛全通过。</span></div>
@@ -692,25 +633,6 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
     </svg>
   </div>
 
-  <!-- 汇总对比表 -->
-  <div class="gh" style="--c:var(--gold)"><span class="num">前后对比</span>全链路各环节优化前后对比总表<em>同机配对实测 · 不降物理精度 · 不缩随机化覆盖范围</em></div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>优化环节</th>
-          <th>优化前</th>
-          <th>优化后</th>
-          <th>提速 / 改进幅度</th>
-          <th>一致性 / 保障</th>
-        </tr>
-      </thead>
-      <tbody>
-{pipe_rows_html}
-      </tbody>
-    </table>
-  </div>
-
   <!-- 原理对照 SVG 第一行：建题与数据采样 -->
   <div class="gh" style="--c:var(--p3)"><span class="num">采样与建库</span>为什么起点数据采样能快 2.4× ~ 22.6×？<em>先挤干单进程槽位空转，再砍掉四处“算完就扔”无效计算</em></div>
   <div class="g2">
@@ -841,6 +763,25 @@ td.cons{{font-size:13px;color:var(--ink2);white-space:nowrap}}
 
   <div class="g4" style="margin-top:14px">
 {ef_bars_html}
+  </div>
+
+  <!-- 汇总对比表（明细放页尾备查） -->
+  <div class="gh" style="--c:var(--gold)"><span class="num">前后对比</span>全链路各环节优化前后对比总表<em>详细实测数据备查 · 同机配对实测 · 不降物理精度与随机范围</em></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>优化环节</th>
+          <th>优化前</th>
+          <th>优化后</th>
+          <th>提速 / 改进幅度</th>
+          <th>一致性 / 保障</th>
+        </tr>
+      </thead>
+      <tbody>
+{pipe_rows_html}
+      </tbody>
+    </table>
   </div>
 
   <p class="foot-note">{esc(data["pipeline_footnote"])}</p>
