@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "page_title": "阶段工作汇报 · 2026-12-04 ~ 12-08",
+    "brand": "阶段工作汇报",
+    "date_range": "2026-12-04 ~ 12-08",
+    "kicker": "2026-12-04 ~ 2026-12-08 · 三项核心进展",
+    "hero_title": "阶段工作汇报：高难双臂通关、多物理底座、提效体系",
+    "lead": "本阶段围绕三件事密集推进：一是在严格真实物理与防作弊约束下，新增并升级通关 <b>19 道单/双臂纯稀疏 RL 任务</b>（含 13 道双臂高难协同）；二是自研并沉淀 <b>7 大类 GPU 批量多物理仿真引擎</b>（水流、弹性软体、柔性线缆、布袋、螺纹、卡扣、撕膜与折痕）；三是把<b>双臂建库、体检、冷启动与训练全链路效率</b>再提一个台阶，让新题平均落地周期缩短 3–4 倍。"
+  },
+  "kpis": [
+    {
+      "color": "var(--p2)",
+      "num": "19 题",
+      "label": "高难任务纯稀疏 RL 通关",
+      "desc": "13 道双臂高难协同 + 6 道单臂真实物理升级，全部零过程塑形、零撞臂，均配实拍对比视频"
+    },
+    {
+      "color": "var(--p3)",
+      "num": "7 类物理",
+      "label": "自研 GPU 多物理仿真底座",
+      "desc": "补齐水流、3D 弹性软体、柔性电线、抽绳布袋、真实螺纹、弹性卡扣与薄膜撕剥，千级并发不降速"
+    },
+    {
+      "color": "var(--gold)",
+      "num": "4.2× / 25×",
+      "label": "建库体检与多资产提效",
+      "desc": "2 秒免显卡扫出坏库、2048 路多资产冷启动 35 分钟缩至 84 秒、新题落地周期压降 3–4 倍"
+    }
+  ],
+  "cover_cards": [
+    {
+      "target": "tasks",
+      "color": "var(--p2)",
+      "soft": "var(--p2-soft)",
+      "cn": "模块 ① · 真实物理与双臂 RL 通关（含 19 题实拍视频）",
+      "title": "19 道任务高通过率通关，重点攻克 13 道高难双臂协同",
+      "desc": "双臂攻克两整圈拧瓶盖、装 O 形圈、撕保护膜、拉铆钉、开关饭盒卡扣、拎抽绳垃圾袋、立书、折弯翻边、剪柔性电线、防作弊锉木、全扫净与鞋盒协同；单臂完成真实水流、3D 弹性海绵与去皱纯摩擦叠衣升级。",
+      "cta": "查看全部 19 题专家 vs RL 视频 →"
+    },
+    {
+      "target": "physics",
+      "color": "var(--p3)",
+      "soft": "var(--p3-soft)",
+      "cn": "模块 ② · 自研多物理仿真引擎沉淀",
+      "title": "补齐刚体之外的 7 类真实物理，告别“硬砖与假粘连”",
+      "desc": "把“液体用钢珠凑、海绵变硬砖、衣服硬粘手上、瓶盖一拔就掉”全部升级为真实 GPU 批量求解器与物理插件，直接赋能后续所有软体、液体与精密配合新任务。",
+      "cta": "查看 7 类引擎与改前后实拍 →"
+    },
+    {
+      "target": "efficiency",
+      "color": "var(--gold)",
+      "soft": "var(--gold-soft)",
+      "cn": "模块 ③ · 双臂 RL 提速与稳定性体系",
+      "title": "2 秒免显卡体检 + 冷启动快 25 倍，新题落地快 3–4 倍",
+      "desc": "开训前 2 秒自动拦截 7 类隐蔽数据断层；解决多资产冷启动半小时等待与错槽假失败；补齐分阶段探索与防冻僵修复，把高难新题落地耗时从 30 小时压到 8–9 小时。",
+      "cta": "查看前后对比表与提速图 →"
+    }
+  ],
+  "tasks_summary": "<b>全部采用纯稀疏成败奖励训练（零人工过程塑形），严格杜绝单手替代与物理漏洞。</b>13 道双臂任务无偏通过率均达 <b>91.4% ~ 100%</b> 且 <b>0 撞臂</b>，动作速度普遍比脚本专家快 <b>1.9× ~ 5.6×</b>；6 道单臂真实物理升级任务均达 <b>95.5% ~ 100%</b>。",
+  "bimanual_tasks": [
+    {
+      "id": "bi-unscrew",
+      "badge": "双臂高难 · 真实两圈螺纹",
+      "title": "双臂旋开自由瓶罐盖（防拔盖重构）",
+      "desc": "左手压稳瓶身，右手必须靠指垫摩擦力真实旋转两整圈（720°）并随螺纹抬升后拧开，100 N 硬拔与单手操作全 0%。",
+      "expert": "64.9%",
+      "rl": "100.0%",
+      "highlight": "反超 +35 pp · 快 4.4× (6.2 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "weekly-2026-12-08-media/unscrew_cap_expert.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "weekly-2026-12-08-media/unscrew_cap_rl.mp4"
+    },
+    {
+      "id": "bi-oring",
+      "badge": "双臂高难 · 精密柔体配合",
+      "title": "双臂安装 O 形橡胶密封圈",
+      "desc": "双手协同撑开并引导弹性密封圈稳妥套入圆柱凹槽，双向冻结任意单臂均 0% 通过，全程零穿模零撞臂。",
+      "expert": "100.0%",
+      "rl": "98.7%",
+      "highlight": "固定测试 100% · 双向单手 0%",
+      "v1_tag": "专家脚本",
+      "v1_src": "weekly-2026-12-08-media/install_oring_expert.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "weekly-2026-12-08-media/install_oring_rl.mp4"
+    },
+    {
+      "id": "bi-peel",
+      "badge": "双臂高难 · 界面剥离",
+      "title": "双臂揭除金属面板保护膜",
+      "desc": "左手按稳光滑金属面板防滑飞，右手捏住半透明保护膜一角持续剥离（新材质零样本泛化 98.4%，单手拉 0%）。",
+      "expert": "99.5%",
+      "rl": "99.6%",
+      "highlight": "新材质 98.4% · 快 1.9× (5.2 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "weekly-2026-12-08-media/peel_film_expert.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "weekly-2026-12-08-media/peel_film_rl.mp4"
+    },
+    {
+      "id": "bi-rivet",
+      "badge": "双臂高难 · 工具装配",
+      "title": "双臂拉铆抽芯铆钉",
+      "desc": "左手稳扶双层穿孔铝板与底座，右手持真实铰链拉铆枪对孔插稳并多次压柄拉断铆芯完成紧固。",
+      "expert": "97.7%",
+      "rl": "99.6%",
+      "highlight": "反超 +1.9 pp · 快 5.6× (3.9 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "weekly-2026-12-08-media/rivet_plates_expert.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "weekly-2026-12-08-media/rivet_plates_rl.mp4"
+    },
+    {
+      "id": "bi-open-latch",
+      "badge": "双臂高难 · 弹性卡扣",
+      "title": "双臂打开饭盒弹性卡扣",
+      "desc": "左手稳压饭盒盖面防掀翻，右手顶过 8.5 N 弹性卡扣阻力峰顺势拨开锁扣。",
+      "expert": "100.0%",
+      "rl": "100.0%",
+      "highlight": "全绿满分 · 快 3.3× (4.0 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-lunchbox-616-715/715_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-lunchbox-616-715/715_rl_e0_success.mp4"
+    },
+    {
+      "id": "bi-close-latch",
+      "badge": "双臂高难 · 弹性卡扣",
+      "title": "双臂扣紧饭盒弹性卡扣",
+      "desc": "双手协同对正并向下按压弹性翼扣，跨越卡滞阻尼峰完成咔嗒锁止。",
+      "expert": "100.0%",
+      "rl": "100.0%",
+      "highlight": "全绿满分 · 快 2.0× (5.6 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-lunchbox-616-715/616_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-lunchbox-616-715/616_rl_e0_success.mp4"
+    },
+    {
+      "id": "bi-trash-bag",
+      "badge": "双臂高难 · 刚柔耦合",
+      "title": "双臂提拉抽绳垃圾袋",
+      "desc": "双手纯靠摩擦捏起桶口两侧抽绳，收紧袋口将内含纸杯完整提离垃圾桶并平稳放桌（未见新桶泛化 92.2%）。",
+      "expert": "95.3%",
+      "rl": "92.6%",
+      "highlight": "新桶 92.2% · 快 2.2× · 零穿桶",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-lift-drawstring-trash-bag-674/gate2_d00436_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "weekly-2026-12-08-media/trash_bag_rl.mp4"
+    },
+    {
+      "id": "bi-pickup-book",
+      "badge": "双臂高难 · 灵巧翻立",
+      "title": "双臂桌面立起并竖握硬皮书",
+      "desc": "平放厚书单手无法直接拿稳，左手抵住书背借力翻起，右手接应稳固竖握（单臂冻结实测 0%）。",
+      "expert": "86.7%",
+      "rl": "100.0%",
+      "highlight": "反超 +16 pp · 快 3.0× · 满分",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-t7a-pickup-book/gate2_expert_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-t7a-pickup-book/rl_s7001_e0_r0.44_th+2deg_success.mp4"
+    },
+    {
+      "id": "bi-bend-flange",
+      "badge": "双臂高难 · 塑性折弯",
+      "title": "双臂折弯薄板翻边",
+      "desc": "左手按紧板件主体，右手将突出翻边压折成型并保持回弹后仍达目标角度（已同步推进无底座桌面纸板升级版）。",
+      "expert": "100.0%",
+      "rl": "99.5%",
+      "highlight": "快 2.9× (3.3 秒) · 纸板版专家 99.1%",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-bend-sheet-flange-661/nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-bend-sheet-flange-661/rl_s7001_e0_r0.43_th+12deg_success.mp4"
+    },
+    {
+      "id": "bi-cut-cable",
+      "badge": "双臂高难 · 柔性线缆剪切",
+      "title": "双臂剪切柔性电线（对比刚体管）",
+      "desc": "左手稳握可弯曲柔性电线，右手持剪刀准确剪断指定段；相比刚体管（RL 73.8%），柔性真实吸能使 RL 跃升至 97.7%。",
+      "expert": "89.3%",
+      "rl": "97.7%",
+      "highlight": "比刚体管高 +24 pp · 快 3.0×",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-cut-cable-pvc-flex/flex_gate2_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-cut-cable-pvc-flex/flex_gate4_rl_e0_success.mp4"
+    },
+    {
+      "id": "bi-file-wood",
+      "badge": "双臂高难 · 反作弊重构",
+      "title": "双臂稳木连续推锉卷出木屑",
+      "desc": "彻底封死“左手悬空、右手反复轻点”的物理漏洞，要求左手实压木块、右手贴面连续推进 75 mm 刨出卷曲木花。",
+      "expert": "100.0%",
+      "rl": "91.4%",
+      "highlight": "旧作弊归零 (0%) · 0 超时 0 撞臂",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-file-workpiece-edge-662-shaving/v6_gate2_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-file-workpiece-edge-662-shaving/v6_rl_s7001_e0_r0.41_th+1deg_success.mp4"
+    },
+    {
+      "id": "bi-sweep-all",
+      "badge": "双臂高难 · 严格全清扫",
+      "title": "双臂簸箕刷子全部扫净（3 块全入斗）",
+      "desc": "在上周 2/3 版本基础上收紧为全部 3 颗碎块完整扫入内盆且静置，不留残块。",
+      "expert": "86.3%",
+      "rl": "96.0%",
+      "highlight": "反超 +9 pp · 快 2.7× (7.6 秒)",
+      "v1_tag": "专家脚本",
+      "v1_src": "bimanual-t9-sweep-dustpan-3of3/gate2_expert_nominal_success.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "bimanual-t9-sweep-dustpan-3of3/gate4_rl_s7001_e1_r0.31_th+25deg_success.mp4"
+    },
+    {
+      "id": "bi-shoebox",
+      "badge": "双臂长程 · 全链路 3 子任务",
+      "title": "双臂鞋子入盒全链路（两双鞋避障 / 塞鞋撑 / 合盖）",
+      "desc": "打通长程入盒全套动作：塞鞋撑 95.5%、两双鞋避让障碍零瞬移串联 96.0%、合盒盖 99.5%（下图展示最难的两双鞋协同避障）。",
+      "expert": "100.0%",
+      "rl": "96.0%",
+      "highlight": "塞撑 95.5% · 合盖 99.5% · 零穿模",
+      "v1_tag": "专家脚本（两双鞋避障）",
+      "v1_src": "weekly-2026-12-08-media/shoebox_pair_expert.mp4",
+      "v2_tag": "RL 策略（两双鞋避障）",
+      "v2_src": "weekly-2026-12-08-media/shoebox_pair_rl.mp4"
+    }
+  ],
+  "single_tasks": [
+    {
+      "id": "sg-pour-water",
+      "badge": "单臂升级 · 真实水流",
+      "title": "双杯连续倒水（连续水流替代刚体球）",
+      "desc": "用数百粒真实连续流体粒子替代旧版 16 颗大钢珠，要求抓稳倾倒并静置交付 ≥80% 水量且防洒 ≥90%。",
+      "expert": "98.5%",
+      "rl": "99.0%",
+      "highlight": "真实连续水流 · 严格防洒交付",
+      "v1_tag": "专家脚本",
+      "v1_src": "f13-warp-pbf-media/task2_pour_water_pbd.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "f13-warp-pbf-media/task2_pour_rl_pbd.mp4"
+    },
+    {
+      "id": "sg-coffee-liquid",
+      "badge": "单臂升级 · 带液防洒",
+      "title": "咖啡机取杯（带真实咖啡液全程防洒）",
+      "desc": "杯内盛满真实流体浓缩咖啡，抽出与放回全程限制杯身倾角 ≤15°、洒漏 ≤10%，新机型零样本达 100%。",
+      "expert": "96.2%",
+      "rl": "95.5%",
+      "highlight": "新机型 100% · 全程防倾防洒",
+      "v1_tag": "专家脚本",
+      "v1_src": "f13-warp-pbf-media/task1_coffee_pbd.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "f13-warp-pbf-media/task1_coffee_rl_pbd.mp4"
+    },
+    {
+      "id": "sg-soap-pump",
+      "badge": "单臂升级 · 线性出液",
+      "title": "按压皂液泵（行程线性真实出液）",
+      "desc": "喷嘴按实际按压行程线性挤出连续流体粒子，随机起点 200 局纯稀疏 RL 全部一次过关。",
+      "expert": "100.0%",
+      "rl": "100.0%",
+      "highlight": "随机起点 200/200 满分",
+      "v1_tag": "RL 策略实拍（真实连续出液）",
+      "v1_src": "f13-warp-pbf-media/task3_soap_dispenser_pbd.mp4",
+      "v2_tag": "",
+      "v2_src": ""
+    },
+    {
+      "id": "sg-sponge",
+      "badge": "单臂升级 · 3D 体积软体",
+      "title": "3D 弹性海绵擦砧板（真实压痕贴合）",
+      "desc": "告别把海绵当硬砖块擦的失真问题，真实 3D 软体在 6.8 N 压力下自然形变贴合砧板去污，零穿模。",
+      "expert": "100.0%",
+      "rl": "97.5%",
+      "highlight": "快 2.4× (5.6 秒) · 刚体版超时失败",
+      "v1_tag": "专家脚本",
+      "v1_src": "f14-warp-elastic-sponge/expert_ep01_tid20.mp4",
+      "v2_tag": "RL 策略",
+      "v2_src": "f14-warp-elastic-sponge/rl_ep01_env5_h548.mp4"
+    },
+    {
+      "id": "sg-shirt-flat",
+      "badge": "单臂升级 · 去皱平折硬约束",
+      "title": "叠衬衫袖（自动展平去皱 + 平整折叠）",
+      "desc": "新增衣物自动展平消除初始起皱，并在成功判据中加入袖身平整度硬约束，纯摩擦 3.4 秒折平零粘连。",
+      "expert": "99.2%",
+      "rl": "96.9%",
+      "highlight": "固定测试 99.0% · 3.4 秒展平折好",
+      "v1_tag": "优化前（初始起皱 · 无平整约束）",
+      "v1_src": "weekly-2026-12-08-media/shirt_wrinkle_before.mp4",
+      "v2_tag": "优化后（展平去皱 + RL 策略）",
+      "v2_src": "weekly-2026-12-08-media/shirt_flat_rl.mp4"
+    },
+    {
+      "id": "sg-napkin",
+      "badge": "单臂升级 · 彻底去假粘连",
+      "title": "叠方巾（移除硬粘连与过程奖励）",
+      "desc": "彻底取消“把方巾粘在手指上”的假抓握和人工过程奖励，多款式方巾全靠真实指垫摩擦折平。",
+      "expert": "97.4%",
+      "rl": "97.7%",
+      "highlight": "零粘连 · 纯结果奖励反超专家",
+      "v1_tag": "专家脚本（纯摩擦）",
+      "v1_src": "weekly-2026-12-08-media/napkin_nopins_expert.mp4",
+      "v2_tag": "RL 策略（纯摩擦）",
+      "v2_src": "weekly-2026-12-08-media/napkin_nopins_rl.mp4"
+    }
+  ],
+  "tasks_footnote": "在训/待远程补齐进展（未计入上方 19 题已通关数）：① 双臂撕断保鲜膜（宽域专家 94.8%、8,000 行干净起点库零告警，RL 已入队训练）；② 双臂桌面无底座瓦楞纸板折弯（专家 99.1%，待建库开训）；③ 双臂戴好血压计袖带（物理静置与工作空间核验已完成，推进专家中）；④ 双臂折眼镜入盒（常规版 54.7%，新增“严禁触碰镜片”高难版 43.8% 持续优化中）。",
+  "efficiency_rows": [
+    {
+      "item": "开训前自动数据体检",
+      "sub": "免开显卡纯 CPU 扫描 7 类轨迹连续性与分布断层",
+      "before": "无自动体检",
+      "before_sub": "坏库常白训 10–18 小时才暴露",
+      "after": "2 秒自动拦错",
+      "after_sub": "14 个真实生产库 0 误报",
+      "badge": "省下数十小时空转",
+      "badge_cls": ""
+    },
+    {
+      "item": "2048 路多资产冷启动与对齐",
+      "sub": "批处理挂传感器 + 跨款式对号入座修复",
+      "before": "35+ 分钟启动",
+      "before_sub": "错槽导致评测假跌至 45.0%",
+      "after": "84.3 秒启动",
+      "after_sub": "真实成功率还原至 94.0%",
+      "badge": "快 ~25× · 消假失败",
+      "badge_cls": "blue"
+    },
+    {
+      "item": "双臂建库与千级并发训练主循环",
+      "sub": "稀疏留帧、动态打包与消除 GPU 同步气泡",
+      "before": "基准吞吐 1.0×",
+      "before_sub": "单路建库多占 482 MB 内存",
+      "after": "建库快 1.41×",
+      "after_sub": "2048 路训练吞吐 +17.9%",
+      "badge": "建库 1.41× · 训练 +18%",
+      "badge_cls": ""
+    },
+    {
+      "item": "双臂分阶段探索与防冻僵修复",
+      "sub": "闭爪自动切换探索模式 + 修复方差更新缺陷 + 单手冻结校验",
+      "before": "精密夹持易冻僵",
+      "before_sub": "单臂偷懒漏洞需人工抽查",
+      "after": "破冻僵胜率翻 5.6×",
+      "after_sub": "自动输出双臂冻结防作弊验算",
+      "badge": "破僵 5.6× · 自动防作弊",
+      "badge_cls": "gold"
+    },
+    {
+      "item": "3D 体积软体显存与吞吐优化",
+      "sub": "分块计算替代全矩阵广播 + 零原子寄存器归约",
+      "before": "1,333 MB · 2,891 步/秒",
+      "before_sub": "传统 960 Hz 有限元偏慢且占显存",
+      "after": "153 MB · 6,067 步/秒",
+      "after_sub": "显存压降 88.5%，零浮点漂移",
+      "badge": "提速 2.1× · 显存 −88.5%",
+      "badge_cls": "blue"
+    },
+    {
+      "item": "单道高难双臂新题端到端落地周期",
+      "sub": "整合静置体检 + 2 秒审库 + 分段加噪 + 多路并发排卡",
+      "before": "27.4 ~ 32.4 小时",
+      "before_sub": "大量时间耗在坏库死锁与排错返工",
+      "after": "7.7 ~ 9.0 小时",
+      "after_sub": "稳定输出 90%–98% 纯稀疏策略",
+      "badge": "落地快 3.0× ~ 4.2×",
+      "badge_cls": "gold"
+    }
+  ],
+  "efficiency_bars": [
+    {
+      "id": "ef-c1",
+      "title": "新题端到端落地周期",
+      "unit": "小时 · 越短越好",
+      "max": 36,
+      "fmt": "h",
+      "rows": [
+        ["b", "锉木旧流程", 32.4, ""],
+        ["n", "锉木新体系", 7.7, " 快 4.2×"],
+        ["b", "剪线旧流程", 27.4, ""],
+        ["f", "剪线新体系", 9.0, " 快 3.0×"]
+      ]
+    },
+    {
+      "id": "ef-c2",
+      "title": "2048 路多资产冷启动",
+      "unit": "分钟 · 越短越好",
+      "max": 38,
+      "fmt": "min",
+      "rows": [
+        ["b", "优化前", 35.0, ""],
+        ["n", "批挂优化后", 1.4, " 快 ~25×"]
+      ]
+    },
+    {
+      "id": "ef-c3",
+      "title": "抽绳布袋物理抖动压降",
+      "unit": "毫米 · 越短越好",
+      "max": 18,
+      "fmt": "mm",
+      "rows": [
+        ["b", "搬运优化前", 16.36, ""],
+        ["n", "搬运优化后", 2.58, " −84.2%"],
+        ["b", "落桌优化前", 11.38, ""],
+        ["f", "落桌优化后", 0.24, " −97.9%"]
+      ]
+    },
+    {
+      "id": "ef-c4",
+      "title": "3D 软体千级并发吞吐",
+      "unit": "步/秒 · 越长越好",
+      "max": 6800,
+      "fmt": "fps",
+      "rows": [
+        ["b", "旧有限元", 2891, ""],
+        ["n", "自研 GPU 软体", 6067, " ×2.10"]
+      ]
+    }
+  ],
+  "efficiency_footnote": "说明：以上全部效率数字均来自近 5 天实机同配置对比记录；自主探索支线（双臂动态平衡基准与真机方案、多方向论文自动实验等）已单独归档为独立汇报页，未混入本主汇报。"
+}

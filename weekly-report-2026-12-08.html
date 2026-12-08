@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段工作汇报 · 2026-12-04 ~ 12-08</title>
+<style>
+:root{
+  --paper:#F7F4EE;--card:#FFFFFF;--ink:#1C1B18;--ink2:#3B3832;--muted:#6F695F;
+  --line:#E4DED3;--line2:#CEC6B8;
+  --p1:#B0451E;--p1-soft:#F5E5DC;
+  --p2:#14706A;--p2-soft:#DDEEEA;
+  --p3:#3B4C9E;--p3-soft:#E2E5F4;
+  --gold:#A87A22;--gold-soft:#F3EAD6;
+  --base:#8A8376;--new:#14706A;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink2);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);color:var(--ink);margin:0}
+p{margin:0}
+
+header.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:10px 22px;background:rgba(247,244,238,.96);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+}
+.brand{font:700 18px var(--serif);color:var(--ink);margin-right:10px;white-space:nowrap}
+.nav-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.nav-tabs button{
+  font:600 14.5px var(--sans);padding:6px 14px;border:1px solid transparent;border-radius:8px;
+  background:none;color:var(--ink2);cursor:pointer;white-space:nowrap;
+}
+.nav-tabs button:hover{background:var(--line)}
+.nav-tabs button.on{background:var(--ink);color:var(--paper)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.mode-btn{
+  font:600 13px var(--sans);padding:5px 12px;border-radius:999px;
+  border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;
+}
+.mode-btn.on{background:var(--p3);border-color:var(--p3);color:#fff}
+.date-pill{font:600 12.5px var(--mono);color:var(--muted)}
+
+main.wrap{max-width:1240px;margin:0 auto;padding:34px 28px 76px}
+section.pane{display:none;scroll-margin-top:76px;animation:fadeIn .16s ease}
+section.pane.on{display:block}
+body.all-mode section.pane{display:block;padding-bottom:44px;margin-bottom:44px;border-bottom:2px solid var(--line)}
+body.all-mode section.pane:last-of-type{border-bottom:none}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.rule{width:56px;height:4px;border-radius:2px;margin-bottom:14px;background:var(--c,var(--p1))}
+.kicker{font:600 13px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.hero-title{font-size:38px;line-height:1.24;margin:8px 0 12px}
+.sec-title{font-size:31px;line-height:1.26;margin:6px 0 12px}
+.lead{font-size:18px;line-height:1.62;color:var(--ink2);max-width:960px}
+.answer{
+  margin:16px 0 24px;padding:15px 22px;background:var(--cs,var(--p2-soft));
+  border-left:5px solid var(--c,var(--p2));border-radius:0 12px 12px 0;
+  font-size:17px;line-height:1.58;color:var(--ink);
+}
+.answer b{color:var(--c,var(--p2))}
+
+/* Overview 3 pillars */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0 26px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);
+  border-radius:14px;padding:20px 22px;
+}
+.kpi .kn{font:700 35px/1.15 var(--mono);color:var(--c)}
+.kpi .kl{font:700 17px var(--serif);color:var(--ink);margin:8px 0 5px}
+.kpi .kd{font-size:14.2px;line-height:1.52;color:var(--muted)}
+
+.cover-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cover-card{
+  display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);
+  border-radius:0 14px 14px 0;padding:22px 24px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+}
+.cover-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(40,30,10,.08)}
+.cover-card .cn{font:700 12.5px var(--mono);color:var(--c);letter-spacing:.05em}
+.cover-card h2{font-size:21px;line-height:1.35;margin:8px 0 10px}
+.cover-card p{font-size:14.8px;line-height:1.6;color:var(--ink2);margin-bottom:16px}
+.cover-card .big{
+  margin-top:auto;align-self:flex-start;
+  font:600 13.5px var(--mono);color:var(--c);background:var(--cs);padding:5px 12px;border-radius:6px;
+}
+
+.gh{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  font:700 23px var(--serif);color:var(--ink);
+  margin:28px 0 16px;padding-bottom:9px;border-bottom:2px solid var(--c,var(--p2));
+}
+.gh span.num{font:700 13px var(--mono);color:var(--paper);background:var(--c,var(--p2));border-radius:6px;padding:3px 10px}
+.gh em{font:14.5px var(--sans);font-style:normal;color:var(--muted)}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.fbtn{
+  font:600 14px var(--sans);padding:6px 15px;border-radius:999px;
+  border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;
+}
+.fbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+/* Module 1: Tasks */
+.task-list{display:grid;grid-template-columns:1fr;gap:18px}
+.task-card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px 22px;border-left:5px solid var(--p2);
+}
+.task-card.bimanual{border-left-color:var(--p1)}
+.task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.tbadge{display:inline-block;font:700 12px var(--sans);padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.tbadge.single{background:var(--p2-soft);color:var(--p2)}
+.tbadge.hard{background:var(--p1-soft);color:var(--p1)}
+.task-card h3{font-size:20.5px;line-height:1.28;margin-bottom:4px}
+.task-desc{font-size:14.8px;line-height:1.52;color:var(--ink2);max-width:740px}
+
+.stat-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat-pill{
+  background:#FAF8F4;border:1px solid var(--line);border-radius:8px;
+  padding:6px 11px;font-size:13.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.stat-pill .sk{color:var(--muted);font-size:12.5px}
+.stat-pill b{font-family:var(--mono);color:var(--ink)}
+.stat-pill.rl{background:var(--p2-soft);border-color:#BFE0DA}
+.stat-pill.rl b{color:var(--p2)}
+.stat-pill.hi{background:var(--gold-soft);border-color:#E5D3A8}
+.stat-pill.hi b{font-family:var(--sans);font-size:13px;color:#7E5A14}
+.sync-btn{
+  font:600 13px var(--sans);padding:6px 12px;border-radius:8px;
+  border:1px solid var(--p2);background:#fff;color:var(--p2);cursor:pointer;white-space:nowrap;
+}
+.sync-btn:hover{background:var(--p2);color:#fff}
+
+.pair-vids{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.single-vid{max-width:600px}
+.vid-box{background:#FAF8F4;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.vid-cap{padding:6px 10px;background:#F4F0E8;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.vtag{font:700 11.5px var(--sans);padding:2px 8px;border-radius:5px;white-space:nowrap}
+.vtag.exp{background:#E5DFD5;color:var(--ink)}
+.vtag.rl{background:var(--p2);color:#fff}
+.vid-box video{width:100%;display:block;background:#121210;aspect-ratio:16/9}
+
+/* Module 2: Physics Engines */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mod-card{
+  background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c,var(--p3));
+  border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;
+}
+.mod-card.full{grid-column:1 / -1}
+.mod-card.primary{border-top-width:5px;box-shadow:0 6px 22px rgba(59,76,158,.08)}
+.mod-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prio-tag{font:700 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--cs,var(--p3-soft));color:var(--c,var(--p3))}
+.mod-card h3{font-size:21px;line-height:1.34}
+.mod-card p{font-size:14.8px;line-height:1.6;color:var(--ink2)}
+.mod-metrics{display:flex;gap:8px;flex-wrap:wrap}
+.mchip{font:600 12.8px var(--mono);background:var(--cs,var(--p3-soft));color:var(--c,var(--p3));padding:4px 10px;border-radius:6px}
+.sub3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sub5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sub-item{background:#FAF8F4;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sub-item b{display:block;font-size:14.2px;color:var(--ink);margin-bottom:4px}
+.sub-item span{font-size:13.2px;line-height:1.5;color:var(--ink2)}
+.push-bottom{margin-top:auto}
+
+/* Module 3: Efficiency */
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:14.8px;line-height:1.5}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font:700 13.5px var(--sans);color:var(--ink);background:#FAF8F4;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--mono);font-size:13.8px;white-space:nowrap}
+.xbadge{
+  display:inline-block;font:700 13.2px var(--mono);white-space:nowrap;
+  background:var(--p2-soft);color:var(--p2);padding:3px 10px;border-radius:6px;
+}
+.xbadge.gold{background:var(--gold-soft);color:#8A5E12}
+.xbadge.blue{background:var(--p3-soft);color:var(--p3)}
+.sub-muted{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:normal}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px}
+.card h3{font-size:18px;margin-bottom:4px}
+.card .q{font-size:12.8px;color:var(--muted);margin-bottom:10px}
+
+.brow{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px;margin:9px 0;font-size:12.8px}
+.brow .lab{color:var(--muted);text-align:right;white-space:nowrap}
+.btrack{position:relative;height:26px;border-left:1px solid var(--line2)}
+.bbar{position:absolute;left:0;top:4px;height:18px;border-radius:0 4px 4px 0}
+.bval{position:absolute;top:3px;line-height:20px;font:600 12px var(--mono);color:var(--ink);white-space:nowrap}
+
+.foot-note{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+@media (max-width:960px){
+  .kpi-row,.cover-grid,.mod-grid,.sub3,.sub5,.g2,.g4,.pair-vids{grid-template-columns:1fr}
+  .hero-title{font-size:29px}.sec-title{font-size:24px}
+  main.wrap{padding:22px 14px 60px}
+  .date-pill{display:none}
+}
+@media print{
+  header.topbar,.filter-bar,.sync-btn{display:none!important}
+  section.pane{display:block!important;page-break-after:always}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">阶段工作汇报</span>
+  <nav class="nav-tabs" aria-label="板块导航">
+    <button type="button" data-go="overview" class="on">总览</button>
+    <button type="button" data-go="tasks">① 任务与双臂 RL (19)</button>
+    <button type="button" data-go="physics">② 多物理仿真底座</button>
+    <button type="button" data-go="efficiency">③ 效率与稳定体系</button>
+  </nav>
+  <div class="top-right">
+    <button type="button" class="mode-btn" id="toggleAll">全页展开</button>
+    <span class="date-pill">2026-12-04 ~ 12-08</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ==================== 0. 总览 ==================== -->
+<section class="pane on" id="overview">
+  <div class="rule" style="--c:var(--p1)"></div>
+  <div class="kicker">2026-12-04 ~ 2026-12-08 · 三项核心进展</div>
+  <h1 class="hero-title">阶段工作汇报：高难双臂通关、多物理底座、提效体系</h1>
+  <p class="lead">本阶段围绕三件事密集推进：一是在严格真实物理与防作弊约束下，新增并升级通关 <b>19 道单/双臂纯稀疏 RL 任务</b>（含 13 道双臂高难协同）；二是自研并沉淀 <b>7 大类 GPU 批量多物理仿真引擎</b>（水流、弹性软体、柔性线缆、布袋、螺纹、卡扣、撕膜与折痕）；三是把<b>双臂建库、体检、冷启动与训练全链路效率</b>再提一个台阶，让新题平均落地周期缩短 3–4 倍。</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--c:var(--p2)">
+      <div class="kn">19 题</div>
+      <div class="kl">高难任务纯稀疏 RL 通关</div>
+      <div class="kd">13 道双臂高难协同 + 6 道单臂真实物理升级，全部零过程塑形、零撞臂，均配实拍对比视频</div>
+    </div>
+    <div class="kpi" style="--c:var(--p3)">
+      <div class="kn">7 类物理</div>
+      <div class="kl">自研 GPU 多物理仿真底座</div>
+      <div class="kd">补齐水流、3D 弹性软体、柔性电线、抽绳布袋、真实螺纹、弹性卡扣与薄膜撕剥，千级并发不降速</div>
+    </div>
+    <div class="kpi" style="--c:var(--gold)">
+      <div class="kn">4.2× / 25×</div>
+      <div class="kl">建库体检与多资产提效</div>
+      <div class="kd">2 秒免显卡扫出坏库、2048 路多资产冷启动 35 分钟缩至 84 秒、新题落地周期压降 3–4 倍</div>
+    </div>
+  </div>
+
+  <div class="cover-grid">
+    <button type="button" class="cover-card" data-go="tasks" style="--c:var(--p2);--cs:var(--p2-soft)">
+      <div class="cn">模块 ① · 真实物理与双臂 RL 通关（含 19 题实拍视频）</div>
+      <h2>19 道任务高通过率通关，重点攻克 13 道高难双臂协同</h2>
+      <p>双臂攻克两整圈拧瓶盖、装 O 形圈、撕保护膜、拉铆钉、开关饭盒卡扣、拎抽绳垃圾袋、立书、折弯翻边、剪柔性电线、防作弊锉木、全扫净与鞋盒协同；单臂完成真实水流、3D 弹性海绵与去皱纯摩擦叠衣升级。</p>
+      <span class="big">查看全部 19 题专家 vs RL 视频 →</span>
+    </button>
+    <button type="button" class="cover-card" data-go="physics" style="--c:var(--p3);--cs:var(--p3-soft)">
+      <div class="cn">模块 ② · 自研多物理仿真引擎沉淀</div>
+      <h2>补齐刚体之外的 7 类真实物理，告别“硬砖与假粘连”</h2>
+      <p>把“液体用钢珠凑、海绵变硬砖、衣服硬粘手上、瓶盖一拔就掉”全部升级为真实 GPU 批量求解器与物理插件，直接赋能后续所有软体、液体与精密配合新任务。</p>
+      <span class="big">查看 7 类引擎与改前后实拍 →</span>
+    </button>
+    <button type="button" class="cover-card" data-go="efficiency" style="--c:var(--gold);--cs:var(--gold-soft)">
+      <div class="cn">模块 ③ · 双臂 RL 提速与稳定性体系</div>
+      <h2>2 秒免显卡体检 + 冷启动快 25 倍，新题落地快 3–4 倍</h2>
+      <p>开训前 2 秒自动拦截 7 类隐蔽数据断层；解决多资产冷启动半小时等待与错槽假失败；补齐分阶段探索与防冻僵修复，把高难新题落地耗时从 30 小时压到 8–9 小时。</p>
+      <span class="big">查看前后对比表与提速图 →</span>
+    </button>
+  </div>
+</section>
+
+<!-- ==================== 1. 任务搭建与双臂 RL ==================== -->
+<section class="pane" id="tasks">
+  <div class="rule" style="--c:var(--p2)"></div>
+  <div class="kicker">模块 ① · 真实物理与双臂纯稀疏 RL 训练</div>
+  <h2 class="sec-title">新增与升级通关 19 道任务：13 道双臂高难 + 6 道单臂真实物理</h2>
+  <div class="answer" style="--c:var(--p2);--cs:var(--p2-soft)"><b>全部采用纯稀疏成败奖励训练（零人工过程塑形），严格杜绝单手替代与物理漏洞。</b>13 道双臂任务无偏通过率均达 <b>91.4% ~ 100%</b> 且 <b>0 撞臂</b>，动作速度普遍比脚本专家快 <b>1.9× ~ 5.6×</b>；6 道单臂真实物理升级任务均达 <b>95.5% ~ 100%</b>。</div>
+
+  <div class="filter-bar" role="group" aria-label="筛选任务">
+    <button type="button" class="fbtn on" data-tf="all">全部 (19)</button>
+    <button type="button" class="fbtn" data-tf="bimanual">双臂高难任务 (13)</button>
+    <button type="button" class="fbtn" data-tf="single">单臂真实物理升级 (6)</button>
+  </div>
+
+  <div class="task-section" data-tsec="bimanual">
+    <div class="gh" style="--c:var(--p1)"><span class="num">双臂高难</span>13 道双臂协同任务<em>覆盖真实螺纹、弹性卡扣、保护膜撕剥、抽绳布袋、柔性电线、拉铆与长程鞋盒（均 0 撞臂）</em></div>
+    <div class="task-list">
+      <article class="task-card bimanual" id="card-bi-unscrew">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 真实两圈螺纹</span>
+            <h3>双臂旋开自由瓶罐盖（防拔盖重构）</h3>
+            <p class="task-desc">左手压稳瓶身，右手必须靠指垫摩擦力真实旋转两整圈（720°）并随螺纹抬升后拧开，100 N 硬拔与单手操作全 0%。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>64.9%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>100.0%</b></div>
+            <div class="stat-pill hi"><b>反超 +35 pp · 快 4.4× (6.2 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-unscrew">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/unscrew_cap_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/unscrew_cap_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-oring">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 精密柔体配合</span>
+            <h3>双臂安装 O 形橡胶密封圈</h3>
+            <p class="task-desc">双手协同撑开并引导弹性密封圈稳妥套入圆柱凹槽，双向冻结任意单臂均 0% 通过，全程零穿模零撞臂。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>98.7%</b></div>
+            <div class="stat-pill hi"><b>固定测试 100% · 双向单手 0%</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-oring">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/install_oring_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/install_oring_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-peel">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 界面剥离</span>
+            <h3>双臂揭除金属面板保护膜</h3>
+            <p class="task-desc">左手按稳光滑金属面板防滑飞，右手捏住半透明保护膜一角持续剥离（新材质零样本泛化 98.4%，单手拉 0%）。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>99.5%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>99.6%</b></div>
+            <div class="stat-pill hi"><b>新材质 98.4% · 快 1.9× (5.2 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-peel">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/peel_film_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/peel_film_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-rivet">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 工具装配</span>
+            <h3>双臂拉铆抽芯铆钉</h3>
+            <p class="task-desc">左手稳扶双层穿孔铝板与底座，右手持真实铰链拉铆枪对孔插稳并多次压柄拉断铆芯完成紧固。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>97.7%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>99.6%</b></div>
+            <div class="stat-pill hi"><b>反超 +1.9 pp · 快 5.6× (3.9 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-rivet">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/rivet_plates_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/rivet_plates_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-open-latch">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 弹性卡扣</span>
+            <h3>双臂打开饭盒弹性卡扣</h3>
+            <p class="task-desc">左手稳压饭盒盖面防掀翻，右手顶过 8.5 N 弹性卡扣阻力峰顺势拨开锁扣。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>100.0%</b></div>
+            <div class="stat-pill hi"><b>全绿满分 · 快 3.3× (4.0 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-open-latch">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-lunchbox-616-715/715_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-lunchbox-616-715/715_rl_e0_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-close-latch">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 弹性卡扣</span>
+            <h3>双臂扣紧饭盒弹性卡扣</h3>
+            <p class="task-desc">双手协同对正并向下按压弹性翼扣，跨越卡滞阻尼峰完成咔嗒锁止。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>100.0%</b></div>
+            <div class="stat-pill hi"><b>全绿满分 · 快 2.0× (5.6 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-close-latch">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-lunchbox-616-715/616_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-lunchbox-616-715/616_rl_e0_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-trash-bag">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 刚柔耦合</span>
+            <h3>双臂提拉抽绳垃圾袋</h3>
+            <p class="task-desc">双手纯靠摩擦捏起桶口两侧抽绳，收紧袋口将内含纸杯完整提离垃圾桶并平稳放桌（未见新桶泛化 92.2%）。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>95.3%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>92.6%</b></div>
+            <div class="stat-pill hi"><b>新桶 92.2% · 快 2.2× · 零穿桶</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-trash-bag">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-lift-drawstring-trash-bag-674/gate2_d00436_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/trash_bag_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-pickup-book">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 灵巧翻立</span>
+            <h3>双臂桌面立起并竖握硬皮书</h3>
+            <p class="task-desc">平放厚书单手无法直接拿稳，左手抵住书背借力翻起，右手接应稳固竖握（单臂冻结实测 0%）。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>86.7%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>100.0%</b></div>
+            <div class="stat-pill hi"><b>反超 +16 pp · 快 3.0× · 满分</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-pickup-book">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-t7a-pickup-book/gate2_expert_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-t7a-pickup-book/rl_s7001_e0_r0.44_th+2deg_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-bend-flange">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 塑性折弯</span>
+            <h3>双臂折弯薄板翻边</h3>
+            <p class="task-desc">左手按紧板件主体，右手将突出翻边压折成型并保持回弹后仍达目标角度（已同步推进无底座桌面纸板升级版）。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>99.5%</b></div>
+            <div class="stat-pill hi"><b>快 2.9× (3.3 秒) · 纸板版专家 99.1%</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-bend-flange">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-bend-sheet-flange-661/nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-bend-sheet-flange-661/rl_s7001_e0_r0.43_th+12deg_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-cut-cable">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 柔性线缆剪切</span>
+            <h3>双臂剪切柔性电线（对比刚体管）</h3>
+            <p class="task-desc">左手稳握可弯曲柔性电线，右手持剪刀准确剪断指定段；相比刚体管（RL 73.8%），柔性真实吸能使 RL 跃升至 97.7%。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>89.3%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>97.7%</b></div>
+            <div class="stat-pill hi"><b>比刚体管高 +24 pp · 快 3.0×</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-cut-cable">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-cut-cable-pvc-flex/flex_gate2_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-cut-cable-pvc-flex/flex_gate4_rl_e0_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-file-wood">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 反作弊重构</span>
+            <h3>双臂稳木连续推锉卷出木屑</h3>
+            <p class="task-desc">彻底封死“左手悬空、右手反复轻点”的物理漏洞，要求左手实压木块、右手贴面连续推进 75 mm 刨出卷曲木花。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>91.4%</b></div>
+            <div class="stat-pill hi"><b>旧作弊归零 (0%) · 0 超时 0 撞臂</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-file-wood">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-file-workpiece-edge-662-shaving/v6_gate2_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-file-workpiece-edge-662-shaving/v6_rl_s7001_e0_r0.41_th+1deg_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-sweep-all">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂高难 · 严格全清扫</span>
+            <h3>双臂簸箕刷子全部扫净（3 块全入斗）</h3>
+            <p class="task-desc">在上周 2/3 版本基础上收紧为全部 3 颗碎块完整扫入内盆且静置，不留残块。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>86.3%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>96.0%</b></div>
+            <div class="stat-pill hi"><b>反超 +9 pp · 快 2.7× (7.6 秒)</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-sweep-all">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-t9-sweep-dustpan-3of3/gate2_expert_nominal_success.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="bimanual-t9-sweep-dustpan-3of3/gate4_rl_s7001_e1_r0.31_th+25deg_success.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card bimanual" id="card-bi-shoebox">
+        <div class="task-top">
+          <div>
+            <span class="tbadge hard">双臂长程 · 全链路 3 子任务</span>
+            <h3>双臂鞋子入盒全链路（两双鞋避障 / 塞鞋撑 / 合盖）</h3>
+            <p class="task-desc">打通长程入盒全套动作：塞鞋撑 95.5%、两双鞋避让障碍零瞬移串联 96.0%、合盒盖 99.5%（下图展示最难的两双鞋协同避障）。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>96.0%</b></div>
+            <div class="stat-pill hi"><b>塞撑 95.5% · 合盖 99.5% · 零穿模</b></div>
+            <button type="button" class="sync-btn" data-pair="card-bi-shoebox">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本（两双鞋避障）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shoebox_pair_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略（两双鞋避障）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shoebox_pair_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="task-section" data-tsec="single">
+    <div class="gh" style="--c:var(--p2)"><span class="num">真实物理升级</span>6 道单臂拟真任务<em>真实水流、3D 体积弹性海绵与去皱纯摩擦布料全部纯稀疏通关</em></div>
+    <div class="task-list">
+      <article class="task-card single" id="card-sg-pour-water">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 真实水流</span>
+            <h3>双杯连续倒水（连续水流替代刚体球）</h3>
+            <p class="task-desc">用数百粒真实连续流体粒子替代旧版 16 颗大钢珠，要求抓稳倾倒并静置交付 ≥80% 水量且防洒 ≥90%。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>98.5%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>99.0%</b></div>
+            <div class="stat-pill hi"><b>真实连续水流 · 严格防洒交付</b></div>
+            <button type="button" class="sync-btn" data-pair="card-sg-pour-water">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task2_pour_water_pbd.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task2_pour_rl_pbd.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card single" id="card-sg-coffee-liquid">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 带液防洒</span>
+            <h3>咖啡机取杯（带真实咖啡液全程防洒）</h3>
+            <p class="task-desc">杯内盛满真实流体浓缩咖啡，抽出与放回全程限制杯身倾角 ≤15°、洒漏 ≤10%，新机型零样本达 100%。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>96.2%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>95.5%</b></div>
+            <div class="stat-pill hi"><b>新机型 100% · 全程防倾防洒</b></div>
+            <button type="button" class="sync-btn" data-pair="card-sg-coffee-liquid">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task1_coffee_pbd.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task1_coffee_rl_pbd.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card single" id="card-sg-soap-pump">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 线性出液</span>
+            <h3>按压皂液泵（行程线性真实出液）</h3>
+            <p class="task-desc">喷嘴按实际按压行程线性挤出连续流体粒子，随机起点 200 局纯稀疏 RL 全部一次过关。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>100.0%</b></div>
+            <div class="stat-pill hi"><b>随机起点 200/200 满分</b></div>
+            
+          </div>
+        </div>
+        <div class="single-vid">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略实拍（真实连续出液）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f13-warp-pbf-media/task3_soap_dispenser_pbd.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card single" id="card-sg-sponge">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 3D 体积软体</span>
+            <h3>3D 弹性海绵擦砧板（真实压痕贴合）</h3>
+            <p class="task-desc">告别把海绵当硬砖块擦的失真问题，真实 3D 软体在 6.8 N 压力下自然形变贴合砧板去污，零穿模。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>100.0%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>97.5%</b></div>
+            <div class="stat-pill hi"><b>快 2.4× (5.6 秒) · 刚体版超时失败</b></div>
+            <button type="button" class="sync-btn" data-pair="card-sg-sponge">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f14-warp-elastic-sponge/expert_ep01_tid20.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略</span></div>
+            <video controls muted loop playsinline preload="metadata" src="f14-warp-elastic-sponge/rl_ep01_env5_h548.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card single" id="card-sg-shirt-flat">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 去皱平折硬约束</span>
+            <h3>叠衬衫袖（自动展平去皱 + 平整折叠）</h3>
+            <p class="task-desc">新增衣物自动展平消除初始起皱，并在成功判据中加入袖身平整度硬约束，纯摩擦 3.4 秒折平零粘连。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>99.2%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>96.9%</b></div>
+            <div class="stat-pill hi"><b>固定测试 99.0% · 3.4 秒展平折好</b></div>
+            <button type="button" class="sync-btn" data-pair="card-sg-shirt-flat">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">优化前（初始起皱 · 无平整约束）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shirt_wrinkle_before.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">优化后（展平去皱 + RL 策略）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shirt_flat_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+
+      <article class="task-card single" id="card-sg-napkin">
+        <div class="task-top">
+          <div>
+            <span class="tbadge single">单臂升级 · 彻底去假粘连</span>
+            <h3>叠方巾（移除硬粘连与过程奖励）</h3>
+            <p class="task-desc">彻底取消“把方巾粘在手指上”的假抓握和人工过程奖励，多款式方巾全靠真实指垫摩擦折平。</p>
+          </div>
+          <div class="stat-group">
+            <div class="stat-pill"><span class="sk">专家</span><b>97.4%</b></div>
+            <div class="stat-pill rl"><span class="sk">RL</span><b>97.7%</b></div>
+            <div class="stat-pill hi"><b>零粘连 · 纯结果奖励反超专家</b></div>
+            <button type="button" class="sync-btn" data-pair="card-sg-napkin">▶ 同步对比</button>
+          </div>
+        </div>
+        <div class="pair-vids">
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag exp">专家脚本（纯摩擦）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/napkin_nopins_expert.mp4"></video>
+          </div>
+          <div class="vid-box">
+            <div class="vid-cap"><span class="vtag rl">RL 策略（纯摩擦）</span></div>
+            <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/napkin_nopins_rl.mp4"></video>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <p class="foot-note">在训/待远程补齐进展（未计入上方 19 题已通关数）：① 双臂撕断保鲜膜（宽域专家 94.8%、8,000 行干净起点库零告警，RL 已入队训练）；② 双臂桌面无底座瓦楞纸板折弯（专家 99.1%，待建库开训）；③ 双臂戴好血压计袖带（物理静置与工作空间核验已完成，推进专家中）；④ 双臂折眼镜入盒（常规版 54.7%，新增“严禁触碰镜片”高难版 43.8% 持续优化中）。</p>
+</section>
+
+<!-- ==================== 2. 多物理仿真底座 ==================== -->
+<section class="pane" id="physics">
+  <div class="rule" style="--c:var(--p3)"></div>
+  <div class="kicker">模块 ② · 沉淀可复用 GPU 多物理引擎（面向后续全部新任务）</div>
+  <h2 class="sec-title">补齐刚体之外的 7 大类真实物理，千级并发不拖慢 RL</h2>
+  <div class="answer" style="--c:var(--p3);--cs:var(--p3-soft)">
+    <b>所有物理能力均解耦为即插即用的通用模块，零破坏已有任务。</b>从液体、软体、线缆、布袋到螺纹、卡扣、撕膜与折痕，一次性消灭此前“用刚体/假粘连近似”带来的仿真穿模与策略作弊问题。
+  </div>
+
+  <div class="mod-grid">
+    <!-- 重点 1：置顶独占整行 + 主对比图内置在卡片内 -->
+    <div class="mod-card full primary" style="--c:var(--p3);--cs:var(--p3-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">重点 ① · 核心底座</span>
+        <h3>1. 统一 GPU 批量多物理求解器底座：消灭“假物理”，保持千级并发高速</h3>
+      </div>
+      <p>此前复杂非刚体任务普遍只能用“钢珠冒充水流、硬块冒充海绵、粘连冒充夹布、一拔就掉冒充拧盖”等权宜近似，既失真又容易被强化学习钻空子。本阶段系统补齐 GPU 批处理多物理引擎，全部兼容高并发图形加速且保持默认老任务零改动。</p>
+      <svg viewBox="0 0 1120 226" width="100%" role="img" aria-label="旧近似方案与自研多物理底座对比图" style="display:block;margin:2px 0">
+        <rect x="0" y="0" width="1120" height="226" rx="12" fill="#FAF8F4" stroke="#E4DED3"/>
+        <text x="24" y="30" font-size="15" font-weight="700" fill="#6F695F">优化前：用刚体与假粘连凑合（易穿模、易被 RL 钻漏洞、拖慢训练）</text>
+        <rect x="24" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="122" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">16 颗钢珠冒充倒水</text>
+        <text x="122" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">无连续水流 · 无法测洒漏</text>
+
+        <rect x="234" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="332" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">硬砖块冒充软海绵</text>
+        <text x="332" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">擦板不贴合 · 有限元太慢</text>
+
+        <rect x="444" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="542" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">刚体硬棍冒充电线</text>
+        <text x="542" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">杠杆乱甩 · RL 仅 73.8%</text>
+
+        <rect x="654" y="42" width="196" height="44" rx="8" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="752" y="61" font-size="13" font-weight="700" fill="#3B3832" text-anchor="middle">布袋穿桶 + 衣服硬粘</text>
+        <text x="752" y="78" font-size="11.5" fill="#6F695F" text-anchor="middle">剧烈抖动 · 违背真实摩擦</text>
+
+        <rect x="864" y="42" width="232" height="44" rx="8" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="980" y="61" font-size="13" font-weight="700" fill="#B0451E" text-anchor="middle">螺纹/卡扣/削剥靠简陋脚本</text>
+        <text x="980" y="78" font-size="11.5" fill="#B0451E" text-anchor="middle">易拔盖作弊 · 缺自锁与阻尼峰</text>
+
+        <text x="24" y="126" font-size="15" font-weight="700" fill="#14706A">优化后：7 大类通用 GPU 批量物理插件（真实形变/阻力 + 千级并发高吞吐 + 零破坏旧题）</text>
+        <rect x="24" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="122" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">GPU 批量连续水流</text>
+        <text x="122" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">倒水/咖啡/皂液 3 题通关</text>
+        <text x="122" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">RL 95.5% ~ 100%</text>
+
+        <rect x="234" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="332" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">3D 体积弹性软体</text>
+        <text x="332" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">真实压痕 · 6,067 步/秒</text>
+        <text x="332" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">快 2.1× · 显存 −88.5%</text>
+
+        <rect x="444" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="542" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">1D 柔性电线求解器</text>
+        <text x="542" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">局部弯曲吸能 · 仅占 1.7% 耗时</text>
+        <text x="542" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">剪切 RL 跃升至 97.7%</text>
+
+        <rect x="654" y="138" width="196" height="66" rx="8" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="752" y="162" font-size="13.5" font-weight="700" fill="#14706A" text-anchor="middle">抽绳布袋 + 展平纯摩擦</text>
+        <text x="752" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">三桶零穿模 · 衣物去皱平折</text>
+        <text x="752" y="196" font-size="11.5" font-weight="700" fill="#14706A" text-anchor="middle">落桌抖动 −97.9%</text>
+
+        <rect x="864" y="138" width="232" height="66" rx="8" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="980" y="162" font-size="13.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">5 类机械与界面剥离插件</text>
+        <text x="980" y="180" font-size="11.8" fill="#1C1B18" text-anchor="middle">螺纹 · 卡扣 · 撕膜 · 折痕 · 削剥</text>
+        <text x="980" y="196" font-size="11.5" font-weight="700" fill="#3B4C9E" text-anchor="middle">步长减半收敛全过 · 零作弊</text>
+      </svg>
+      <div class="mod-metrics">
+        <span class="mchip">7 大类通用物理模块</span>
+        <span class="mchip">千级并发 GPU 原生批处理</span>
+        <span class="mchip">0 破坏既有任务</span>
+      </div>
+    </div>
+
+    <!-- 重点 2：3D 体积弹性海绵 + 真实水流双引擎（含对比视频） -->
+    <div class="mod-card full" id="phys-sponge-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">重点 ② · 流体与体积软体</span>
+        <h3>2. 真实水流与 3D 体积弹性体双引擎：物理真实与训练速度兼得</h3>
+        <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-sponge-pair">▶ 同步对比</button>
+      </div>
+      <div class="sub3">
+        <div class="sub-item"><b>真实连续水流（3 题闭环）</b><span>数百粒子流体取代 16 颗刚体球，同时支撑连续倒水（99.0%）、带液咖啡防洒（95.5%）与行程线性按压皂液泵（100%）。</span></div>
+        <div class="sub-item"><b>3D 体积弹性海绵（显存 −88.5%）</b><span>GPU 批量弹性求解器替代硬块与慢速有限元，1024 并发达 6,067 步/秒（快 2.1×），显存从 1.33 GB 压到 153 MB，数值误差 0.04%。</span></div>
+        <div class="sub-item"><b>彻底扭转策略行为</b><span>刚体“硬砖海绵”擦板 50 秒超时失败；换用弹性海绵后真实下压贴合，纯稀疏 RL 仅 5.6 秒以 97.5% 高分通关。</span></div>
+      </div>
+      <div class="pair-vids">
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag exp">优化前 · 刚体硬块海绵</span><span>无法压扁贴合砧板 · 易翘起漏擦</span></div>
+          <video controls muted loop playsinline preload="metadata" src="f14-warp-elastic-sponge/sponge_rigid_box2x2.mp4"></video>
+        </div>
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag rl">优化后 · 自研 3D 弹性海绵</span><span>真实受压形变贴合 · RL 5.6 秒 97.5% 通关</span></div>
+          <video controls muted loop playsinline preload="metadata" src="f14-warp-elastic-sponge/sponge_warp_elastic.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- 重点 3：5 类机械与界面剥离插件（含切槽自锁视频对比） -->
+    <div class="mod-card full" id="phys-kerf-pair" style="--c:var(--p1);--cs:var(--p1-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">重点 ③ · 精密接触与界面物理</span>
+        <h3>3. 精细机械与界面剥离插件族：一次覆盖 5 类典型工业与日常阻力</h3>
+        <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-kerf-pair">▶ 同步对比</button>
+      </div>
+      <div class="sub5">
+        <div class="sub-item"><b>真实两圈螺旋副</b><span>强制 720° 旋转配合 9 mm 升程，100 N 硬拔仅动 0.3 mm，彻底堵死拔盖作弊。</span></div>
+        <div class="sub-item"><b>弹性卡扣求解器</b><span>离线高精度标定后 0.07 ms 实时还原 8.5 N 扣入阻尼峰，开关饭盒均 100%。</span></div>
+        <div class="sub-item"><b>薄膜剥离与锯齿撕断</b><span>还原方向各向异性粘接撕剥（6,256 步/秒），同时支持保护膜与保鲜膜任务。</span></div>
+        <div class="sub-item"><b>弹塑性折痕插件</b><span>支持无底座瓦楞纸板真实按压起折与回弹，千级并发近零耗时，单手压不弯。</span></div>
+        <div class="sub-item"><b>表层削剥与切槽自锁</b><span>过陡扎入后错向硬拉 100% 几何自锁，唯有顺槽卸力拔出再调平才能平稳削剥。</span></div>
+      </div>
+      <div class="pair-vids">
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag exp">反例 · 过陡扎入后错向硬拔</span><span>直向上/侧向 28 N 硬拉 100% 几何自锁</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/kerf_wrong_lock.mp4"></video>
+        </div>
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag rl">正解 · 顺槽拔出并调平削剥</span><span>沿切槽退刀 100% 脱困，调平 22° 连续卷屑</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/kerf_right_shave.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- 补充 4 & 5：左右并列同行 -->
+    <div class="mod-card" id="phys-bag-pair" style="--c:var(--p2);--cs:var(--p2-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">补充 ④ · 刚柔防穿桶</span>
+        <h3>4. 抽绳布袋与刚柔耦合防抖防穿模</h3>
+        <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-bag-pair">▶ 同步对比</button>
+      </div>
+      <p>补齐无固定锚点的双臂抽绳、精确封口防露杯与历史侧性防薄壁穿桶，三款垃圾桶穿桶帧数全部归零；搬运抖动降 <b>84.2%</b>，落桌交接抖动降 <b>97.9%</b>（11.4 → 0.24 mm）。</p>
+      <div class="pair-vids push-bottom">
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag exp">优化前</span><span>纸杯穿袋 · 穿桶剧抖</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/trash_bag_before.mp4"></video>
+        </div>
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag rl">优化后</span><span>零穿杯零穿桶 · 稳放</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/trash_bag_after.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod-card" id="phys-shirt-pair" style="--c:var(--gold);--cs:var(--gold-soft)">
+      <div class="mod-head">
+        <span class="prio-tag">补充 ⑤ · 线缆与衣物平整</span>
+        <h3>5. 1D 柔性电线求解器 &amp; 衣物自动展平去皱</h3>
+        <button type="button" class="sync-btn" style="margin-left:auto" data-pair="phys-shirt-pair">▶ 同步对比</button>
+      </div>
+      <p>1D 精确带状电线求解器在千级并发下仅占全步长 1.7% 耗时，将双臂剪线 RL 从刚体 73.8% 拉升到 <b>97.7%</b>；衣物自动展平消除初始褶皱（起伏从 15.5 → 4.1 mm），配合平整约束折得更整齐。</p>
+      <div class="pair-vids push-bottom">
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag exp">去皱前</span><span>衣物初始起皱翘边</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shirt_wrinkle_before.mp4"></video>
+        </div>
+        <div class="vid-box">
+          <div class="vid-cap"><span class="vtag rl">去皱后</span><span>平铺服帖 · 3.4 秒折平</span></div>
+          <video controls muted loop playsinline preload="metadata" src="weekly-2026-12-08-media/shirt_wrinkle_after.mp4"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. 效率与稳定体系 ==================== -->
+<section class="pane" id="efficiency">
+  <div class="rule" style="--c:var(--gold)"></div>
+  <div class="kicker">模块 ③ · 双臂 RL 提速、数据质检与工程闭环</div>
+  <h2 class="sec-title">效率与稳定体系：2 秒拦坏库、冷启动快 25 倍、新题快 3–4 倍</h2>
+  <div class="answer" style="--c:var(--p2);--cs:var(--p2-soft)">
+    <b>不止提单步帧率，更砍掉 70%–85% 的无效返工耗时。</b>把高难双臂实战中踩过的坑沉淀为 6 项通用工程升级（免显卡 2 秒审库、2048 路冷启动提速、零等待训练循环、分阶段探索防冻僵、自动防溢出扩容与全流程标准闭环）。
+  </div>
+
+  <div class="gh" style="--c:var(--gold)"><span class="num">前后对比</span>使用前 vs 使用后核心效率指标<em>全部基于近 5 天实机同配置实测</em></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>优化环节（通用能力）</th>
+          <th>优化前</th>
+          <th>优化后</th>
+          <th>提速 / 改进幅度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>开训前自动数据体检</b><span class="sub-muted">免开显卡纯 CPU 扫描 7 类轨迹连续性与分布断层</span></td>
+          <td class="mono">无自动体检<span class="sub-muted">坏库常白训 10–18 小时才暴露</span></td>
+          <td class="mono">2 秒自动拦错<span class="sub-muted">14 个真实生产库 0 误报</span></td>
+          <td><span class="xbadge ">省下数十小时空转</span></td>
+        </tr>
+        <tr>
+          <td><b>2048 路多资产冷启动与对齐</b><span class="sub-muted">批处理挂传感器 + 跨款式对号入座修复</span></td>
+          <td class="mono">35+ 分钟启动<span class="sub-muted">错槽导致评测假跌至 45.0%</span></td>
+          <td class="mono">84.3 秒启动<span class="sub-muted">真实成功率还原至 94.0%</span></td>
+          <td><span class="xbadge blue">快 ~25× · 消假失败</span></td>
+        </tr>
+        <tr>
+          <td><b>双臂建库与千级并发训练主循环</b><span class="sub-muted">稀疏留帧、动态打包与消除 GPU 同步气泡</span></td>
+          <td class="mono">基准吞吐 1.0×<span class="sub-muted">单路建库多占 482 MB 内存</span></td>
+          <td class="mono">建库快 1.41×<span class="sub-muted">2048 路训练吞吐 +17.9%</span></td>
+          <td><span class="xbadge ">建库 1.41× · 训练 +18%</span></td>
+        </tr>
+        <tr>
+          <td><b>双臂分阶段探索与防冻僵修复</b><span class="sub-muted">闭爪自动切换探索模式 + 修复方差更新缺陷 + 单手冻结校验</span></td>
+          <td class="mono">精密夹持易冻僵<span class="sub-muted">单臂偷懒漏洞需人工抽查</span></td>
+          <td class="mono">破冻僵胜率翻 5.6×<span class="sub-muted">自动输出双臂冻结防作弊验算</span></td>
+          <td><span class="xbadge gold">破僵 5.6× · 自动防作弊</span></td>
+        </tr>
+        <tr>
+          <td><b>3D 体积软体显存与吞吐优化</b><span class="sub-muted">分块计算替代全矩阵广播 + 零原子寄存器归约</span></td>
+          <td class="mono">1,333 MB · 2,891 步/秒<span class="sub-muted">传统 960 Hz 有限元偏慢且占显存</span></td>
+          <td class="mono">153 MB · 6,067 步/秒<span class="sub-muted">显存压降 88.5%，零浮点漂移</span></td>
+          <td><span class="xbadge blue">提速 2.1× · 显存 −88.5%</span></td>
+        </tr>
+        <tr>
+          <td><b>单道高难双臂新题端到端落地周期</b><span class="sub-muted">整合静置体检 + 2 秒审库 + 分段加噪 + 多路并发排卡</span></td>
+          <td class="mono">27.4 ~ 32.4 小时<span class="sub-muted">大量时间耗在坏库死锁与排错返工</span></td>
+          <td class="mono">7.7 ~ 9.0 小时<span class="sub-muted">稳定输出 90%–98% 纯稀疏策略</span></td>
+          <td><span class="xbadge gold">落地快 3.0× ~ 4.2×</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <h3>为什么能少踩 7 成返工坑？把坏库拦在开训前 2 秒</h3>
+      <p class="q">免显卡体检 + 单手防作弊自动化，避免上卡空转十几小时</p>
+      <svg viewBox="0 0 560 206" width="100%" role="img" aria-label="2秒起点库体检原理对比图" style="display:block">
+        <rect x="0" y="0" width="560" height="206" rx="10" fill="#FAF8F4"/>
+        <text x="16" y="28" font-size="13.2" font-weight="700" fill="#6F695F">优化前：盲目开训 → 卡死 15 小时后才发现轨迹断层或错槽</text>
+        <rect x="16" y="40" width="110" height="32" rx="6" fill="#EFEBE3" stroke="#CEC6B8"/>
+        <text x="71" y="60" font-size="12" fill="#3B3832" text-anchor="middle">建完起点库</text>
+        <text x="135" y="60" font-size="14" fill="#8A8376">→</text>
+        <rect x="150" y="40" width="236" height="32" rx="6" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="268" y="60" font-size="12" font-weight="700" fill="#B0451E" text-anchor="middle">显卡空跑 10–18 小时卡 0% 平台</text>
+        <text x="395" y="60" font-size="14" fill="#B0451E">→</text>
+        <rect x="410" y="40" width="134" height="32" rx="6" fill="#F5E5DC" stroke="#B0451E"/>
+        <text x="477" y="60" font-size="12" fill="#B0451E" text-anchor="middle">人工逐帧回查返工</text>
+
+        <text x="16" y="108" font-size="13.2" font-weight="700" fill="#14706A">优化后：2 秒免显卡自动体检（7 项物理连续性扫描，14 库 0 误报）</text>
+        <rect x="16" y="122" width="110" height="58" rx="6" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="71" y="147" font-size="12.2" font-weight="700" fill="#3B4C9E" text-anchor="middle">2 秒 CPU 体检</text>
+        <text x="71" y="165" font-size="11" fill="#3B3832" text-anchor="middle">静帧/空洞/姿态崖</text>
+        <text x="135" y="155" font-size="14" fill="#14706A">→</text>
+        <rect x="150" y="122" width="184" height="58" rx="6" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="242" y="147" font-size="12.2" font-weight="700" fill="#14706A" text-anchor="middle">分段探索 + 防冻僵</text>
+        <text x="242" y="165" font-size="11" fill="#3B3832" text-anchor="middle">闭爪切白噪 · 破僵 ×5.6</text>
+        <text x="343" y="155" font-size="14" fill="#14706A">→</text>
+        <rect x="358" y="122" width="186" height="58" rx="6" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="451" y="147" font-size="12.2" font-weight="700" fill="#14706A" text-anchor="middle">自动双臂冻结验收</text>
+        <text x="451" y="165" font-size="11" fill="#3B3832" text-anchor="middle">7.7–9.0 h 稳定过线</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h3>为什么大并发快了那么多？砍掉冷启动与同步气泡</h3>
+      <p class="q">批处理挂传感器 + 稀疏留帧 + 零同步主循环 + 自动防溢出</p>
+      <svg viewBox="0 0 560 206" width="100%" role="img" aria-label="多资产冷启动与主循环提速原理图" style="display:block">
+        <rect x="0" y="0" width="560" height="206" rx="10" fill="#FAF8F4"/>
+        <text x="16" y="28" font-size="13.2" font-weight="700" fill="#6F695F">优化前：逐环境串行挂传感器（35 分钟）+ 每步 GPU/CPU 同步等待</text>
+        <rect x="16" y="42" width="380" height="24" rx="4" fill="#F5E5DC" stroke="#B0451E" stroke-dasharray="4 3"/>
+        <text x="206" y="58" font-size="11.8" font-weight="700" fill="#B0451E" text-anchor="middle">2048 路冷启动耗时 35+ 分钟（多次触发内存/碰撞溢出）</text>
+        <rect x="402" y="42" width="142" height="24" rx="4" fill="#8A8376"/>
+        <text x="473" y="58" font-size="11.5" fill="#fff" text-anchor="middle">同步气泡拖慢步频</text>
+
+        <text x="16" y="106" font-size="13.2" font-weight="700" fill="#14706A">优化后：批处理挂传感器 + 零同步热路径 + 自动按幂次扩碰撞缓存</text>
+        <rect x="16" y="120" width="36" height="26" rx="4" fill="#14706A"/>
+        <text x="60" y="137" font-size="12" font-weight="700" fill="#14706A">84 秒完成冷启动（快 ~25×）</text>
+
+        <rect x="16" y="158" width="256" height="30" rx="6" fill="#E2E5F4" stroke="#3B4C9E"/>
+        <text x="144" y="177" font-size="12" font-weight="700" fill="#3B4C9E" text-anchor="middle">双臂单路建库快 1.41×（省 482 MB）</text>
+        <rect x="284" y="158" width="260" height="30" rx="6" fill="#DDEEEA" stroke="#14706A"/>
+        <text x="414" y="177" font-size="12" font-weight="700" fill="#14706A" text-anchor="middle">2048 路训练 +17.9% · 零碰撞溢出</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="g4" style="margin-top:18px">
+    <div class="card" id="ef-c1">
+      <h3>新题端到端落地周期</h3>
+      <p class="q">小时 · 越短越好</p>
+    </div>
+    <div class="card" id="ef-c2">
+      <h3>2048 路多资产冷启动</h3>
+      <p class="q">分钟 · 越短越好</p>
+    </div>
+    <div class="card" id="ef-c3">
+      <h3>抽绳布袋物理抖动压降</h3>
+      <p class="q">毫米 · 越短越好</p>
+    </div>
+    <div class="card" id="ef-c4">
+      <h3>3D 软体千级并发吞吐</h3>
+      <p class="q">步/秒 · 越长越好</p>
+    </div>
+  </div>
+
+  <p class="foot-note">说明：以上全部效率数字均来自近 5 天实机同配置对比记录；自主探索支线（双臂动态平衡基准与真机方案、多方向论文自动实验等）已单独归档为独立汇报页，未混入本主汇报。</p>
+</section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const panes = [...document.querySelectorAll("section.pane")];
+const navBtns = [...document.querySelectorAll(".nav-tabs button")];
+const toggleAllBtn = document.getElementById("toggleAll");
+let allMode = false;
+
+function pauseOutside(activeId) {
+  panes.forEach(p => {
+    if (!allMode && p.id !== activeId) {
+      p.querySelectorAll("video").forEach(v => v.pause());
+    }
+  });
+}
+
+function go(id, pushHash = true) {
+  if (allMode) {
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({behavior: "smooth"});
+    navBtns.forEach(b => b.classList.toggle("on", b.dataset.go === id));
+    return;
+  }
+  panes.forEach(p => p.classList.toggle("on", p.id === id));
+  navBtns.forEach(b => b.classList.toggle("on", b.dataset.go === id));
+  pauseOutside(id);
+  scrollTo({top: 0, behavior: "instant"});
+  if (pushHash) history.replaceState(null, "", "#" + id);
+}
+
+document.querySelectorAll("[data-go]").forEach(btn => {
+  btn.addEventListener("click", () => go(btn.dataset.go));
+});
+
+toggleAllBtn.addEventListener("click", () => {
+  allMode = !allMode;
+  document.body.classList.toggle("all-mode", allMode);
+  toggleAllBtn.classList.toggle("on", allMode);
+  toggleAllBtn.textContent = allMode ? "回到分页模式" : "全页展开";
+  if (!allMode) {
+    const cur = document.querySelector(".nav-tabs button.on")?.dataset.go || "overview";
+    go(cur, false);
+  }
+});
+
+const initHash = location.hash.replace("#", "");
+if (panes.some(p => p.id === initHash)) {
+  go(initHash, false);
+  requestAnimationFrame(() => scrollTo({top: 0, behavior: "instant"}));
+  setTimeout(() => scrollTo({top: 0, behavior: "instant"}), 50);
+}
+
+const tfBtns = [...document.querySelectorAll("[data-tf]")];
+const tSecs = [...document.querySelectorAll(".task-section")];
+tfBtns.forEach(b => b.addEventListener("click", () => {
+  const mode = b.dataset.tf;
+  tfBtns.forEach(x => x.classList.toggle("on", x === b));
+  tSecs.forEach(sec => {
+    const show = mode === "all" || sec.dataset.tsec === mode;
+    sec.style.display = show ? "" : "none";
+    if (!show) sec.querySelectorAll("video").forEach(v => v.pause());
+  });
+}));
+
+document.querySelectorAll(".sync-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const card = document.getElementById(btn.dataset.pair);
+    const vids = [...card.querySelectorAll("video")];
+    const anyPlaying = vids.some(v => !v.paused);
+    if (anyPlaying) {
+      vids.forEach(v => v.pause());
+      btn.textContent = "▶ 同步对比";
+    } else {
+      vids.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+      btn.textContent = "⏸ 暂停对比";
+    }
+  });
+});
+
+const COL = { b: "var(--base)", n: "var(--new)", f: "var(--p3)", g: "var(--gold)" };
+const FMT = {
+  h: v => v.toFixed(1) + " h",
+  min: v => v.toFixed(1) + " min",
+  mm: v => v.toFixed(2) + " mm",
+  fps: v => Math.round(v).toLocaleString("en-US")
+};
+const BARS = [{"id": "ef-c1", "title": "新题端到端落地周期", "unit": "小时 · 越短越好", "max": 36, "fmt": "h", "rows": [["b", "锉木旧流程", 32.4, ""], ["n", "锉木新体系", 7.7, " 快 4.2×"], ["b", "剪线旧流程", 27.4, ""], ["f", "剪线新体系", 9.0, " 快 3.0×"]]}, {"id": "ef-c2", "title": "2048 路多资产冷启动", "unit": "分钟 · 越短越好", "max": 38, "fmt": "min", "rows": [["b", "优化前", 35.0, ""], ["n", "批挂优化后", 1.4, " 快 ~25×"]]}, {"id": "ef-c3", "title": "抽绳布袋物理抖动压降", "unit": "毫米 · 越短越好", "max": 18, "fmt": "mm", "rows": [["b", "搬运优化前", 16.36, ""], ["n", "搬运优化后", 2.58, " −84.2%"], ["b", "落桌优化前", 11.38, ""], ["f", "落桌优化后", 0.24, " −97.9%"]]}, {"id": "ef-c4", "title": "3D 软体千级并发吞吐", "unit": "步/秒 · 越长越好", "max": 6800, "fmt": "fps", "rows": [["b", "旧有限元", 2891, ""], ["n", "自研 GPU 软体", 6067, " ×2.10"]]}];
+for (const b of BARS) {
+  const el = document.getElementById(b.id);
+  if (!el) continue;
+  const fmt = FMT[b.fmt] || (v => String(v));
+  for (const [k, name, v, suffix] of b.rows) {
+    const r = document.createElement("div");
+    r.className = "brow";
+    const w = Math.max(v / b.max * 46, 3);
+    r.innerHTML = `<div class="lab">${name}</div><div class="btrack"><div class="bbar" style="width:${w}%;background:${COL[k]}"></div><span class="bval" style="left:calc(${w}% + 6px)">${fmt(v)}${suffix || ""}</span></div>`;
+    el.appendChild(r);
+  }
+}
+})();
+</script>
+</body>
+</html>
