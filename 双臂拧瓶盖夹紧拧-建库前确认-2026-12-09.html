@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双臂拧瓶盖（夹紧拧版）· 建库前确认 · 2026-12-09</title>
+<style>
+  body { margin: 0; background: #f6f5f1; color: #222; font: 16px/1.65 -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 26px 0 10px; border-left: 4px solid #2a6fdb; padding-left: 8px; }
+  .sub { color: #666; font-size: 14px; }
+  .vids { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vids figure { margin: 0; }
+  video, img { width: 100%; border-radius: 6px; background: #000; display: block; }
+  figcaption { font-size: 13px; color: #555; margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+  th { background: #eef2f8; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .ask { background: #fff8e1; border: 1px solid #f0d78c; border-radius: 6px; padding: 10px 14px; }
+  .ids { font-family: ui-monospace, Menlo, monospace; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; white-space: pre; }
+  @media (max-width: 640px) { .vids { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>双臂拧瓶盖（夹紧拧版）· 建库前确认</h1>
+<div class="sub">a2r #638 · <code>cooperative/bimanual_unscrew_bottle_cap</code> · 2026-12-09</div>
+
+<h2>一、专家视频（RTX PathTracing 960×720）</h2>
+<div class="vids">
+  <figure>
+    <video src="双臂拧瓶盖夹紧拧-media/nominal_cap_closeup_capA.mp4" controls muted loop playsinline preload="metadata" poster="双臂拧瓶盖夹紧拧-media/vid_closeup_t7.png"></video>
+    <figcaption>瓶盖特写（3–14 s）：右手夹住瓶盖拧，松开回转，再夹住拧</figcaption>
+  </figure>
+  <figure>
+    <video src="双臂拧瓶盖夹紧拧-media/nominal_full_front3q.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption>完整一回合（25 s）：抓瓶 → 夹盖拧满两圈 720° → 提走瓶盖</figcaption>
+  </figure>
+</div>
+
+<h2>二、改了什么、效果如何</h2>
+<table>
+  <tr><th>项目</th><th>之前</th><th>现在</th></tr>
+  <tr><td>瓶盖螺纹阻力</td><td>0.12 N·m（单指一搓就转）</td><td><b>0.65 N·m</b>，夹力按手册额定 40 N</td></tr>
+  <tr><td>旧 RL "单指搓" 策略</td><td>111/111 能拧开</td><td class="ok">0/111，搓不开</td></tr>
+  <tr><td>专家（全程夹住拧）标称点</td><td>—</td><td class="ok">64/64（100%）</td></tr>
+  <tr><td>专家宽分布（能够到的起点）</td><td>214/330</td><td class="ok">250/251（99.6%）</td></tr>
+  <tr><td>p95 用时 / 夹盖打滑</td><td>29.0 s / —</td><td>27.2 s / 约 8%</td></tr>
+</table>
+<p class="sub">代价：右手改成 40° 斜抓，宽扇面里够得到的起点从约 84% 降到约 65%。</p>
+
+<h2>三、起点库分布预览（尚未建库）</h2>
+<img src="双臂拧瓶盖夹紧拧-media/bank_preview.png" alt="起点库分布预览">
+<p>预计 8,000 行，取自 80 条成功轨迹，不加扰动。0–25 s 每秒 280–350 行，比较均匀。按阶段算：接近 16%，抓取 4%，<b>夹住拧 37%</b>，松开回转再夹 41%，提走 2%。扇面边缘 3 格成功起点少，行数偏少（331 / 477 / 654 行）。</p>
+
+<h2>四、待确认</h2>
+<div class="ask">
+  1. 视频里的“全程夹住拧”是否符合要求；<br>
+  2. 按上面的分布建 8k 起点库，然后训练纯稀疏 PPO。
+</div>
+
+<h2>编号</h2>
+<div class="ids">Issue 编号：#638
+PR 编号：#900</div>
+</main>
+</body>
+</html>
