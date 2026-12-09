@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：旧策略零样本 7%，热接力 150 分钟后随机起点 198/200（99%）、固定起点 64/64；含 2 段 960×720 路径追踪策略视频；PR #853 |
 | 2026-12-09 | [灰色塑料抽绳垃圾袋-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/灰色塑料抽绳垃圾袋-2026-12-09.html) | #674 抽绳垃圾袋从蓝色布袋改成灰色 PE 塑料袋（libuipc 真抽绳）：外观和物理一起换，专家和闭环策略重新做；专家 57.5%（240 局），闭环策略 48 个未见种子两次平均 54.2%，残差 RL 没超过 BC、早停；含高清策略视频 |
 | 2026-12-09 | [双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html) | 双臂拧瓶盖改为全程夹住拧（#638 / PR #900）：建库前确认，含高清专家视频和起点库分布预览 |
 | 2026-12-09 | [demo-videos-2026-12-09/](https://github.com/QLL-CCDD/Report-Transit/tree/main/demo-videos-2026-12-09) | **精选双臂 Demo 独立视频合集（17 段 MP4 原片）**：抽绳垃圾袋（新版 `libuipc` 2880×832 × 4 + 旧版 GPU Warp 1920×592 × 6）、双臂开盒子（高阻双卡扣零掀盒开盖 1920×592 三视角 × 4）、双臂锉木头（`#662 v6` 反作弊连续削木卷花 1280×1072 四机位 × 3） |
