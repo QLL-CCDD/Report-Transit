@@ -11,6 +11,17 @@
 | [`trash_bag_rl_ood_large88_3view.mp4`](./trash-bag/trash_bag_rl_ood_large88_3view.mp4) | 零样本 OOD 0.88 大袋闭环策略（s22002） | 2880×832 | 3.3 MB |
 | [`trash_bag_expert_R2L_3view.mp4`](./trash-bag/trash_bag_expert_R2L_3view.mp4) | 专家 `v18` 标准 R→L 示教 | 2880×832 | 3.1 MB |
 
+### 1b. 抽绳垃圾袋 · 旧版 GPU Warp 求解器（1920×592 三视角 RTX）
+
+| 文件 | 说明 | 分辨率 | 大小 |
+| --- | --- | --- | --- |
+| [`trash_bag_warp_rl_success.mp4`](./trash-bag/legacy-warp/trash_bag_warp_rl_success.mp4) | 旧版 Warp 抽绳布袋 RL 策略成功 | 1920×592 | 1.6 MB |
+| [`trash_bag_warp_after_no_penetration.mp4`](./trash-bag/legacy-warp/trash_bag_warp_after_no_penetration.mp4) | 刚柔耦合优化后（零穿杯零穿桶稳放） | 1920×592 | 3.8 MB |
+| [`trash_bag_warp_expert_d00436_nominal.mp4`](./trash-bag/legacy-warp/trash_bag_warp_expert_d00436_nominal.mp4) | 标称桶 `d00436` 专家示教 | 1920×592 | 2.9 MB |
+| [`trash_bag_warp_expert_d00436_edge_th32.mp4`](./trash-bag/legacy-warp/trash_bag_warp_expert_d00436_edge_th32.mp4) | 边缘偏角 32° 专家示教 | 1920×592 | 3.5 MB |
+| [`trash_bag_warp_expert_hefty_far_r049.mp4`](./trash-bag/legacy-warp/trash_bag_warp_expert_hefty_far_r049.mp4) | Hefty 桶远距 `r=0.49` 专家示教 | 1920×592 | 3.1 MB |
+| [`trash_bag_warp_heldout_office_bin.mp4`](./trash-bag/legacy-warp/trash_bag_warp_heldout_office_bin.mp4) | 留出办公桶泛化成功 | 1920×592 | 3.0 MB |
+
 ## 2. 双臂开盒子（`bimanual_open_hinged_box` 压稳开高阻双卡扣零掀盒开盖，1920×592 三视角 RTX）
 
 | 文件 | 说明 | 分辨率 | 大小 |
