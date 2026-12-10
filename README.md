@@ -5,6 +5,8 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-11 | [打开番茄酱瓶翻盖-建库前确认-2026-12-11.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/打开番茄酱瓶翻盖-建库前确认-2026-12-11.html) | #1016 双臂打开番茄酱瓶翻盖（r2 瓶身）：建库前确认。标准摆放 62/64 (96.9%)，宽范围 347/384 (90.4%)，p95 22.0 s，0 超时 0 否决，随机/零动作 0%；内嵌 2 段 960×720 RTX PathTracing 24 spp 专家视频与分布预览（停在关卡 ①② 待确认建库及 r2 侧板细缝） |
+| 2026-12-11 | [把番茄酱挤在薯条上-建库前确认-2026-12-11.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/把番茄酱挤在薯条上-建库前确认-2026-12-11.html) | #1017 双臂（单右臂）把番茄酱挤在薯条上（r2 瓶身 + 10 Pa·s DFSPH 黏性液体）：建库前确认。标准摆放 64/64 (100.0%)，宽范围可行中 328/363 (90.4%) / 全提案 328/384 (85.4%)，p95 25.5 s，0 否决，随机/零动作 0%；内嵌 2 段 960×720 RTX PathTracing 24 spp 浓红番茄酱专家视频与分布预览（停在关卡 ①② 待确认建库） |
 | 2026-12-10 | [交接-锉刀切槽卡入与拔出-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10.md) | #893 锉刀切槽卡入与拔出（PR #987）和 RL 验证的接力提示词；对话记录见 [交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md) |
 | 2026-12-10 | [表层削剥与切槽卡刀拔出-2026-12-07.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/表层削剥与切槽卡刀拔出-2026-12-07.html) | 锉刀切槽卡入与拔出（#893 / PR #987）：改为卡入模块 `kerf_wedge` 新版，卸压后顺着拉 40/42 拔出，竖直提、侧拉 0 拔出；三段高清演示放在同名 `-media/` 目录；RL 进度原位更新 |
 | 2026-12-10 | [倒水入电饭煲内胆-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/倒水入电饭煲内胆-RL验收-2026-12-10.html) | #1049 右臂拿量杯往电饭煲内胆倒水（通用液体 DFSPH）后放杯撤离：换并行数独立复评 95.6%（236/247），固定 200 局 98%，含 RL 与专家视频；PR #1110 |
