@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [戴好血压计袖带-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/戴好血压计袖带-RL验收-2026-12-10.html) | #664 双臂戴好血压计袖带 RL 验收：256 个新起点成功 92.6%（237/256，0 失败），固定 200 为 92.5%，冻结任一只手都是 0%；用时约为脚本专家的一半；视频在同级 `戴好血压计袖带-media/`；PR #1072 |
 | 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：旧策略零样本 7%，热接力 150 分钟后随机起点 198/200（99%）、固定起点 64/64；含 2 段 960×720 路径追踪策略视频；PR #853 |
 | 2026-12-09 | [灰色塑料抽绳垃圾袋-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/灰色塑料抽绳垃圾袋-2026-12-09.html) | #674 抽绳垃圾袋从蓝色布袋改成灰色 PE 塑料袋（libuipc 真抽绳）：外观和物理一起换，专家和闭环策略重新做；专家 57.5%（240 局），闭环策略 48 个未见种子两次平均 54.2%，残差 RL 没超过 BC、早停；含高清策略视频 |
 | 2026-12-09 | [双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html) | 双臂拧瓶盖改为全程夹住拧（#638 / PR #900）：建库前确认，含高清专家视频和起点库分布预览 |
