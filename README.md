@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-11 | [微波炉开门-1010.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/微波炉开门-1010.html) | #1010 右臂开微波炉门（PR #1126 Draft）：专家 `validate` 全部通过，宽域 367/384 (95.6%)，未完成 4.43%，p95 27.0 s，0 否决，随机基线 0%；2 段高清专家视频放在同名 `-media/` 目录，含摆放与成功分布预览（未建库，待确认关卡 ①②） |
 | 2026-12-11 | [打开番茄酱瓶翻盖-建库前确认-2026-12-11.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/打开番茄酱瓶翻盖-建库前确认-2026-12-11.html) | #1016 双臂打开番茄酱瓶翻盖（r2 瓶身）：建库前确认。标准摆放 62/64 (96.9%)，宽范围 347/384 (90.4%)，p95 22.0 s，0 超时 0 否决，随机/零动作 0%；内嵌 2 段 960×720 RTX PathTracing 24 spp 专家视频与分布预览（停在关卡 ①② 待确认建库及 r2 侧板细缝） |
 | 2026-12-11 | [把番茄酱挤在薯条上-建库前确认-2026-12-11.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/把番茄酱挤在薯条上-建库前确认-2026-12-11.html) | #1017 双臂（单右臂）把番茄酱挤在薯条上（r2 瓶身 + 10 Pa·s DFSPH 黏性液体）：建库前确认。标准摆放 64/64 (100.0%)，宽范围可行中 328/363 (90.4%) / 全提案 328/384 (85.4%)，p95 25.5 s，0 否决，随机/零动作 0%；内嵌 2 段 960×720 RTX PathTracing 24 spp 浓红番茄酱专家视频与分布预览（停在关卡 ①② 待确认建库） |
 | 2026-12-10 | [交接-锉刀切槽卡入与拔出-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10.md) | #893 锉刀切槽卡入与拔出（PR #987）和 RL 验证的接力提示词；对话记录见 [交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md) |
