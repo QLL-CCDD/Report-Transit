@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [合上电饭煲盖子-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/合上电饭煲盖子-RL验收-2026-12-10.html) | #1022 右臂合上电饭煲盖并扣住锁扣后撤离：256 个新起点 92.6%（237/256），专家宽域 98.4%，含 RL 与专家高清视频；PR #1076 |
 | 2026-12-10 | [双臂咖啡机取杯-液体咖啡-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂咖啡机取杯-液体咖啡-2026-12-10.html) | #366 取杯迁双臂（#1081）进行中报告，持续更新：专家宽范围 97.4%、起点库 1 万行已建、PPO 排队中 |
 | 2026-12-10 | [双臂提抽绳垃圾袋-单任务验证-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂提抽绳垃圾袋-单任务验证-2026-12-10.html) | #674 / PR #837 双臂提抽绳垃圾袋单任务验证（深灰袋）：3 段 RTX 双机位策略实拍（2 训练桶 + 1 未见桶）；官方评测 94.53%，未见桶 96.1%，专家宽域 90.1% |
 | 2026-12-10 | [通用表层削剥模块验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/通用表层削剥模块验收-2026-12-10.html) | #893 / PR #970 通用表层削剥模块 `surface_shaving` 验收：平板、圆柱弧面、锉刀工件、黄瓜扫描件同一套参数；有效前角剥离 73%–100%，过平/过陡与空扫、点按、抖动、反推全为 0%；已转已验收，PR 已 ready |
