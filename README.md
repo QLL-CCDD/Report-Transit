@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：随机起点 198/200，提速版 199/200；棕色背景重渲；PR #853 |
 | 2026-12-10 | [咖啡取杯换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/咖啡取杯换新液体RL复核-2026-12-10.html) | #366 咖啡机取杯换成通用液体（DFSPH，#850）后的 RL 复核：热接力 Home 196/200，提速版 195/200；棕色背景重渲；已迁双臂 #1081 |
 | 2026-12-10 | [水壶倒水换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/水壶倒水换新液体RL复核-2026-12-10.html) | #790 水壶倒水换成通用液体（DFSPH，#850）后的 RL 复核：重建起点库热接力 170/177，提速版不重训 171/177；棕色背景透明清水路径追踪视频；PR #852 |
 | 2026-12-10 | [双臂胶囊咖啡机四步-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂胶囊咖啡机四步-2026-12-10.html) | #366 胶囊咖啡机四步迁双臂（单机型）：放胶囊 96.5%、合盖 98.4%、按启动键 98.8%（256 个新起点），放杯待补；含 3 段高清视频；PR #1113 |
@@ -20,7 +21,6 @@
 | 2026-12-10 | [揭除面板保护膜-迁移复测-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/%E6%8F%AD%E9%99%A4%E9%9D%A2%E6%9D%BF%E4%BF%9D%E6%8A%A4%E8%86%9C-%E8%BF%81%E7%A7%BB%E5%A4%8D%E6%B5%8B-2026-12-10.html) | **双臂揭除面板保护膜 · 按评审意见迁移后复测（a2r Issue #660 · PR #901）**：粘附实现迁入 `a2r/physics/impl/cohesive_film_peel`（spec_env 零改动）后在 GPU 重测：关卡 ② 64/64 · 381/381，PPO 第 300 轮 Fixed-200 199/200，关卡 ④ 无偏 250/250（100%），留出 SUS-304 63/63，未夹紧剥离 0%，冻左/冻右/单拉全 0%，起点库续跑 60/60；内嵌迁移后 RTX PathTracing 回放 |
 | 2026-12-10 | [双臂拧瓶盖夹紧拧-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂拧瓶盖夹紧拧-2026-12-10.html) | 双臂拧瓶盖改为全程夹住拧（#638 / PR #900）：RL 无偏 161/161，99.99% 转角在夹紧时完成，旧搓开策略 2.2% |
 | 2026-12-10 | [戴好血压计袖带-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/戴好血压计袖带-RL验收-2026-12-10.html) | #664 双臂戴好血压计袖带 RL 验收：256 个新起点成功 92.6%（237/256，0 失败），固定 200 为 92.5%，冻结任一只手都是 0%；用时约为脚本专家的一半；视频在同级 `戴好血压计袖带-media/`；PR #1072 |
-| 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：旧策略零样本 7%，热接力 150 分钟后随机起点 198/200（99%）、固定起点 64/64；含 2 段 960×720 路径追踪策略视频；PR #853 |
 | 2026-12-09 | [灰色塑料抽绳垃圾袋-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/灰色塑料抽绳垃圾袋-2026-12-09.html) | #674 抽绳垃圾袋从蓝色布袋改成灰色 PE 塑料袋（libuipc 真抽绳）：外观和物理一起换，专家和闭环策略重新做；专家 57.5%（240 局），闭环策略 48 个未见种子两次平均 54.2%，残差 RL 没超过 BC、早停；含高清策略视频 |
 | 2026-12-09 | [双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂拧瓶盖夹紧拧-建库前确认-2026-12-09.html) | 双臂拧瓶盖改为全程夹住拧（#638 / PR #900）：建库前确认，含高清专家视频和起点库分布预览 |
 | 2026-12-09 | [demo-videos-2026-12-09/](https://github.com/QLL-CCDD/Report-Transit/tree/main/demo-videos-2026-12-09) | **精选双臂 Demo 独立视频合集（17 段 MP4 原片）**：抽绳垃圾袋（新版 `libuipc` 2880×832 × 4 + 旧版 GPU Warp 1920×592 × 6）、双臂开盒子（高阻双卡扣零掀盒开盖 1920×592 三视角 × 4）、双臂锉木头（`#662 v6` 反作弊连续削木卷花 1280×1072 四机位 × 3） |
