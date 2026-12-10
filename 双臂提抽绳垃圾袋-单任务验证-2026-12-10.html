@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双臂提抽绳垃圾袋 · 单任务验证（#674）</title>
+<style>
+body{margin:0;background:#f8fafc;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.w{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#475569;font-size:14px;margin-bottom:14px}
+h2{font-size:17px;border-left:4px solid #2563eb;padding-left:10px;margin:24px 0 10px}
+.vb{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px}
+.vt{font-weight:700;margin-bottom:8px} video{width:100%;border-radius:8px;background:#0f172a;display:block}
+.vd{font-size:13.5px;color:#475569;margin-top:8px} img{max-width:100%;border-radius:8px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff} th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top} th{background:#f1f5f9}
+p{margin:0 0 10px;font-size:14.5px} details{margin-top:8px} summary{cursor:pointer;font-weight:600;font-size:14px}
+.ft{margin-top:28px;padding-top:12px;border-top:1px solid #e2e8f0;color:#475569;font-size:14px}
+</style></head><body><div class="w">
+<h1>双臂提抽绳垃圾袋 · 单任务验证</h1>
+<div class="sub">双臂 PiPER X 把深灰色抽绳垃圾袋从桶里提出、拉绳收口、放到桌面目标区。纯稀疏奖励训练。2026-12-10</div>
+
+<h2>策略实拍（均为成功回合）</h2>
+<p>下面三段都是训练好的策略自己控制的回合，不是脚本专家。每段是左右并排两个机位：左边近景对着桶，右边宽景同时看到桶、被提起的袋子和目标区。路径追踪渲染，袋体为深灰色。</p>
+<div class="vb"><div class="vt">训练桶一：深灰带提手圆桶</div>
+<video controls playsinline preload="metadata" src="双臂提抽绳垃圾袋-单任务验证-media/v1.mp4"></video>
+<div class="vd">训练中见过的圆形带提手桶，袋口有两条橙色抽绳。双臂各夹一条抽绳，把袋子从桶里提出，横向拉开收口，再搬到青色目标区放下。回合判定成功：桶没倾倒，垃圾没洒出，两臂没有相撞。</div>
+<details><summary>展开关键帧</summary><img src="双臂提抽绳垃圾袋-单任务验证-media/strip_v1.png" alt="训练桶一：深灰带提手圆桶"></details></div>
+<div class="vb"><div class="vt">训练桶二：棕色锥形桶</div>
+<video controls playsinline preload="metadata" src="双臂提抽绳垃圾袋-单任务验证-media/v2.mp4"></video>
+<div class="vd">训练中见过的另一种桶，桶更高、口径更大，袋体和桶壁的接触方式不同。同一个策略同样提出、收口、放稳。</div>
+<details><summary>展开关键帧</summary><img src="双臂提抽绳垃圾袋-单任务验证-media/strip_v2.png" alt="训练桶二：棕色锥形桶"></details></div>
+<div class="vb"><div class="vt">未见桶：灰色圆柱办公桶（零样本）</div>
+<video controls playsinline preload="metadata" src="双臂提抽绳垃圾袋-单任务验证-media/v3.mp4"></video>
+<div class="vd">训练期间从未见过的灰色办公桶，策略没有为它做任何调整，直接完成提袋、收口和放置。</div>
+<details><summary>展开关键帧</summary><img src="双臂提抽绳垃圾袋-单任务验证-media/strip_v3.png" alt="未见桶：灰色圆柱办公桶（零样本）"></details></div>
+
+<h2>一句话结论</h2>
+<p>只用“袋子放到目标区且没洒东西才给 1，否则 0”这一个稀疏信号，单任务 PPO 就学会了整套双手动作：夹住两条抽绳、把袋子提出桶口、横向拉开收口、搬运并放稳。官方评测在两种训练桶上成功率 94.53%，换成训练时从没见过的办公桶仍有 96.1%。</p>
+
+<h2>任务和做法</h2>
+<p>袋子是一个会变形的薄膜垃圾袋，袋口两侧各有一条橙色抽绳。机器人要用两个夹爪夹住抽绳，把袋子从桶里平稳提出，不碰倒桶、不让袋里的纸杯和纸团洒出；然后向两侧拉开抽绳让袋口收紧（不打结），再把袋子搬到桌面的目标区松手。</p>
+<p>训练只给终点奖励：袋子在目标区内且垃圾都留在袋里为 1，其他为 0，没有任何中间引导项。策略输出两条机械臂的 14 维动作。</p>
+
+<h2>结果</h2>
+<table>
+<tr><th>关卡</th><th>内容</th><th>结果</th></tr>
+<tr><td>② 脚本专家</td><td>专家在宽域起点上能完成整套动作</td><td>346/384 = 90.1%（宽域 3×128 起点；其余 9.9% 为超时）</td></tr>
+<tr><td>④ 官方评测（训练桶）</td><td>种子 7001，256 个环境，两种训练桶</td><td>242/256 = 94.53%，臂间碰撞否决 0 次</td></tr>
+<tr><td>④ 未见桶零样本</td><td>办公桶训练期间从未出现，128 个环境</td><td>123/128 = 96.1%</td></tr>
+</table>
+
+<h2>怎么看这些视频</h2>
+<p>三段视频是同一个权重在固定种子下确定性跑出的回合，从成功的环境里各取一个，用来看动作和物理是否合理，不用来代表成功率；成功率以上表的官方评测为准。另外，视频渲染时单独抽了 32 个训练桶环境，31 个可行起点中 28 个成功、3 个超时，与官方数字方向一致。</p>
+<p>可以重点看三处：提袋时袋体是否跟着抽绳平稳离开桶口，没有撕扯和抖动；收口时两臂是否向两侧拉开、袋口明显缩小；落桌时袋子是否稳稳坐在青色区域内。袋体在画面里是深灰色，受渲染灯光影响看起来偏中灰。</p>
+
+<details><summary>展开训练曲线</summary>
+<img src="双臂提抽绳垃圾袋-单任务验证-media/ppo_curve.png" alt="单任务 PPO 训练曲线">
+<p style="font-size:13px;color:#475569">纯稀疏奖励下的训练过程：从最后一步往前逐段解锁，各难度档的成功率依次升到接近 100%。</p></details>
+
+<div class="ft">Issue：#674<br>PR：#837</div>
+</div></body></html>

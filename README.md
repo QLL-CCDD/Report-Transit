@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [双臂提抽绳垃圾袋-单任务验证-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂提抽绳垃圾袋-单任务验证-2026-12-10.html) | #674 / PR #837 双臂提抽绳垃圾袋单任务验证（深灰袋）：3 段 RTX 双机位策略实拍（2 训练桶 + 1 未见桶）；官方评测 94.53%，未见桶 96.1%，专家宽域 90.1% |
 | 2026-12-10 | [通用表层削剥模块验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/通用表层削剥模块验收-2026-12-10.html) | #893 / PR #970 通用表层削剥模块 `surface_shaving` 验收：平板、圆柱弧面、锉刀工件、黄瓜扫描件同一套参数；有效前角剥离 73%–100%，过平/过陡与空扫、点按、抖动、反推全为 0%；已转已验收，PR 已 ready |
 | 2026-12-10 | [戳吸管奶茶封口膜-建库前确认-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/戳吸管奶茶封口膜-建库前确认-2026-12-10.html) | #982 双臂把吸管戳进奶茶封口膜：建库前确认。专家名义 64/64、宽范围 97.9%，通用戳穿模块（#981）台架签名通过，含 3 段高清路径追踪专家视频；原片在同级 `戳吸管奶茶封口膜-media/`；PR #1071 / #1082 |
 | 2026-12-10 | [扣合衣服按扣-建库前确认-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/扣合衣服按扣-建库前确认-2026-12-10.html) | #645 双臂扣合衣服按扣：建库前确认。专家标准摆放 64/64，宽范围 95.0%（两片衣襟全周随机朝向），含高清路径追踪专家视频和起点库预览；原片在同级 `扣合衣服按扣-media/` |
