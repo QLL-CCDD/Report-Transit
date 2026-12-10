@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>#1013 微波炉关门</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:900px;margin:2em auto;padding:0 1em;color:#222}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 10px}video,img{max-width:100%}</style></head><body>
+<h1>#1013 微波炉关门（右臂推门扣上）</h1>
+<p>状态：专家与摆放已定，<b>验收通过</b>；高清专家视频与摆放图已出；<b>未建库</b>（等钱磊确认关卡 ②）。<br>
+Issue 编号：#1013　PR 编号：#1124（Draft，依赖 #1102）</p>
+<h2>题目</h2>
+<p>碗在转盘上，门开 45–100°。右臂推门绕左侧铰链转回，压过锁扣扣上，再撤离 &gt;10 cm（TCP 与两指尖都判）。左臂留在 Home。门锁用微波炉系列共用的 <code>latch_interlock</code> 扣合档。</p>
+<h2>专家成功视频（seed 101，前 3 个环境均成功）</h2>
+<video controls src="微波炉关门-1013-media/ep0_env_0000_success.mp4"></video>
+<video controls src="微波炉关门-1013-media/ep1_env_0001_success.mp4"></video>
+<video controls src="微波炉关门-1013-media/ep2_env_0002_success.mp4"></video>
+<p>四个时刻（左：斜前方，右：俯视）：<br><img src="微波炉关门-1013-media/ep1_env_0001_success_strip.png"></p>
+<h2>摆放范围与覆盖</h2>
+<img src="微波炉关门-1013-media/workspace_layout.png">
+<p>微波炉摆放：x 0.78–0.90、y −0.56…−0.08、偏航 −108…−72°（36°）；门起始 45–100°；碗在转盘中心 ≤5 cm 内。</p>
+<h2>验收结果</h2>
+<table><tr><th>项</th><th>结果</th></tr>
+<tr><td>名义</td><td>64/64</td></tr><tr><td>宽域 3×128（种子 101–103）</td><td>377/384 = 98.2%，p95 24.4 s，臂间否决 0</td></tr>
+<tr><td>随机动作基线</td><td>0%</td></tr></table>
+<p>扣合签名：停在 1.3–9.5° 不推 64/64 不扣上；步长减半阈值不变（0.894 N·m 不扣、0.921 N·m 扣）；快速甩门 0/64 扣上（被铰链阻尼刹停，实测行为）。</p>
+<h2>覆盖率为 0% 的原因（需确认 C13）</h2>
+<p>工具口径的覆盖率 0.0%：参考区是离两臂底座 r≤0.60 m 的前向环，右底座在 (0, −0.28)；微波炉整机放在 x≥0.66 之外，整框都在区外。为救回覆盖率试了两个更近的框：</p>
+<table><tr><th>框</th><th>宽域成功率</th><th>覆盖率</th></tr>
+<tr><td>采用：x 0.78–0.90、偏航 −108…−72°</td><td>98.2%</td><td>0.0%</td></tr>
+<tr><td>近框：x 0.66–0.86、偏航 −130…−94°</td><td>95.0%（PASS）</td><td>0.0%</td></tr>
+<tr><td>A 题斜带：x 0.56–0.80、偏航 −142…−112°（128 env）</td><td>69.5%</td><td>—</td></tr></table>
+<p>斜带的 39 个失败中 32 个卡在推门段，多为大开角时 <code>no IK for any contact at door 88 deg</code>：x&lt;0.6 时右臂够不着开着的门。故保留采用的框。</p>
+<details><summary>数据位置</summary><p>autodl-ql：<code>runs/val6</code>、<code>runs/val7</code>；autodl-ql-2：<code>runs/probeA</code>、<code>runs/render2</code>（均在 <code>/root/autodl-tmp/qll/issue1013/</code>）。</p></details>
+</body></html>
