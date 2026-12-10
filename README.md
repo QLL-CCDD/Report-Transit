@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [交接-锉刀切槽卡入与拔出-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10.md) | #893 锉刀切槽卡入与拔出（PR #987）和 RL 验证的接力提示词；对话记录见 [交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-锉刀切槽卡入与拔出-2026-12-10-对话记录/893-对话记录.md) |
 | 2026-12-10 | [表层削剥与切槽卡刀拔出-2026-12-07.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/表层削剥与切槽卡刀拔出-2026-12-07.html) | 锉刀切槽卡入与拔出（#893 / PR #987）：改为卡入模块 `kerf_wedge` 新版，卸压后顺着拉 40/42 拔出，竖直提、侧拉 0 拔出；三段高清演示放在同名 `-media/` 目录；RL 进度原位更新 |
 | 2026-12-10 | [倒水入电饭煲内胆-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/倒水入电饭煲内胆-RL验收-2026-12-10.html) | #1049 右臂拿量杯往电饭煲内胆倒水（通用液体 DFSPH）后放杯撤离：换并行数独立复评 95.6%（236/247），固定 200 局 98%，含 RL 与专家视频；PR #1110 |
 | 2026-12-10 | [开电饭煲盖-按键弹盖推到全开-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/开电饭煲盖-按键弹盖推到全开-2026-12-10.html) | #1018 右臂按开盖键弹起盖子、推到全开后整只手撤离：256 个新起点 93.4%（239/256），固定 200 局 93.5%，专家宽域 95.6%，含 RL 高清视频；PR #1078 |
