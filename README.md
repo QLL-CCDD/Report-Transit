@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [揭除面板保护膜-迁移复测-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/%E6%8F%AD%E9%99%A4%E9%9D%A2%E6%9D%BF%E4%BF%9D%E6%8A%A4%E8%86%9C-%E8%BF%81%E7%A7%BB%E5%A4%8D%E6%B5%8B-2026-12-10.html) | **双臂揭除面板保护膜 · 按评审意见迁移后复测（a2r Issue #660 · PR #901）**：粘附实现迁入 `a2r/physics/impl/cohesive_film_peel`（spec_env 零改动）后在 GPU 重测：关卡 ② 64/64 · 381/381，PPO 第 300 轮 Fixed-200 199/200，关卡 ④ 无偏 250/250（100%），留出 SUS-304 63/63，未夹紧剥离 0%，冻左/冻右/单拉全 0%，起点库续跑 60/60；内嵌迁移后 RTX PathTracing 回放 |
 | 2026-12-10 | [双臂拧瓶盖夹紧拧-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂拧瓶盖夹紧拧-2026-12-10.html) | 双臂拧瓶盖改为全程夹住拧（#638 / PR #900）：RL 无偏 161/161，99.99% 转角在夹紧时完成，旧搓开策略 2.2% |
 | 2026-12-10 | [戴好血压计袖带-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/戴好血压计袖带-RL验收-2026-12-10.html) | #664 双臂戴好血压计袖带 RL 验收：256 个新起点成功 92.6%（237/256，0 失败），固定 200 为 92.5%，冻结任一只手都是 0%；用时约为脚本专家的一半；视频在同级 `戴好血压计袖带-media/`；PR #1072 |
 | 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：旧策略零样本 7%，热接力 150 分钟后随机起点 198/200（99%）、固定起点 64/64；含 2 段 960×720 路径追踪策略视频；PR #853 |
