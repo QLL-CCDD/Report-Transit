@@ -5,9 +5,9 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [交接-液体插件与液体任务-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-液体插件与液体任务-2026-12-10.md) | **交接提示词**：通用液体插件 #850 与液体相关任务（倒水 #852、皂液 #853、双臂取杯 #1081）的现状、规则、路径和下一步，可直接交给其他机器上的 Agent 继续 |
 | 2026-12-10 | [交接-双臂提抽绳垃圾袋-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-双臂提抽绳垃圾袋-2026-12-10.md) | **交接提示词**：#674 双臂提抽绳垃圾袋（PR #837）的现状、拉绳求解器收敛改造与双向力结果、剩余步骤和定下的规矩，附完整对话记录（322 条），可直接交给其他机器或账号上的 Agent（如 Antigravity）继续 |
 | 2026-12-10 | [交接-番茄酱翻盖与挤酱-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-番茄酱翻盖与挤酱-2026-12-10.md) | **交接提示词**：番茄酱同组两题（#1016 开翻盖、#1017 挤酱到薯条）的定案、产物路径（#1104 / #1108 / 开发分支）、当前成绩和下一步，附三段原对话完整记录，可直接交给其他机器上的 Agent 继续 |
-| 2026-12-10 | [交接-液体插件与液体任务-2026-12-10.md](https://github.com/QLL-CCDD/Report-Transit/blob/main/交接-液体插件与液体任务-2026-12-10.md) | **交接提示词**：通用液体插件 #850 与液体相关任务（倒水 #852、皂液 #853、双臂取杯 #1081）的现状、规则、路径和下一步，可直接交给其他机器上的 Agent 继续 |
 | 2026-12-10 | [皂液泵换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/皂液泵换新液体RL复核-2026-12-10.html) | #813 皂液泵换成通用液体（DFSPH，#850）后的 RL 复核：随机起点 198/200，提速版 199/200；棕色背景重渲；PR #853 |
 | 2026-12-10 | [咖啡取杯换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/咖啡取杯换新液体RL复核-2026-12-10.html) | #366 咖啡机取杯换成通用液体（DFSPH，#850）后的 RL 复核：热接力 Home 196/200，提速版 195/200；棕色背景重渲；已迁双臂 #1081 |
 | 2026-12-10 | [水壶倒水换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/水壶倒水换新液体RL复核-2026-12-10.html) | #790 水壶倒水换成通用液体（DFSPH，#850）后的 RL 复核：重建起点库热接力 170/177，提速版不重训 171/177；棕色背景透明清水路径追踪视频；PR #852 |
