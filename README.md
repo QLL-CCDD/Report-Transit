@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [戳吸管奶茶封口膜-建库前确认-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/戳吸管奶茶封口膜-建库前确认-2026-12-10.html) | #982 双臂把吸管戳进奶茶封口膜：建库前确认。专家名义 64/64、宽范围 97.9%，通用戳穿模块（#981）台架签名通过，含 3 段高清路径追踪专家视频；原片在同级 `戳吸管奶茶封口膜-media/`；PR #1071 / #1082 |
 | 2026-12-10 | [扣合衣服按扣-建库前确认-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/扣合衣服按扣-建库前确认-2026-12-10.html) | #645 双臂扣合衣服按扣：建库前确认。专家标准摆放 64/64，宽范围 95.0%（两片衣襟全周随机朝向），含高清路径追踪专家视频和起点库预览；原片在同级 `扣合衣服按扣-media/` |
 | 2026-12-10 | [叠衬衫袖布料抖动修复-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/叠衬衫袖布料抖动修复-2026-12-10.html) | 叠衬衫袖布料抖动修复：静置抖动消除、两层布不再穿透，专家与 RL 不掉点（#789 / PR #826） |
 | 2026-12-10 | [咖啡取杯换新液体RL复核-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/咖啡取杯换新液体RL复核-2026-12-10.html) | #366 咖啡机取杯换成通用液体（DFSPH，#850）后的 RL 复核：旧策略零样本 87.5%，新液体重建起点库后热接力 150 分钟，Home 196/200（98%）；含 2 段双视角路径追踪策略视频；PR #851（后续按 C14 迁双臂） |
