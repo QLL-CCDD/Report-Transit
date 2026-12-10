@@ -5,6 +5,7 @@
 - [bimanual-lunchbox-616-715-gate1234-2026-12-07.html](https://htmlpreview.github.io/?https://github.com/QLL-CCDD/Report-Transit/blob/main/bimanual-lunchbox-616-715-gate1234-2026-12-07.html) — #616 关饭盒卡扣 & #715 开饭盒卡扣（接入 PR #848 SnapLatchPlugin，Gate 1–4 持续更新）
 | 日期 | 报告 | 内容 |
 | --- | --- | --- |
+| 2026-12-10 | [按电饭煲煮饭键验收报告-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/按电饭煲煮饭键验收报告-2026-12-10.html) | #1024 右臂按电饭煲煮饭键后整只手撤到盖顶以上：256 个新起点 81.3%（208/256），专家宽域 87.2%，含专家与 RL 高清视频；PR #1079 |
 | 2026-12-10 | [合上电饭煲盖子-RL验收-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/合上电饭煲盖子-RL验收-2026-12-10.html) | #1022 右臂合上电饭煲盖并扣住锁扣后撤离：256 个新起点 92.6%（237/256），专家宽域 98.4%，含 RL 与专家高清视频；PR #1076 |
 | 2026-12-10 | [双臂咖啡机取杯-液体咖啡-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂咖啡机取杯-液体咖啡-2026-12-10.html) | #366 取杯迁双臂（#1081）进行中报告，持续更新：专家宽范围 97.4%、起点库 1 万行已建、PPO 排队中 |
 | 2026-12-10 | [双臂提抽绳垃圾袋-单任务验证-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/双臂提抽绳垃圾袋-单任务验证-2026-12-10.html) | #674 / PR #837 双臂提抽绳垃圾袋单任务验证（深灰袋）：3 段 RTX 双机位策略实拍（2 训练桶 + 1 未见桶）；官方评测 94.53%，未见桶 96.1%，专家宽域 90.1% |
