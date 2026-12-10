@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双臂拧瓶盖 · 全程夹住拧 · 2026-12-10</title>
+<style>
+body{margin:0;background:#f6f5f1;color:#222;font:16px/1.65 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px} h1{font-size:22px;margin:4px 0 6px}
+h2{font-size:18px;margin:26px 0 10px;border-left:4px solid #2a6fdb;padding-left:8px} .sub{color:#666;font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0} .kpi div{background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font-size:20px;color:#1a7f37} .kpi span{font-size:13px;color:#555}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:10px} figure{margin:0 0 10px} video,img{width:100%;border-radius:6px;background:#000;display:block}
+figcaption{font-size:13px;color:#555;margin-top:4px} table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+th,td{border:1px solid #ddd;padding:6px 8px;text-align:left} th{background:#eef2f8} .ok{color:#1a7f37;font-weight:600}
+details{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 12px} summary{cursor:pointer;font-weight:600}
+.ids{font-family:ui-monospace,Menlo,monospace;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 12px;white-space:pre}
+@media (max-width:640px){.vids{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<h1>双臂拧瓶盖 · 改为全程夹住拧</h1>
+<div class="sub">a2r #638 · <code>cooperative/bimanual_unscrew_bottle_cap</code> · 2026-12-10</div>
+<div class="kpi">
+<div><b>161/161</b><span>RL 无偏评测（100%）</span></div>
+<div><b>99.99%</b><span>瓶盖转角在夹紧时完成</span></div>
+<div><b>0/91 · 0/91</b><span>冻结左手 · 冻结右手</span></div>
+<div><b>2.2%</b><span>旧"搓"策略成功率</span></div>
+</div>
+
+<h2>一、视频（RTX PathTracing 960×720）</h2>
+<div class="vids">
+<figure><video src="双臂拧瓶盖夹紧拧-media/rl_cap_closeup_capA.mp4" controls muted loop playsinline preload="metadata" poster="双臂拧瓶盖夹紧拧-media/rl_cap_closeup_capA_f0300.png"></video><figcaption>RL 策略 · 瓶盖特写：右手夹住瓶盖拧，松开回转，再夹住拧</figcaption></figure>
+<figure><video src="双臂拧瓶盖夹紧拧-media/nominal_cap_closeup_capA.mp4" controls muted loop playsinline preload="metadata" poster="双臂拧瓶盖夹紧拧-media/vid_closeup_t7.png"></video><figcaption>脚本专家 · 瓶盖特写（同一机位对照）</figcaption></figure>
+<figure><video src="双臂拧瓶盖夹紧拧-media/rl_full_front3q.mp4" controls muted loop playsinline preload="metadata" poster="双臂拧瓶盖夹紧拧-media/rl_vid_full_t10.png"></video><figcaption>RL 策略 · 完整一回合（15.3 s）</figcaption></figure>
+</div>
+
+<h2>二、结果</h2>
+<p>瓶盖螺纹阻力从 0.12 N·m 提到 <b>0.65 N·m</b>，夹力按手册额定 40 N。单指搓、推都拧不开，只有一直夹紧才能拧满两圈（720°）。</p>
+<table>
+<tr><th>项目</th><th>之前（搓开）</th><th>现在（夹住拧）</th></tr>
+<tr><td>脚本专家 · 能够到的起点</td><td>214/330</td><td class="ok">250/251（99.6%），p95 用时 27.2 s</td></tr>
+<tr><td>RL 无偏评测（Seed 7001）</td><td>216/216，单指搓滚</td><td class="ok">161/161（100%），平均 15.8 s，0 互撞</td></tr>
+<tr><td>瓶盖转动时右手状态</td><td>旧策略在新阻力下复测：只有 21% 的转角是夹紧时转的，65% 是张着手搓的</td><td class="ok">99.99% 夹紧（开口 28–31 mm，等于瓶盖直径）</td></tr>
+<tr><td>冻结单手</td><td>0/111 · 0/111</td><td class="ok">0/91 · 0/91，瓶盖几乎不动（≤1°）</td></tr>
+</table>
+<p class="sub">代价：右手改成 40° 斜抓后，宽扇面里够得到的起点从约 84% 降到约 63–65%。</p>
+<figure><img src="双臂拧瓶盖夹紧拧-media/g4_gate4_heatmap_3panel.png" alt=""><figcaption>专家与 RL 同网格成功率（上：专家；中：RL；下：差值）</figcaption></figure>
+
+<h2>三、次要图</h2>
+<details><summary>训练曲线与起点库分布（点击展开）</summary>
+<figure><img src="双臂拧瓶盖夹紧拧-media/g4_gate3_ppo_curves.png" alt=""><figcaption>纯稀疏 PPO 训练曲线</figcaption></figure>
+<figure><img src="双臂拧瓶盖夹紧拧-media/bank_preview.png" alt=""><figcaption>起点库分布（8,000 行）</figcaption></figure>
+</details>
+
+<h2>四、待确认</h2>
+<p>1. 新任务约束 C15（松手后撤离 &gt;10 cm 才判成功）目前没有加：这道题成功时瓶盖还拿在右手里。是否要改成"放下瓶盖并撤离"？</p>
+
+<h2>编号</h2>
+<div class="ids">Issue 编号：#638
+PR 编号：#900</div>
+</main></body></html>
