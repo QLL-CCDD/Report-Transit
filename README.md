@@ -142,5 +142,5 @@
 - 工程详版审计报告：[f13-warp-pbf-fluid-audit-2026-12-06.html](f13-warp-pbf-fluid-audit-2026-12-06.html)
 - 省流版汇报：[f13-warp-pbf-fluid-brief-2026-12-06.html](f13-warp-pbf-fluid-brief-2026-12-06.html)
 - 实拍视频目录：`f13-warp-pbf-media/`（`task1_coffee_pbd.mp4`、`task2_pour_water_pbd.mp4`、`task3_soap_dispenser_pbd.mp4`）
-- [卡扣求解器审查报告-2026-12-07.html](https://qll-ccdd.github.io/Report-Transit/卡扣求解器审查报告-2026-12-07.html) — `Shiki42/a2r` PR #848 / Issue #804：卡扣弹性锁止求解器物理效果、RTX 5090 性能前后对比与对 `#616/#715` 真实任务的影响（`429c09aee`）
+- [卡扣求解器审查报告-2026-12-07.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/卡扣求解器审查报告-2026-12-07.html)：卡扣求解器的效果、性能前后对比和对 #616/#715 的影响，PR #848 / Issue #804（2026-12-10 更新：代码已按新规搬家，PR 为 Ready）
 - [戴好血压计袖带-2026-12-07.html](https://qll-ccdd.github.io/Report-Transit/戴好血压计袖带-2026-12-07.html) — #664 双臂戴好血压计袖带（持续更新：Gate 1 + 1024-env 物理签名 100% 通过，专家验证中）
