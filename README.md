@@ -162,3 +162,4 @@
 - [卡扣求解器审查报告-2026-12-07.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/卡扣求解器审查报告-2026-12-07.html)：卡扣求解器的效果、性能前后对比和对 #616/#715 的影响，PR #848 / Issue #804（2026-12-10 更新：代码已按新规搬家，PR 为 Ready）
 - [戴好血压计袖带-2026-12-07.html](https://qll-ccdd.github.io/Report-Transit/戴好血压计袖带-2026-12-07.html) — #664 双臂戴好血压计袖带（持续更新：Gate 1 + 1024-env 物理签名 100% 通过，专家验证中）
 - [微波炉关门-1013-2026-12-10.html](https://github.com/QLL-CCDD/Report-Transit/blob/main/微波炉关门-1013-2026-12-10.html) — #1013 微波炉关门：专家宽域 98.2% 验收通过、高清视频与摆放图（覆盖率 0% 原因已写明；未建库），PR #1124
+- [电饭煲共用资产人审（bimanual-rice-cooker-r1，PR #1075，2026-12-12）](%E7%94%B5%E9%A5%AD%E7%85%B2%E5%85%B1%E7%94%A8%E8%B5%84%E4%BA%A7%E4%BA%BA%E5%AE%A1-1075-2026-12-12.html)
