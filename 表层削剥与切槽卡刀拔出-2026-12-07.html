@@ -98,7 +98,7 @@
   .foot { font-size: 12.2px; color: var(--muted); text-align: center; margin-top: 16px; }
 </style>
 </head><body><div class="wrap">
-<div class="hero"><div class="tags"><span class="tag">Issue #893</span><span class="tag">Draft PR #987</span><span class="tag">kerf_wedge 卡入模块</span><span class="tag">更新于 2026-12-10</span></div>
+<div class="hero"><div class="tags"><span class="tag">Issue #893</span><span class="tag">Draft PR #987</span><span class="tag">kerf_wedge 卡入模块</span><span class="tag">更新于 2026-12-11</span></div>
 <h1>锉刀切槽卡入与拔出：方向对才拔得出来</h1>
 <p>锉刀压得过陡，刀尖会卡进木条。卡住以后，只有先把侧向压力卸掉、再顺着刀身往回拉才能拔出；竖直往上提、往侧面拉都拔不出来，继续用力只会把木块拖动。全程不加外力、不写状态，锁死由物理求解器完成。</p></div>
 
@@ -106,6 +106,7 @@
 <div class="kpi"><div class="lbl">卸压后顺着拉</div><div class="val" style="color:var(--ok);">40/42 拔出</div><div class="sub">机器人场景，42 个卡住的环境</div></div>
 <div class="kpi"><div class="lbl">竖直提 / 侧拉</div><div class="val" style="color:var(--bad);">0 / 0</div><div class="sub">竖直提会把木块拖动，回合判失败</div></div>
 <div class="kpi"><div class="lbl">撬着拉</div><div class="val" style="color:var(--gold);">3/42</div><div class="sub">已确认可以接受</div></div>
+<div class="kpi"><div class="lbl">RL 验收（Gate ④）</div><div class="val" style="color:var(--ok);">87.1%</div><div class="sub">256 个 Home 起点 223 个成功，原题 v6 为 91.4%</div></div>
 <div class="kpi"><div class="lbl">台架 1024 环境</div><div class="val" style="color:var(--blue);">错向 ≤0.8%</div><div class="sub">顺向硬拉 95–100% 拔出，两档步长一致</div></div>
 </div>
 
@@ -134,12 +135,21 @@
 <tr><td>刚性硬拉，顺着刀身（应拔出）</td><td>95–100%</td></tr>
 </table></div>
 
-<div class="sec"><h2>3. RL 进度</h2>
+<div class="sec"><h2>3. RL 结果（纯稀疏 PPO，带卡入模块的任务副本）</h2>
+<table><tr><th>指标</th><th>结果</th></tr>
+<tr><td>Gate ④：种子 7001，256 个 Home 起点（第 2975 轮 best）</td><td><b>87.1%</b>（223/256，超时 0；原题 v6：91.4%）</td></tr>
+<tr><td>固定 200 个 Home 起点（训练中）</td><td>最好 90.5%（第 2975 轮），第 3000 轮 88%</td></tr>
+<tr><td>D0（离成功最远一档）解锁</td><td>第 3000 轮 87%；最后 250 轮在 85–88% 之间摆动，按规矩停训转验收</td></tr>
+<tr><td>双臂互撞否决</td><td>256 回合中 1 次</td></tr>
+</table>
 <ul>
-<li>任务副本 <code>bimanual_file_workpiece_edge_kerf</code>（#662 锉木头 + 刮削模块 + 卡入模块），专家标准摆放 64/64、宽随机 64/64，没有一次误卡入。</li>
-<li>起点库 1 万行已建好（无增广），续跑审计没有捷径。</li>
-<li>纯稀疏 PPO 第一轮漏了「失败不扣分」两个参数，策略冻在原地，已停；补上后重开，进度在这里原位更新。</li>
-</ul></div>
+<li>任务副本 <code>bimanual_file_workpiece_edge_kerf</code>（#662 锉木头 + 刮削模块 + 卡入模块），原题 #662 未改。专家标准摆放 64/64、宽随机 64/64，没有一次误卡入；起点库 1 万行，无增广，续跑审计没有捷径。</li>
+<li>训练：1024 环境，前 1400 轮学习率余弦衰减，之后从第 1400 轮热接力，固定 1e-4 训到第 3000 轮。第一轮漏了「失败不扣分」两个参数，策略冻在原地，已停掉重开。</li>
+<li>还没做：策略高清视频（RTX 渲染）。</li>
+</ul>
+<img src="表层削剥与切槽卡刀拔出-media/4-RL训练曲线.png" alt="PPO 训练曲线" style="width:100%;border-radius:8px;margin-top:8px"/>
+<img src="表层削剥与切槽卡刀拔出-media/5-Gate4热图.png" alt="Gate 4 同网格热图" style="width:100%;border-radius:8px;margin-top:8px"/>
+</div>
 
 <div class="foot">Issue 编号：#893<br/>PR 编号：#987（卡入模块）、#970（刮削模块）</div>
 </div></body></html>
