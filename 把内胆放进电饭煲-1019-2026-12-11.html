@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#1019 把内胆放进电饭煲</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1a2233}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:6px 10px;text-align:left}th{background:#f1f5f9}
+video,img{max-width:100%}code{background:#f1f5f9;padding:1px 4px}</style></head><body>
+<h1>#1019 把内胆放进电饭煲（<code>assembly/seat_rice_cooker_inner_pot</code>）</h1>
+<p><b>结论：达标。</b>纯稀疏奖励 PPO（第 1150 轮）Fixed-200 = <b>96%</b>，Gate ④ 标准评测 <b>96.5%</b>（247/256），换 num_envs 复评 <b>98.8%</b>（253/256），臂间否决 0。双向单臂冻结均 0%，双臂必要性成立。</p>
+
+<h2>结果</h2>
+<table>
+<tr><th>评测</th><th>成功率</th><th>备注</th></tr>
+<tr><td>专家宽域（3×128 / 名义 64）</td><td>≈90% / 64/64</td><td>不含共享关键帧过滤，口径更严</td></tr>
+<tr><td>Fixed-200 Home</td><td>96%</td><td>轨迹 600=0 → 800=0 → 1000=68.5% → 1150=96%</td></tr>
+<tr><td>Gate ④（seed 7001，128 env）</td><td>96.5%（247/256）</td><td>失败 1、超时 8，p95 成功步 432</td></tr>
+<tr><td>Gate ④ 复评（256 env）</td><td>98.8%（253/256）</td><td>失败 0、超时 3，p95 350</td></tr>
+<tr><td>冻结左臂 / 冻结右臂</td><td>0% / 0%</td><td>256 回合全部超时（仅 1 次失败），内胆无法对称提起落座</td></tr>
+</table>
+
+<h2>怎么做的</h2>
+<p>内胆与煲腔仅 4 mm 间隙，手指伸不进去，所以两臂从外侧上下捏内胆两只耳朵，水平提到煲上方、对准下放、沿耳朵方向退出锅口缺口再抬起。盖子停在 105° 限位，靠重力保持。撤离判据：双爪松开且整只手高出内胆耳朵 ≥10 cm（只看指尖会被钻空子）。</p>
+<p>摆放范围（偏航收窄到 ±14°，平移内胆 x 0.16–0.24 / y ±0.03，电饭煲 x 0.48–0.56 / y ±0.04）受 Piper X 侧向捏耳朵时 J4/J6 限位约束，剩余失败主要是够不到。</p>
+
+<h2>成功视频</h2>
+<video src="把内胆放进电饭煲-1019-2026-12-11-media/rl_s7001_e0_success.mp4" controls></video>
+<video src="把内胆放进电饭煲-1019-2026-12-11-media/rl_s7001_e1_success.mp4" controls></video>
+<p><img src="把内胆放进电饭煲-1019-2026-12-11-media/heat_re256.png" alt="Gate4 热图"></p>
+
+<h2>偏离与注意</h2>
+<ul><li>规格不用共享关键帧过滤（会拒掉 &gt;90% 摆放）；验证/建库/评测都在全部提案上。</li>
+<li>Home→耳朵这一段探索很慢：D0 自 425 轮起至 800 轮为 0，之后突破；D0&gt;90% 在第 1145 轮触发早停。</li>
+<li>点云观测 bug（#1098）修复后重训；撤离判据换三版后起点库已重建。</li></ul>
+
+<details><summary>PPO 曲线</summary><img src="把内胆放进电饭煲-1019-2026-12-11-media/curves.png"></details>
+
+<p>Issue 编号：#1019<br>PR 编号：#1077</p>
+</body></html>
