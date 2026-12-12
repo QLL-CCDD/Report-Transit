@@ -51,7 +51,7 @@ header.topbar{
 .step-btn:hover{background:var(--line)}
 
 /* Panes */
-section.pane{display:none}
+section.pane{display:none;scroll-margin-top:var(--topbar-h)}
 section.pane.on{display:block}
 
 /* Overview pane */
@@ -329,6 +329,7 @@ footer{color:var(--muted);font-size:12.8px;margin-top:16px;line-height:1.65}
       history.replaceState(null, "", "#" + id);
     }
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   }
 
   document.addEventListener("click", (e) => {
@@ -361,6 +362,7 @@ footer{color:var(--muted);font-size:12.8px;margin-top:16px;line-height:1.65}
 
   const init = location.hash.replace(/^#/, "");
   if (panes.has(init)) show(init, false);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
 })();
 </script>
 </body>
